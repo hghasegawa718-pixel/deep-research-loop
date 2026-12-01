@@ -8,6 +8,44 @@
   "archive_bytes": 914573316,
   "archive_mb": 872.21,
   "archive_sha256": "93ac36f47b34b34467ce6c63d9564518e044493cde66df3cd9fbc21c8ff85880",
+  "archive_parts": [
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part01",
+      "bytes": 157286400,
+      "mb": 150.0,
+      "sha256": "c31ff62db55b036d0aa2edd27664d514d6a86aeefdcaa71eb9936b29ab37eec8"
+    },
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part02",
+      "bytes": 157286400,
+      "mb": 150.0,
+      "sha256": "f00d9a657f179302f619dcd448b16b4d0f6227fc5a6bba2a057ab6ad4646c373"
+    },
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part03",
+      "bytes": 157286400,
+      "mb": 150.0,
+      "sha256": "1bb98d81dd840ccf3f420ec28773eefc0ef35cba2c93314ab5c4479e4291c3c0"
+    },
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part04",
+      "bytes": 157286400,
+      "mb": 150.0,
+      "sha256": "f33fbd5f8cc5e7e99e41b96718dcdd7fd6ba1cee6db0e99d881f10ac7929c98e"
+    },
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part05",
+      "bytes": 157286400,
+      "mb": 150.0,
+      "sha256": "1ea4dd1d5a9d63d7554270f455a545f563d37618b43e99f30f3f5e4ee94bfbfb"
+    },
+    {
+      "name": "deep-research-loop-runtime-win-x64-v3.1.0.zip.part06",
+      "bytes": 128141316,
+      "mb": 122.21,
+      "sha256": "949e390cb0fe1e950882010887ebcb42ad4a135757b3f90c7007e6b566990b25"
+    }
+  ],
   "file_count": 4595,
   "uncompressed_bytes": 1594417096,
   "files": [
