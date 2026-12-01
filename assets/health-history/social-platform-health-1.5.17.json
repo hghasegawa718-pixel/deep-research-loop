@@ -1,0 +1,70 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.17",
+  "generated_at": "2026-11-18",
+  "authentication_policy": "anonymous only; no user cookies, tokens, browser profile or CAPTCHA bypass",
+  "platforms": {
+    "douyin": {
+      "status": "available_bounded",
+      "gap": "5 roots + 1 embedded reply = total hint 6; separate reply tree not claimed"
+    },
+    "xiaohongshu": {
+      "status": "partial_improved",
+      "gap": "public DOM 10 roots and anonymous expanded 10 replies; native API returns 300012 IP at risk and deeper tree needs login"
+    },
+    "tieba": {
+      "status": "partial",
+      "gap": "bounded public window; standalone browser CAPTCHA possible"
+    },
+    "bilibili": {
+      "status": "available_bounded",
+      "gap": "WBI mode3 180 roots, mode2 180 roots, union 180; hint 374; full tree not claimed"
+    },
+    "weibo": {
+      "status": "partial",
+      "gap": "677 roots, 114 replies, 79 children, 35 AJAX pages; hint 13646; deeper NEED_LOGIN"
+    },
+    "x": {
+      "status": "partial_improved",
+      "gap": "public search/timeline/conversation; Chinese exact-query index miss now broadens once and chains public-index candidates; following and protected posts need login"
+    },
+    "youtube": {
+      "status": "available_bounded",
+      "gap": "27/27 tested video; budget dependent"
+    },
+    "tiktok": {
+      "status": "partial_improved",
+      "gap": "Tikwm 461 comments and 26 replies through 12 pages; hint 2957; native endpoints variable"
+    },
+    "tumblr": {
+      "status": "partial_improved",
+      "gap": "conversation 278 notes; replies 74 of hint 96; private and full nested threads outside anonymous scope"
+    },
+    "instagram": {
+      "status": "partial",
+      "gap": "anonymous comment endpoints return HTML/404 or status=fail; embed metadata available; full comments require user-authorized service"
+    },
+    "facebook": {
+      "status": "partial",
+      "gap": "tier0 body/reactions/first-page comments; cursor continuation session-bound and unused"
+    },
+    "reddit": {
+      "status": "partial_improved",
+      "gap": "Arctic Shift tree 42 and PullPush union 42; archive snapshot not a live complete tree"
+    }
+  },
+  "new_routes": [
+    "tiktok_mirror_depth_and_reply_targeting",
+    "xiaohongshu_ephemeral_dom_expanded_replies",
+    "x_search_broadened_query_and_public_index_fallback",
+    "tumblr_conversation_note_union"
+  ],
+  "live_evidence": [
+    "work/social-platform-audit-20261117/retries/tiktok-mirror-replies-1517/tiktok-comments-result.json",
+    "work/social-platform-audit-20261117/retries/xhs-expand-dom-1517/xhs-browser-result.json",
+    "work/social-platform-audit-20261117/retries/x-chinese-union-1517/x-public-result.json",
+    "work/social-platform-audit-20261117/retries/tumblr-notes-allmodes-1517/tumblr-notes-result.json"
+  ],
+  "tests": "178 offline tests expected",
+  "complete_tree_claim": false
+}

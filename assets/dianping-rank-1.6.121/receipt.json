@@ -1,0 +1,13 @@
+{
+  "schema": "dianping-rank-evidence-v1",
+  "retrieved_at": "2026-11-21",
+  "url": "https://m.dianping.com/an/ranklist/musteat2023/page/index?cityid=1&ranktype=3",
+  "ranklist_html_sha256": "5ee0192e0310caf6bc483b093fb329e408c191665e5e44276bda6216f954eed1",
+  "ranklist_html_bytes": 71760,
+  "shop_id_count": 158,
+  "shop_row_count": 10,
+  "anonymous": true,
+  "login_cookie_token_profile_used": false,
+  "complete": false,
+  "note": "Anonymous SSR ranklist discovery. Shop detail/review paths redirect to verify.meituan.com or mlogin.dianping.com; no review text is exposed here."
+}

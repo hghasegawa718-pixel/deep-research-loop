@@ -1,0 +1,1 @@
+{"receipts": [{"kind": "video", "method": "video.json", "file": "video.json", "bytes": 59, "sha256": "8e6d8dd9bf149c538e6d30daf86d57e1c438f781f408226ac24d131b3786faf5"}, {"kind": "comments", "method": "comments.json", "file": "comments.json", "bytes": 685, "sha256": "243fb8ad50ab8fe5d2980deef508fe84a020c0d099380efdb778e2e34e726f53"}]}

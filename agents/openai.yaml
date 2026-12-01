@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Research Loop"
+  short_description: "每轮工作台入口 · 完整社媒工具链 · 评论与公开索引 · 外部作者整稿"
+  default_prompt: "使用 $deep-research-loop 先打开研究工作台，每轮答复附工作台入口；选择本轮社区来源并持续检索核验。先运行 research_agent_reach_setup.py --check，缺失时从包内资产 --install 和 --prepare-browser；X、Reddit、小红书、Instagram与Facebook使用 research_agent_reach.py，受阻时用 research_public_index.py 读取公开索引和评论片段，已知 X、Reddit、YouTube、TikTok 规范链接再用 research_public_metadata.py 读取公共单对象元数据。抖音、TikTok、贴吧、微博、Facebook与Tumblr使用 research_public_browser.py；贴吧用 research_tieba_aiotieba.py；B站评论用 research_bilibili_comments.py；微博热榜用 research_weibo_public.py；YouTube评论用 research_video_ytdlp.py --mode comments。登录、验证码、地区和评论覆盖分别登记。将完整初稿或资料与框架交本轮选定的外部作者完成整篇长文；未指定时默认通义，保存真实回稿后在工作台交付。"

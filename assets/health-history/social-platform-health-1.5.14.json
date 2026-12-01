@@ -1,0 +1,62 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.14",
+  "generated_at": "2026-11-17",
+  "authentication_policy": "anonymous only; no user cookies, tokens, browser profile or CAPTCHA bypass",
+  "platforms": {
+    "douyin": {
+      "status": "available_bounded",
+      "gap": "5 roots + 1 embedded reply = total hint 6; separate reply tree not claimed"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "gap": "public DOM 10 roots; direct and proxy exits both returned error_code 300012"
+    },
+    "tieba": {
+      "status": "partial",
+      "gap": "bounded public window; standalone browser CAPTCHA possible"
+    },
+    "bilibili": {
+      "status": "available_bounded",
+      "gap": "WBI 178 roots, is_end true, hint 374; full tree not claimed"
+    },
+    "weibo": {
+      "status": "partial",
+      "gap": "677 roots, 79 replies, deeper NEED_LOGIN"
+    },
+    "x": {
+      "status": "partial",
+      "gap": "FxTwitter search/timeline/conversation available; DDG/Bing public-index probe yielded no tweet IDs"
+    },
+    "youtube": {
+      "status": "available_bounded",
+      "gap": "27/27 tested video; budget dependent"
+    },
+    "tiktok": {
+      "status": "partial_improved",
+      "gap": "Tikwm 59 roots and 10 replies with cursor pagination; native endpoint variable"
+    },
+    "tumblr": {
+      "status": "partial",
+      "gap": "SSR body; public replies endpoint returns empty elements"
+    },
+    "instagram": {
+      "status": "partial",
+      "gap": "anonymous comment endpoints return HTML/404; mirrors behind challenge; embed metadata available"
+    },
+    "facebook": {
+      "status": "partial",
+      "gap": "tier0 body/reactions/first-page comments; cursor continuation session-bound and unused"
+    },
+    "reddit": {
+      "status": "partial",
+      "gap": "curl_cffi direct timeout and proxy 403; archive tree and web read fallback"
+    }
+  },
+  "new_routes": [
+    "douyin_total_hint_accounting",
+    "anonymous_exit_probes_documented"
+  ],
+  "tests": "161 offline tests passed",
+  "complete_tree_claim": false
+}

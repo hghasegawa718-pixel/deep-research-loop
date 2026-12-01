@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Supplied normal-browser Tieba visible thread contract",
+  "description": "Descriptive structural contract. Runtime additionally enforces exact identity, prefix matching, counts, GUI consistency, visibility, size and secret-reference rules. No browser or author authenticity is attested.",
+  "type": "object",
+  "required": ["schema", "source_url", "thread_id", "post", "comments"],
+  "properties": {
+    "schema": {"enum": ["normal-tieba-visible-observation-v1", "visible-tieba-thread-v1"]},
+    "source_url": {"type": "string", "pattern": "^https://tieba\\.baidu\\.com/p/[1-9][0-9]{0,24}/?$", "maxLength": 4096},
+    "thread_id": {"type": "string", "pattern": "^[1-9][0-9]{0,24}$"},
+    "observed_date": {"type": ["string", "null"], "format": "date"},
+    "forum_name": {"type": ["string", "null"], "maxLength": 300},
+    "post": {
+      "type": "object", "required": ["body"],
+      "properties": {
+        "url": {"type": "string", "maxLength": 4096},
+        "thread_id": {"type": "string"},
+        "author_name": {"type": ["string", "null"], "maxLength": 300},
+        "author_id": {"type": "null"}, "author_profile_url": {"type": "null"},
+        "title": {"type": ["string", "null"], "maxLength": 2000},
+        "body": {"type": "string", "maxLength": 200000},
+        "body_kind": {"enum": [null, "visible_post_text"]},
+        "published_display": {"type": ["string", "null"], "maxLength": 200},
+        "search_published_display": {"type": ["string", "null"], "maxLength": 200},
+        "absolute_published_at": {"type": "null"},
+        "media_read": {"enum": [false, null]},
+        "video_transcript_read": {"enum": [false, null]},
+        "unread_image_observed": {"type": ["boolean", "null"]}
+      }
+    },
+    "comments": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/comment"}},
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "search_snapshot_candidates": {"$ref": "#/$defs/count"},
+        "search_reported_replies": {"$ref": "#/$defs/count"},
+        "thread_reported_replies": {"$ref": "#/$defs/count"},
+        "initial_comment_DOM_rows": {"$ref": "#/$defs/count"},
+        "after_expansion_DOM_rows": {"$ref": "#/$defs/count"},
+        "UI_root_rows": {"$ref": "#/$defs/count"}, "UI_nested_rows": {"$ref": "#/$defs/count"},
+        "first_UI_root_nested_rows": {"$ref": "#/$defs/count"}, "second_UI_root_nested_rows": {"$ref": "#/$defs/count"},
+        "literal_text_rows": {"$ref": "#/$defs/count"}, "text_after_reply_prefix_rows": {"$ref": "#/$defs/count"},
+        "image_only_rows": {"$ref": "#/$defs/count"}, "reply_target_only_with_image_rows": {"$ref": "#/$defs/count"},
+        "selected_tab": {"type": ["string", "null"], "maxLength": 200},
+        "displayed_sort": {"type": ["string", "null"], "maxLength": 300},
+        "expand_control_label": {"type": ["string", "null"], "maxLength": 200},
+        "expansion_clicks": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
+        "button_label_does_not_certify_returned_total": {"enum": [true, null]},
+        "complete": {"enum": [false, null]}, "comments_complete": {"enum": [false, null]},
+        "server_tree_complete": {"enum": [false, null]}
+      }
+    }
+  },
+  "$defs": {
+    "count": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000000},
+    "comment": {
+      "type": "object",
+      "required": ["locator", "rendered_body", "is_nested_UI_item", "body_image_elements", "body_image_alts"],
+      "properties": {
+        "locator": {"type": "string", "pattern": "^comment_dom\\[(0|[1-9][0-9]{0,5})\\]$"},
+        "author_name": {"type": ["string", "null"], "maxLength": 300},
+        "author_id": {"type": "null"}, "author_profile_url": {"type": "null"},
+        "rendered_body": {"type": "string", "maxLength": 200000},
+        "body_kind": {"enum": [null, "visible_rendered_comment_body"]},
+        "published_display": {"type": ["string", "null"], "maxLength": 200},
+        "absolute_published_at": {"type": "null"},
+        "is_nested_UI_item": {"type": "boolean"},
+        "displayed_under_locator": {"type": ["string", "null"], "pattern": "^comment_dom\\[(0|[1-9][0-9]{0,5})\\]$"},
+        "observed_UI_floor_label": {"type": ["string", "null"], "pattern": "^第[1-9][0-9]{0,6}楼$"},
+        "visible_reply_to_label": {"type": ["string", "null"], "minLength": 1, "maxLength": 300},
+        "body_image_elements": {"type": "integer", "minimum": 0, "maximum": 100},
+        "body_image_alts": {"type": "array", "maxItems": 100, "items": {"type": "string", "maxLength": 2000}},
+        "media_read": {"enum": [false, null]},
+        "server_comment_id": {"type": "null"}, "comment_id": {"type": "null"},
+        "server_parent_id": {"type": "null"}, "parent_id": {"type": "null"},
+        "server_depth": {"type": "null"}, "depth": {"type": "null"},
+        "parent_relation_verified": {"enum": [false, null]},
+        "body_fnv1a64_from_CUA": {"type": ["string", "null"], "pattern": "^[0-9a-f]{16}$"},
+        "author_fnv1a64_from_CUA": {"type": ["string", "null"], "pattern": "^[0-9a-f]{16}$"}
+      }
+    }
+  }
+}

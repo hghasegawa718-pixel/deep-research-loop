@@ -1,0 +1,17 @@
+{"responseContext": {"visitorData": "SECRET_VISITOR"},
+ "onResponseReceivedEndpoints": [
+  {"reloadContinuationItemsCommand": {"continuationItems": [
+    {"commentsHeaderRenderer": {"countText": {"runs": [{"text": "1,234"}, {"text": " Comments"}]}}},
+    {"commentThreadRenderer": {"commentViewModel": {"commentViewModel": {"commentKey": "k", "commentId": "UgxAAA"}}}}
+  ]}}],
+ "frameworkUpdates": {"entityBatchUpdate": {"mutations": [
+   {"entityKey": "e1", "type": "ENTITY_MUTATION_TYPE_REPLACE", "payload": {"commentEntityPayload": {
+     "properties": {"commentId": "UgxAAA", "content": {"content": "Great video!"}, "publishedTime": "2 days ago", "replyLevel": 0},
+     "author": {"channelId": "UC1", "displayName": "@viewer1"},
+     "toolbar": {"likeCountNotliked": "1.2K", "replyCount": "3"}}}},
+   {"entityKey": "e2", "type": "ENTITY_MUTATION_TYPE_REPLACE", "payload": {"commentEntityPayload": {
+     "properties": {"commentId": "UgxAAA.9zReply1", "content": {"content": "Agreed"}, "publishedTime": "1 day ago", "replyLevel": 1},
+     "author": {"channelId": "UC2", "displayName": "@viewer2"},
+     "toolbar": {"likeCountNotliked": "", "replyCount": ""}}}}
+ ]}},
+ "legacy": {"commentRenderer": {"commentId": "UgyOLD", "contentText": {"runs": [{"text": "old "}, {"text": "format"}]}, "authorText": {"simpleText": "@oldtimer"}, "authorEndpoint": {"browseEndpoint": {"browseId": "UC3"}}, "publishedTimeText": {"runs": [{"text": "5 years ago"}]}, "voteCount": {"simpleText": "12"}, "replyCount": 0}}}

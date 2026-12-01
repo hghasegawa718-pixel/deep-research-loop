@@ -1,0 +1,27 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.90",
+  "generated_at": "2026-11-18T16:27:49.418065+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "weibo": "fetch_level 2/3 configurable but no extra anonymous replies: no visitor gives NEED_LOGIN, in-memory visitor gives HTTP 200 empty batches",
+    "douyin": "Browser web comment windows with count=50 and cursor=0/50 yield 79 unique roots of hint 152; later web windows exhausted and reply endpoint remains bounded",
+    "x": "FxTwitter single status works; anonymous search endpoints and public viewer mirrors remain blocked",
+    "instagram": "Jina public reader adds a bounded visible comment sample; post comment permalinks still reach a login wall, complete=false",
+    "reddit": "New Redlib first-page instances read 200 comments; continuation hits Anubis/Cloudflare and GQL replay yields only known nodes",
+    "youtube": "400-page InnerTube crawl reaches 803/804 comments with continuation queues exhausted; complete=false",
+    "tiktok": "TikWM sort/count variants and unofficial mobile API added no new comment window",
+    "bilibili": "WBI-signed public search returns 426/427 unique videos across two orders; unsigned endpoint 412; comment tree still 376/378 anonymous ceiling",
+    "tumblr": "bare /post/<id> 404 across six URL variants; public-index resolver remains necessary",
+    "facebook": "Per-comment public reader URLs did not exceed the initial 13-node/3-reply sample",
+    "tieba": "aiotieba bounded; standalone browser may hit captcha",
+    "xiaohongshu": "Jina reader on a public note URL reaches a login page; visible HTML with xsec_token remains the bounded route",
+    "authentication": "anonymous only",
+    "x_search": "1.1 search tweets, 2/search adaptive, 1.1 universal and SearchByRawQuery all 404 with guest token; free web viewers block scripts/agents",
+    "bilibili_search": "WBI search can hit a site voucher after repeated requests; record anti_bot_voucher, do not classify as empty results"
+  },
+  "tools": {
+    "tiktok_cli": "Bundled Apache-2.0 tt.exe v0.2.1 reads SSR video metadata with explicit UA; comments/search API plane returns WAF exit 4 and is not used",
+    "reddit_arctic": "--limit 1-30000 with --start-breadth/--start-depth expands nested comments; 30 MB response cap"
+  }
+}

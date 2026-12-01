@@ -1,0 +1,147 @@
+{
+  "schema": "social-anonymous-audit-v1",
+  "version": "1.6.13",
+  "generated_at": "2026-11-19",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "contract": "Platform numbers are hints. Every comment or reply file remains complete=false. No user login, cookie, token, browser profile, captcha bypass or identity rotation is used.",
+  "platforms": [
+    {
+      "platform": "抖音",
+      "route": "scripts/research_douyin_native_scroll.py",
+      "evidence": "work/social-platform-audit-20261119/douyin-native-scroll-162",
+      "result": "anonymous signed comment/list stream; bounded roots with embedded reply previews",
+      "boundary": "reply endpoint returns empty and expand buttons show a login cover; REA evidence ev_8e31b2cf2b82dd86127c3ab10462eb90798bd3c6aef77dd8b6ce04bf6a6e2961",
+      "awr_channels": [
+        "douyin_native_scroll",
+        "douyin_comments"
+      ]
+    },
+    {
+      "platform": "小红书",
+      "route": "scripts/research_xhs_rednote_comments.py",
+      "evidence": "work/social-platform-audit-20261119/xhs-rednote-adapter-164c",
+      "result": "webapi.rednote.com guest session; 10 roots and 47 sub-comments",
+      "boundary": "second root page empty with has_more=false; native API captcha/login wall keeps full tree out of anonymous scope",
+      "awr_channels": [
+        "xiaohongshu",
+        "xhs_rednote"
+      ]
+    },
+    {
+      "platform": "贴吧",
+      "route": "scripts/research_tieba_aiotieba.py",
+      "evidence": "work/social-platform-audit-20261118/tieba-deep-1552",
+      "result": "public thread body and bounded floor replies",
+      "boundary": "independent browser triggers Baidu verification; no bypass attempted",
+      "awr_channels": [
+        "tieba"
+      ]
+    },
+    {
+      "platform": "B站",
+      "route": "scripts/research_bilibili_wbi_union.py",
+      "evidence": "work/social-platform-audit-20261119/bili-tree-recheck-162",
+      "result": "WBI dual sort and child pages reached 423/427 nodes",
+      "boundary": "four nodes remain outside all declared anonymous windows",
+      "awr_channels": [
+        "bilibili",
+        "bilibili_wbi",
+        "bilibili_union"
+      ]
+    },
+    {
+      "platform": "微博",
+      "route": "scripts/research_weibo_comments.py",
+      "evidence": "work/social-platform-audit-20261118/weibo-union-1609",
+      "result": "visitor session PC AJAX plus legacy pages read about 11674 nodes",
+      "boundary": "deeper max_id_type returns ok=-100 NEED_LOGIN",
+      "awr_channels": [
+        "weibo_receipt_union",
+        "weibo_pc_search"
+      ]
+    },
+    {
+      "platform": "X",
+      "route": "scripts/research_x_twitterviewer.py",
+      "evidence": "work/social-platform-audit-20261119/x-twitterviewer-adapter",
+      "result": "public search 407, timeline 723 and thread 457 replies on tested targets",
+      "boundary": "following feed and protected tweets require login; conversation count varies by run",
+      "awr_channels": [
+        "x_twitterviewer",
+        "x_guest_timeline",
+        "x_guest_tweet"
+      ]
+    },
+    {
+      "platform": "YouTube",
+      "route": "scripts/research_youtube_comments_api.py",
+      "evidence": "work/social-platform-audit-20261119/youtube-recheck-166",
+      "result": "804/804 unique comments on LF9sd-2jCoY",
+      "boundary": "reply continuations are flattened; nested tree completeness is not claimed",
+      "awr_channels": [
+        "youtube_innertube",
+        "youtube_union"
+      ]
+    },
+    {
+      "platform": "TikTok",
+      "route": "scripts/research_tiktok_comments.py",
+      "evidence": "work/social-platform-audit-20261119/tiktok-tikwm-deep-1600",
+      "result": "TikWM anonymous cursor scan read 2419 roots and 177 replies against 2750/189 hints",
+      "boundary": "cursor exhausted; region and JS challenges on native routes remain",
+      "awr_channels": [
+        "tiktok",
+        "tiktok_cli"
+      ]
+    },
+    {
+      "platform": "Tumblr",
+      "route": "scripts/research_tumblr_canonical_notes.py",
+      "evidence": "work/social-platform-audit-20261119/tumblr-canonical-adapter-166",
+      "result": "canonical SSR route read 230/268 replies and 496 notes",
+      "boundary": "notes are a bounded feed, not a nested conversation tree; private blogs excluded",
+      "awr_channels": [
+        "tumblr_canonical",
+        "tumblr_notes"
+      ]
+    },
+    {
+      "platform": "Instagram",
+      "route": "scripts/research_instagram_anon_comments.py + research_zocialcomment_comments.py",
+      "evidence": "work/social-platform-audit-20261119/ig-zocial-redaction-169",
+      "result": "2374-node Relay window, 100-row free export, child-count hints preserved",
+      "boundary": "public page issues no logged-out child-comment GraphQL request; includeReplies=1 returns no child bodies",
+      "awr_channels": [
+        "instagram_anon",
+        "instagram_igwatcher_replies",
+        "zocialcomment_comments"
+      ]
+    },
+    {
+      "platform": "Facebook",
+      "route": "scripts/research_facebook_cli.py + research_facebook_mobile_replies.py + research_zocialcomment_comments.py",
+      "evidence": "work/social-platform-audit-20261119/facebook-zocial-166",
+      "result": "tier0 reactions, rendered mobile replies, 100-row public export",
+      "boundary": "tier1, feedback.php and reply permalinks need login or return empty shells",
+      "awr_channels": [
+        "facebook",
+        "facebook_mobile",
+        "zocialcomment_comments"
+      ]
+    },
+    {
+      "platform": "Reddit",
+      "route": "scripts/research_reddit_archive_union.py + research_reddit_gql.py",
+      "evidence": "work/social-platform-audit-20261119/reddit-arctic-search-165",
+      "result": "Arctic Shift limit-clamped tree plus search, Android GQL and receipt unions",
+      "boundary": "archive snapshots plateau; direct Reddit JSON/embed routes are blocked by network security or login pages",
+      "awr_channels": [
+        "reddit_union",
+        "reddit_gql",
+        "reddit_receipt_union"
+      ]
+    }
+  ],
+  "credential_redaction_manifest": "work/credential-redaction-manifest-all.json"
+}

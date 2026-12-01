@@ -1,0 +1,178 @@
+{
+  "schema": "social-platform-health-1.5.6",
+  "updated_at": "2026-11-17T12:11:03.128350+00:00",
+  "version": "1.5.6",
+  "platforms": {
+    "x": {
+      "status": "public_partial",
+      "route": "FxTwitter v2 search/timeline/status/thread/conversation/users/trends; syndication single post with explicit proxy",
+      "visible": "public profile timeline, search, single post, bounded conversation replies",
+      "boundary": "X home timeline and private/protected posts require a logged-in account; Nitter public instances tested 451/403/captcha and are not a fallback",
+      "evidence": "ev_53ee1dc21008f603ddbca9df34022f3a502a1abcc5606f1a9b18444e981fbcf8"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "route": "public note HTML with xsec_token; ephemeral CloakBrowser DOM reader; anonymous a1/webId API; optional licensed Crawlora adapter",
+      "visible": "note body, 10 structured public root comments with author/text/date/likes, total_hint 6919, visible login wall",
+      "boundary": "anonymous .show-more click did not expand nested replies; page explicitly says full comments require login; browser reader uses fresh ephemeral context only",
+      "evidence": "work/social-v150-probe/live-151/xhs-browser4/xhs-browser-result.json"
+    },
+    "instagram": {
+      "status": "partial",
+      "route": "yt-dlp metadata/bounded comments; public embed body; optional licensed Crawlora adapter needs user-provided CRAWLORA_API_KEY",
+      "visible": "post body, author, metrics, bounded 12-comment sample",
+      "boundary": "i.instagram.com comments API returns status=fail; www API redirects to login; GraphQL code 1675002 when logged out; full tree needs login or licensed provider",
+      "evidence": "ev_67ff2ba3e318eaead60859b6da7659b29e49d3bc1b5f55dfb26a02287ff93aed; ev_9a9dfd4ee744c2a44c081b76d03508eded8c5e6ad0a031cad6313ae37bfebe8f"
+    },
+    "tiktok": {
+      "status": "available_bounded",
+      "route": "yt-dlp metadata via non-restricted proxy exit; anonymous public comment/reply JSON API",
+      "visible": "title, author, metrics, bounded comments and replies",
+      "boundary": "region/JS challenge depends on exit; India exit shows /in/about ban page; public total is not a complete tree",
+      "evidence": "work/social-v150-probe/live-148/tiktok-comments-adapter/tiktok-comments-result.json"
+    },
+    "weibo": {
+      "status": "available_bounded",
+      "route": "hotflow + legacy + PC AJAX buildComments with anonymous visitor session, --flow both deduplicates hot/time orderings",
+      "visible": "665 unique comments from 37 anonymous PC AJAX pages using both hot and time order; total_number 13646",
+      "boundary": "two anonymous orderings still cover a bounded window, not all 13646; full tree requires account",
+      "evidence": "work/social-v150-probe/live-152/weibo-both/weibo-comments-result.json"
+    },
+    "tumblr": {
+      "status": "available",
+      "route": "first-party RSS plus SSR /<blog>/<post_id> initial-state JSON",
+      "visible": "full post body, note/like/reblog/reply counts, reblog trail, bounded visible replies",
+      "boundary": "/post/<id> may show human verification; use /<blog>/<post_id> form; private blogs and full reply trees remain out of scope",
+      "evidence": "ev_9721b0659ff230a03d64a1352b827cb11cfce0a48568ac181167dbe33ba87b31"
+    },
+    "youtube": {
+      "status": "available",
+      "route": "yt-dlp metadata/subtitles/comments with bounded reply expansion",
+      "boundary": "comment trees bounded by requested limits; login-gated content out of scope"
+    },
+    "bilibili": {
+      "status": "available",
+      "route": "public API + yt-dlp; bounded child replies"
+    },
+    "reddit": {
+      "status": "partial",
+      "route": "Agent Reach and public JSON; optional licensed Crawlora Reddit archive tree adapter needs user-provided CRAWLORA_API_KEY",
+      "boundary": "network security challenge stops the route"
+    },
+    "facebook": {
+      "status": "partial",
+      "route": "Agent Reach public search",
+      "boundary": "full post/reply coverage not guaranteed"
+    },
+    "douyin": {
+      "status": "partial",
+      "route": "public browser with cloak; licensed Apify actor route added for comments",
+      "boundary": "search and comment posting require login; licensed Actors can read comments with user-provided Apify token",
+      "visible": "title, description, publish time and metrics from direct video page; comments require login on the public page"
+    },
+    "tieba": {
+      "status": "partial",
+      "route": "aiotieba + host browser",
+      "boundary": "standalone browser triggers Baidu verification"
+    }
+  },
+  "reverse_engineering": {
+    "rea": "used for Tumblr SSR, XHS and Instagram boundary evidence; REA launch does not inherit proxy env, use research_rea_proxy_capture.py + connect mode",
+    "mitmproxy": "XHS HAR captured in deep-reverse-146; used to locate comment/page and cursor/sub_comment structure",
+    "apiregen": "work/social-v130/deep-reverse-146/xhs-apiregen-model.json; interface hypotheses only, not a credential source"
+  },
+  "search_addendum_1_4_8": {
+    "github_repos_reviewed": [
+      "p33mTheRealOne/social-pulse",
+      "Bilal140202/igagent",
+      "everyinfra/instagram-scraper-python",
+      "Smoaflie/rednote_interface",
+      "maoxiancat/xhs-discution-web-crawler",
+      "submato/apiserver-xhs-mcp",
+      "brightdata/instagram-scraper"
+    ],
+    "finding": "Free open-source tools cover media, metrics or bounded samples; XHS/Instagram full reply trees require either a logged-in account or a licensed third-party data provider. No free anonymous full-tree tool was verified this round."
+  },
+  "bundled_tools": [
+    "Agent Reach 1.6.1",
+    "aiotieba 4.8.4",
+    "OpenCLI 1.8.7",
+    "CloakBrowser",
+    "Node.js",
+    "Playwright",
+    "FFmpeg/ffprobe",
+    "yt-dlp",
+    "xiaohongshu-cli 0.6.4",
+    "xhshow 0.2.0",
+    "pycryptodome 4.5.0",
+    "REA proxy capture helper"
+  ],
+  "no_user_credentials": true,
+  "cookies_read": false,
+  "login_or_captcha_bypass": false,
+  "correction_1_4_9": "Earlier 1.4.8 health file described licensed-provider adapters as available. That was wrong: only the need for a user-owned licensed service was identified; no such adapter is packaged.",
+  "licensed_adapter": {
+    "script": "scripts/research_licensed_social.py",
+    "provider": "Crawlora REST API",
+    "key": "CRAWLORA_API_KEY from user environment only; never bundled or logged",
+    "tools": [
+      "xiaohongshu_note_comments",
+      "xiaohongshu_note",
+      "xiaohongshu_explore",
+      "instagram_comments",
+      "tiktok_comments",
+      "tiktok_mobile_comment_replies",
+      "reddit_archive_comments_tree"
+    ],
+    "verified": "provider endpoint returned 401 without key; planning mode and key-free failure path tested offline; no live send because no key is configured",
+    "apify": {
+      "script": "scripts/research_apify_actor.py",
+      "token": "APIFY_TOKEN from user environment only",
+      "example_actor": "zen-studio/douyin-comments-scraper (no Douyin login/cookies per public README)",
+      "verified": "plan mode, actor validation, token-free failure path and response persistence tested offline; no live send without user token"
+    }
+  },
+  "correction_1_5_0": "1.4.9 correction remains: no key is bundled. 1.5.0 adds an adapter that can use a user-provided licensed key, plus anonymous Weibo PC AJAX comments.",
+  "licensed_providers": {
+    "script": "scripts/research_licensed_social.py",
+    "provider": "Crawlora REST API",
+    "key": "CRAWLORA_API_KEY from user environment only; never bundled or logged",
+    "tools": [
+      "xiaohongshu_note_comments",
+      "xiaohongshu_note",
+      "xiaohongshu_explore",
+      "instagram_comments",
+      "tiktok_comments",
+      "tiktok_mobile_comment_replies",
+      "reddit_archive_comments_tree"
+    ],
+    "verified": "provider endpoint returned 401 without key; planning mode and key-free failure path tested offline; no live send because no key is configured",
+    "apify": {
+      "script": "scripts/research_apify_actor.py",
+      "token": "APIFY_TOKEN from user environment only",
+      "example_actor": "zen-studio/douyin-comments-scraper (no Douyin login/cookies per public README)",
+      "verified": "plan mode, actor validation, token-free failure path and response persistence tested offline; no live send without user token"
+    }
+  },
+  "qwen_writer": {
+    "web_guest_status": "working_after_cookie_clear",
+    "observed": "After clearing visible chat.qwen.ai cookies and localStorage, guest session sent successfully and returned a complete ~1000-character Chinese article. No login was used.",
+    "rea_evidence": "ev_583874788a115dac0ec460f175e3ddfb9f10f08057bd09da2e03b4bf27aae5fc",
+    "recovery": "scripts/research_qwen_openrouter.py",
+    "live_result": "qwen/qwen3.7-flash served by Alibaba returned real public content; cost 0.00000223 USD for the minimal test",
+    "credentials": "OPENROUTER_API_KEY from user environment; no key bundled, printed or saved",
+    "recovery_order": [
+      "clear site cookies and localStorage, reload, retry normal web guest",
+      "if still blocked, use OpenRouter Qwen adapter with user key"
+    ],
+    "evidence": "work/qwen-guest-cookie-cleared-reply.txt"
+  },
+  "platform_search_fixes": {
+    "script": "scripts/research_platform_search.py",
+    "bilibili": "Chrome-like requests + Referer avoids HTTP 412; 20 video candidates in live test",
+    "youtube": "curl_cffi Chrome impersonation reads ytInitialData; 18 video candidates in live test",
+    "tumblr": "Tumblr tag RSS is 404; /search/<query> SSR state yields 14 posts in live test",
+    "weibo": "site search still needs login; anonymous hot-topic fallback is classified need_login/fallback_results instead of a silent failure",
+    "others": "existing adapters remain; unresolved paths are classified delegate instead of false success"
+  }
+}

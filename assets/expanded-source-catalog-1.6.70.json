@@ -1,0 +1,214 @@
+{
+  "schema": "expanded-source-catalog-v1",
+  "version": "1.6.71",
+  "generated_at": "2026-11-20T01:31:07.484294+00:00",
+  "base_social_platforms": 12,
+  "added_source_categories": 16,
+  "awr_channels": 94,
+  "awr_adapter_scripts": 90,
+  "counting_note": "12 base social platforms plus the 16 later-added source categories; B站 appears in both because the later request added dynamic/article/danmaku surfaces.",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "contract": "No login, cookie, token, browser profile, captcha bypass or identity rotation. Counts and hints are coverage clues only.",
+  "categories": [
+    {
+      "id": "wechat_official",
+      "label": "微信公众号+微信搜一搜",
+      "surfaces": "微信公众号正文、搜狗/百度索引",
+      "adapters": [
+        "research_sogou_wechat.py",
+        "research_wechat_search.py",
+        "research_wechat_search_baidu.py",
+        "research_wechat_mp_article.py"
+      ],
+      "capability": "article_body_and_index",
+      "boundary": "评论接口 no session；签名链接落验证页",
+      "complete": false
+    },
+    {
+      "id": "wechat_channels",
+      "label": "微信视频号",
+      "surfaces": "finder-preview 描述、作者、计数、媒体元数据",
+      "adapters": [
+        "research_wechat_channels.py"
+      ],
+      "capability": "metadata",
+      "boundary": "匿名网页无评论列表端点",
+      "complete": false
+    },
+    {
+      "id": "kuaishou",
+      "label": "快手+评论区",
+      "surfaces": "H5 元数据、DOM/amagi 有界评论",
+      "adapters": [
+        "research_kuaishou_h5_photo.py",
+        "research_kuaishou_amagi_comments.py",
+        "research_kuaishou_dom_comments.py"
+      ],
+      "capability": "metadata_and_bounded_comments",
+      "boundary": "visionCommentList 验证码；子回复无匿名端点",
+      "complete": false
+    },
+    {
+      "id": "bilibili_dynamic",
+      "label": "B站动态",
+      "surfaces": "公开动态与动态评论样本",
+      "adapters": [
+        "research_bilibili_dynamic_browser.py",
+        "research_bilibili_dynamic_comments.py",
+        "research_bilibili_dynamic_browser_comments.py"
+      ],
+      "capability": "feed_and_bounded_comments",
+      "boundary": "is_end=true；提示数不是完整树",
+      "complete": false
+    },
+    {
+      "id": "bilibili_article",
+      "label": "B站专栏",
+      "surfaces": "专栏正文与有界回复",
+      "adapters": [
+        "research_bilibili_article.py"
+      ],
+      "capability": "article_and_bounded_comments",
+      "boundary": "隐藏/删除内容不可证",
+      "complete": false
+    },
+    {
+      "id": "bilibili_danmaku",
+      "label": "B站弹幕",
+      "surfaces": "分段 protobuf/XML 弹幕",
+      "adapters": [
+        "research_bilibili_danmaku_segments.py",
+        "research_bilibili_danmaku_xml.py",
+        "research_bilibili_danmaku_browser.py",
+        "research_bilibili_danmaku_meta.py"
+      ],
+      "capability": "bounded_danmaku",
+      "boundary": "普通分段仍为有界样本；匿名元数据可读 count/BAS URL/互动弹幕。本轮 cid 137649199 BAS 与互动条目均为 0。",
+      "complete": false
+    },
+    {
+      "id": "zhihu",
+      "label": "知乎",
+      "surfaces": "Tardis 正文、答案评论",
+      "adapters": [
+        "research_zhihu_tardis.py",
+        "research_zhihu_comments.py"
+      ],
+      "capability": "article_answer_and_bounded_comments",
+      "boundary": "问题/文章评论 403 或空；圈子、盐选需登录",
+      "complete": false
+    },
+    {
+      "id": "douban_group",
+      "label": "豆瓣小组",
+      "surfaces": "小组话题正文与有界楼中楼",
+      "adapters": [
+        "research_douban_group_topic.py",
+        "research_douban_comment_replies.py",
+        "research_public_source_reader.py"
+      ],
+      "capability": "topic_and_bounded_replies",
+      "boundary": "裸 topic 403；私密小组与超大回复树未证",
+      "complete": false
+    },
+    {
+      "id": "qq_channel",
+      "label": "QQ频道",
+      "surfaces": "公会 feed、帖子正文、有界评论",
+      "adapters": [
+        "research_qq_channel.py",
+        "research_qq_channel_comments.py"
+      ],
+      "capability": "feed_post_and_bounded_comments",
+      "boundary": "第二页空批；回复弹登录",
+      "complete": false
+    },
+    {
+      "id": "dianping_meituan",
+      "label": "大众点评/美团",
+      "surfaces": "匿名边界与携程美食替代点评",
+      "adapters": [
+        "research_anonymous_boundary.py",
+        "research_ctrip_ask.py"
+      ],
+      "capability": "boundary_and_substitute",
+      "boundary": "PC 验证壳、移动扫码登录；原始点评不可直接读",
+      "complete": false
+    },
+    {
+      "id": "amap_baidu_map",
+      "label": "高德/百度地图",
+      "surfaces": "高德验证边界、百度 POI 与有界评论",
+      "adapters": [
+        "research_amap_search_browser.py",
+        "research_baidu_map_places.py",
+        "research_baidu_map_comments.py"
+      ],
+      "capability": "boundary_poi_and_bounded_comments",
+      "boundary": "高德落 checklogin；百度样本有界",
+      "complete": false
+    },
+    {
+      "id": "xianyu",
+      "label": "闲鱼",
+      "surfaces": "公开商品标题、描述、价格与图片",
+      "adapters": [
+        "research_xianyu_item_mtop.py",
+        "research_public_source_reader.py"
+      ],
+      "capability": "item_metadata",
+      "boundary": "聊天会话是双方私信，匿名不可读",
+      "complete": false
+    },
+    {
+      "id": "taobao_jd",
+      "label": "淘宝/京东",
+      "surfaces": "页面元数据与匿名边界回执",
+      "adapters": [
+        "research_anonymous_boundary.py"
+      ],
+      "capability": "metadata_and_boundary",
+      "boundary": "MTOP 旧 API 下线/新 API RGV587；京东 601/403/444",
+      "complete": false
+    },
+    {
+      "id": "smzdm",
+      "label": "什么值得买",
+      "surfaces": "文章正文、根评与回复",
+      "adapters": [
+        "research_smzdm_article.py",
+        "research_smzdm_comments.py",
+        "research_public_source_reader.py"
+      ],
+      "capability": "article_and_bounded_comments",
+      "boundary": "隐藏/删除评论和完整父子树未证",
+      "complete": false
+    },
+    {
+      "id": "ctrip_mafengwo",
+      "label": "携程/马蜂窝",
+      "surfaces": "问答、景点/美食点评、游记与短笔记",
+      "adapters": [
+        "research_ctrip_ask.py",
+        "research_ctrip_ask_browser.py",
+        "research_ctrip_travel.py",
+        "research_mafengwo_weng.py"
+      ],
+      "capability": "qa_reviews_and_notes",
+      "boundary": "POI 评论 WAF；完整游记评论树未证",
+      "complete": false
+    },
+    {
+      "id": "fliggy",
+      "label": "飞猪",
+      "surfaces": "公开商品详情、套餐、行程、有界评论",
+      "adapters": [
+        "research_fliggy_detail.py"
+      ],
+      "capability": "product_and_bounded_reviews",
+      "boundary": "重复访问可能验证码；11 页评论未自动翻完",
+      "complete": false
+    }
+  ]
+}

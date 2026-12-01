@@ -1,0 +1,96 @@
+{
+  "schema": "tumblr-bare-path-v1",
+  "retrieved_at": "2026-11-20T12:06:17.188788+00:00",
+  "rows": [
+    {
+      "input": "https://www.tumblr.com/post/682571098666205184",
+      "HEAD": {
+        "status": 404,
+        "headers": {
+          "Server": "nginx",
+          "Date": "Fri, 20 Nov 2026 12:06:13 GMT",
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Length": "4972",
+          "Connection": "close",
+          "Vary": "Accept-Encoding",
+          "X-Rid": "92214ac1525bf66ef4e2a6be077613f1",
+          "X-Frame-Options": "deny",
+          "X-Xss-Protection": "1; mode=block",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "origin-when-cross-origin",
+          "Alt-Svc": "clear",
+          "X-nc": "BYPASS sjc 2",
+          "Server-Timing": "a8c-cdn, dc;desc=sjc, cache;desc=BYPASS;dur=78.0",
+          "Strict-Transport-Security": "max-age=31536000; preload"
+        },
+        "body_prefix": ""
+      },
+      "GET": {
+        "status": 404,
+        "headers": {
+          "Server": "nginx",
+          "Date": "Fri, 20 Nov 2026 12:06:15 GMT",
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Length": "4972",
+          "Connection": "close",
+          "Vary": "Accept-Encoding",
+          "X-Rid": "e67c0a526521da643556d9298c336189",
+          "X-Frame-Options": "deny",
+          "X-Xss-Protection": "1; mode=block",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "origin-when-cross-origin",
+          "Alt-Svc": "clear",
+          "X-nc": "BYPASS sjc 1",
+          "Server-Timing": "a8c-cdn, dc;desc=sjc, cache;desc=BYPASS;dur=78.0",
+          "Strict-Transport-Security": "max-age=31536000; preload"
+        },
+        "body_prefix": "<!DOCTYPE html>\n<!--\n       .o                                8888       8888\n      .88                                8888       8888\n    o8888oo  ooo  oooo  ooo. .oo.  .oo.   888oooo.   888  oooo d8b\n    \"\"888\"\"  888  \"888  \"888P\"Y88bP\"Y88b  d88' `88b  888  \"888\"\"8P\n      888    888   888   888   "
+      }
+    },
+    {
+      "input": "https://www.tumblr.com/post/832577330595643392",
+      "HEAD": {
+        "status": 404,
+        "headers": {
+          "Server": "nginx",
+          "Date": "Fri, 20 Nov 2026 12:06:16 GMT",
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Length": "4972",
+          "Connection": "close",
+          "Vary": "Accept-Encoding",
+          "X-Rid": "460bf1e6ead827c15a7420bf6364969f",
+          "X-Frame-Options": "deny",
+          "X-Xss-Protection": "1; mode=block",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "origin-when-cross-origin",
+          "Alt-Svc": "clear",
+          "X-nc": "BYPASS sjc 1",
+          "Server-Timing": "a8c-cdn, dc;desc=sjc, cache;desc=BYPASS;dur=79.0",
+          "Strict-Transport-Security": "max-age=31536000; preload"
+        },
+        "body_prefix": ""
+      },
+      "GET": {
+        "status": 404,
+        "headers": {
+          "Server": "nginx",
+          "Date": "Fri, 20 Nov 2026 12:06:17 GMT",
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Length": "4972",
+          "Connection": "close",
+          "Vary": "Accept-Encoding",
+          "X-Rid": "f1ba6ea4d442eaece46d96fdd589f377",
+          "X-Frame-Options": "deny",
+          "X-Xss-Protection": "1; mode=block",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "origin-when-cross-origin",
+          "Alt-Svc": "clear",
+          "X-nc": "BYPASS sjc 2",
+          "Server-Timing": "a8c-cdn, dc;desc=sjc, cache;desc=BYPASS;dur=79.0",
+          "Strict-Transport-Security": "max-age=31536000; preload"
+        },
+        "body_prefix": "<!DOCTYPE html>\n<!--\n       .o                                8888       8888\n      .88                                8888       8888\n    o8888oo  ooo  oooo  ooo. .oo.  .oo.   888oooo.   888  oooo d8b\n    \"\"888\"\"  888  \"888  \"888P\"Y88bP\"Y88b  d88' `88b  888  \"888\"\"8P\n      888    888   888   888   "
+      }
+    }
+  ]
+}

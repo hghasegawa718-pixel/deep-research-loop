@@ -1,0 +1,968 @@
+{
+  "schema": "social-route-catalog-v1",
+  "verified_at": "2026-11-17",
+  "current_social_content_mcp": "local_readonly_implementation_SDK_verified_host_catalog_check_required",
+  "scope": "Route evidence and narrow endpoint observations; candidates are not installed, connected, or authorized by inclusion here.",
+  "helper": {
+    "script": "scripts/research_social_search.py",
+    "production_validation": "three_known_object_reads_passed_in_1.2.8; original receipts preserved",
+    "plan": "Local plan only; one platform per web call, discovery first term, expand next two aliases.",
+    "read_public": "Only the three named anonymous HTTPS readers; no arbitrary URL transport, credentials, auto redirects or retries.",
+    "receipt": "social-public-read-v1; separate from runtime web dispatch and budget accounting"
+  },
+  "evidence_levels": {
+    "direct_endpoint_tested": "One endpoint/object succeeded; does not establish an MCP, other IDs, comments or subtitles.",
+    "source_reviewed": "Actual implementation/registration inspected, not installed or executed.",
+    "docs_reviewed": "Primary documentation or project README only; not live tool registration.",
+    "requires_authorization": "Normal host connection, applicable project approval, scopes and service budget needed; never ask user to paste secrets."
+  },
+  "platforms": [
+    {
+      "id": "douyin",
+      "label": "抖音",
+      "index_domain": "douyin.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_logged_in_UI_keyword_caption_selected_AX_comments_verified_partial_API_separate",
+      "candidate_routes": [
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/SidUParis/awesome-douyin-mcp",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "parse_info: known share-link metadata",
+            "query_ideas: local material search, not platform content search"
+          ],
+          "requirements": [
+            "Known public share URL",
+            "No automatic redirect after rejection; inspect final target normally"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/SidUParis/awesome-douyin-mcp/main/src/awesome_douyin_mcp/server.py",
+            "https://raw.githubusercontent.com/SidUParis/awesome-douyin-mcp/main/src/awesome_douyin_mcp/douyin.py"
+          ]
+        },
+        {
+          "type": "official_api_via_community_mcp",
+          "source": "https://github.com/LIghtJUNction/douyin",
+          "status": "source_reviewed_requires_authorization",
+          "capabilities": [
+            "comment_list",
+            "comment_replies"
+          ],
+          "requirements": [
+            "Applicable developer entitlement and target eligibility",
+            "Normal user OAuth via host",
+            "Only explicit read allowlist; exclude reply/DM/generic request"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/LIghtJUNction/douyin/main/src/mcp.rs",
+            "https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/basic-abilities/video-id-convert/video-review-data/comment-list"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Public index returned some original video candidates; snippets are discovery.",
+        "One share-link GET returned302; redirect not followed, not a confirmed login wall.",
+        "parse_info does not provide comments or spoken text; transcribe downloads media and uses local ASR.",
+        "A local-data query or historical video.search announcement does not prove current platform search approval.",
+        "Host page reader separately returned target video description plus recommendation area; only target-description range is usable, no video/transcript."
+      ],
+      "content_validation_20261105_increment3": {
+        "keyword": "Normal logged-in search;9 video candidates,1 followed modal; not9 bodies",
+        "body": "One visible caption, not video/audio semantics or transcript",
+        "comments": "6 attributed saved AX text rows;18 DOM rows observed after scroll but not18 exported bodies;unattributed tail excluded",
+        "source_identity": "Canonical video URL constructed from matched observed modal ID; observed_source_url remains null",
+        "MCP": "Supplied visible-douyin-post-v1 parsed locally under per-platform fresh consent; no new platform fetch",
+        "complete": false
+      }
+    },
+    {
+      "id": "xiaohongshu",
+      "label": "小红书",
+      "index_domain": "xiaohongshu.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_UI_verified_API_route_requires_its_own_authorization",
+      "candidate_routes": [
+        {
+          "type": "community_mcp",
+          "source": "https://pypi.org/project/astron-xiaohongshu-mcp/0.1.5/",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "Known-note HTML/initial-state detail candidate",
+            "Comment count only"
+          ],
+          "requirements": [
+            "Known public note URL",
+            "Validate full note content rather than cached list preview"
+          ],
+          "supporting_sources": [
+            "https://open.xiaohongshu.com/document/developer/file/38"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/sinmentis/xiaohongshu-mcp-readonly",
+          "status": "source_reviewed_requires_browser_login",
+          "capabilities": [
+            "search_feeds",
+            "get_feed_detail",
+            "Limited comments and replies"
+          ],
+          "requirements": [
+            "Real Rod/Chromium browser and normal login",
+            "Do not import existing cookie/profile material",
+            "Exclude browser identity manipulation"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/sinmentis/xiaohongshu-mcp-readonly/main/mcp_server.go",
+            "https://raw.githubusercontent.com/sinmentis/xiaohongshu-mcp-readonly/main/browser/browser.go"
+          ]
+        },
+        {
+          "type": "ordinary_host_browser_visible_export",
+          "status": "normal_UI_content_observed_scoped",
+          "capabilities": [
+            "keyword",
+            "body",
+            "comments"
+          ],
+          "requirements": [
+            "Selected platform consent and actual normal visible content",
+            "Host browser controls; no session extraction",
+            "Parser replay recorded separately from actual content acquisition"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Isolated same-platform two-alias index call returned empty; no claim of no discussion.",
+        "Anonymous /explore GET returned302 without following; no concrete note was tested.",
+        "The nonbrowser package registers no content-search or comment-body tool.",
+        "Official shop authorization docs do not establish arbitrary public-note research search."
+      ],
+      "content_validation_20261105": {
+        "keyword": "normal UI explicitly requires login; awaiting user handoff",
+        "body": "not yet read",
+        "comments": "not yet read"
+      },
+      "content_validation_20261105_increment2": {
+        "keyword": "normal logged-in UI20cards",
+        "body": "one original note with author and display date",
+        "comments": "20 DOM nodes,17 text bodies,3 blank; UI end observed,server completeness unknown"
+      }
+    },
+    {
+      "id": "tieba",
+      "label": "贴吧",
+      "index_domain": "tieba.baidu.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_logged_in_UI_keyword_thread_and_visible_comments_observed",
+      "integrated_public_reader": {
+        "tool": "aiotieba",
+        "version": "4.8.4",
+        "script": "scripts/research_tieba_aiotieba.py",
+        "capabilities": [
+          "global or forum-scoped public topic search",
+          "bounded thread floors and embedded visible comment samples"
+        ],
+        "verified_at": "2026-11-17",
+        "live_validation": "global search returned 3 topic candidates; one thread returned two bounded floors",
+        "limits": [
+          "search candidates require a separate thread read",
+          "pages and embedded comments are samples, not a complete server-side tree",
+          "login or verification responses remain access failures"
+        ]
+      },
+      "candidate_routes": [
+        {
+          "type": "normal_browser_visible_then_local_mcp",
+          "source": "https://tieba.baidu.com/",
+          "status": "normal_UI_acquisition_observed_supplied_parser_route",
+          "capabilities": [
+            "Ordinary keyword search candidates",
+            "Visible original thread text and display author",
+            "Selected expanded comment text, display authors and GUI floor groups"
+          ],
+          "requirements": [
+            "Normal browser login remains in its original browser; no credentials or account panels exported",
+            "Fresh selected tieba consent and exact DB/run/question/prompt binding for every MCP parse",
+            "Actual source acquisition separately evidenced; supplied parser does not attest the browser",
+            "No API, complete-comment, server-tree or native-current-chat claim"
+          ]
+        },
+        {
+          "type": "web_index",
+          "source": "https://tieba.baidu.com/",
+          "status": "index_discovery_only",
+          "capabilities": [
+            "Indexed public thread/topic discovery"
+          ],
+          "requirements": [
+            "Verify whether result is thread, aggregated topic or snippet",
+            "Read original author content separately"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://pypi.org/project/astron-tieba-mcp/0.1.7/",
+          "status": "source_reviewed_not_suitable_for_https_route",
+          "capabilities": [
+            "search_content cursor",
+            "get_content_detail limited floors/replies"
+          ],
+          "requirements": [
+            "Do not run hardcoded cleartext HTTP backend",
+            "No assumption of full detail pagination"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/f25h-233/tieba-mcp",
+          "status": "source_reviewed_requires_browser_session",
+          "capabilities": [
+            "tieba_search",
+            "tieba_detail"
+          ],
+          "requirements": [
+            "Playwright browser/signature/session prerequisites",
+            "get_comment=true explicitly unsupported"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/f25h-233/tieba-mcp/main/index.js",
+            "https://raw.githubusercontent.com/f25h-233/tieba-mcp/main/worker.py"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Anonymous HTTPS webpage keyword search returned403; stopped without retaining rejection body.",
+        "Index found a hot-topic aggregation; it is not an individual user's full post.",
+        "astron detail truncates floors/replies and has no detail-pagination parameter.",
+        "Historical official partner API page is not evidence of modern self-service content search.",
+        "Host hot-topic open was inaccessible; aggregation discovery remains distinct from an individual thread.",
+        "Later normal logged-in browser keyword search returned 4 candidates; one canonical thread yielded actual original text and 17 rendered comment rows after one expansion.",
+        "2 GUI roots and 15 nested rows (14 plus 1) are display groups, not verified server parents; public profile IDs remain unknown.",
+        "16 literal text rows become 15 prose bodies after exact explicitly labelled reply prefixes; one prefix-only plus unread image and one image-only row are separate.",
+        "Search reported 258 and thread reported 254; initial 5 rows and expand-16 label ended at 17 total rows, without complete or 16-new verification.",
+        "Images remain unread; petition numbers and overseas-market explanations remain author claims."
+      ],
+      "content_validation_20261105_increment4": {
+        "keyword": "Normal logged-in browser search, 4 retained candidates",
+        "body": "One canonical thread original body, title and displayed author read",
+        "comments": "17 rendered rows; 16 literal text, 15 prose; 2 GUI roots, 15 nested (14+1); 1 prefix-only with unread image and 1 image-only",
+        "integrity": "34 supplied UTF-8 FNV text/author checks match; not browser or author authentication",
+        "MCP_scope": "Supplied export parser through fixed tieba generic schema dispatch; source acquisition separate"
+      }
+    },
+    {
+      "id": "bilibili",
+      "label": "哔哩哔哩",
+      "index_domain": "bilibili.com",
+      "anonymous_reader": "bilibili_video_info",
+      "content_search_status": "normal_guest_UI_video_keyword_cards_and_host_public_text_dynamic_discovery_observed_API_search_separate",
+      "candidate_routes": [
+        {
+          "type": "normal_public_text_dynamic_host_read",
+          "source": "https://www.bilibili.com/opus/",
+          "status": "actual_host_search_public_page_and_guest_browser_read",
+          "capabilities": [
+            "Canonical HTTPS root/www opus positive-integer dynamic permalink classification",
+            "Host lightweight public-page original text read",
+            "Ordinary guest-browser selected visible comments"
+          ],
+          "requirements": [
+            "Use text_dynamic_permalink/needs_original_read with read_route=host_public_text_or_normal_browser and public_reader=null; never BV video metadata",
+            "No query, fragment, alternate host or extra path for this newly recognized permalink type",
+            "filter-results classifies supplied links only; it does not fetch a page",
+            "canonical_source/read-public and MCP video readers remain video-only; no opus API or arbitrary HTTP",
+            "Keep GUI group locators, displayed counts and unread reply controls separate from server parents and completeness"
+          ]
+        },
+        {
+          "type": "anonymous_https",
+          "source": "https://api.bilibili.com/x/web-interface/view",
+          "status": "direct_endpoint_tested_success_helper_unverified",
+          "capabilities": [
+            "Known BV title/author/description metadata",
+            "Part directory with cid/duration"
+          ],
+          "requirements": [
+            "Canonical public BV URL",
+            "Check HTTP200, code0 and matching BV",
+            "New helper still awaits production validation"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/sandraschi/bilibili-mcp",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "Search registration",
+            "Known-video metadata/parts",
+            "First-page hot comments",
+            "Subtitle metadata/text candidates"
+          ],
+          "requirements": [
+            "Read-only allowlist",
+            "Disable optional cookies and automatic error fallback",
+            "Verify exact part, login flags and subtitle host"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/sandraschi/bilibili-mcp/main/src/bilibili_mcp/tools/__init__.py",
+            "https://raw.githubusercontent.com/sandraschi/bilibili-mcp/main/src/bilibili_mcp/tools/transcript.py"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "One known BV metadata GET succeeded with18-part directory; video not watched, no transcript obtained.",
+        "Anonymous video keyword search returned412; not an empty-result page.",
+        "An older same-video P4 observation required subtitle login; not generalized to other parts.",
+        "Source search/comments wrappers fix first page; transcript code can clamp part index and drop timestamps.",
+        "Official ARC_BASE applies to authorized user's submissions, not this frontend endpoint's stability.",
+        "Later actual host keyword search discovered one canonical opus text dynamic; lightweight page read and normal guest browser returned 787 original-text characters.",
+        "Guest browser separately returned 6 visible text comments in 2 GUI roots and 4 nested rows; no server comment or parent IDs exported.",
+        "Reported 5234 comments, login5000+ notice and no-more label coexist with unclicked28/20 reply controls; full discussion is unverified.",
+        "An original text dynamic is not video speech, a video description, subtitle access or evidence of any video being watched."
+      ],
+      "content_validation_20261105": {
+        "keyword": "guest UI search returned30 video cards; prior API412 not retried",
+        "body": "video description/parts only; no transcript or video watched",
+        "comments": "anonymous first-party reply endpoint plus embedded subset; SDK live call returned3+6; another page2 anomaly stopped"
+      },
+      "content_validation_20261105_increment5": {
+        "keyword": "Actual host query returned the selected public opus original; retained selected projection is not the full raw search envelope",
+        "body": "787-character original text dynamic read by host lightweight page and normal guest browser",
+        "comments": "6 visible text bodies, 2 GUI roots and 4 nested rows; counts and remaining reply controls retained; completeness unknown",
+        "filter": "Canonical root/www HTTPS /opus/positive-integer-ID is a separate text_dynamic_permalink with needs_original_read",
+        "API_scope": "No new opus reader, no video metadata routing for opus, no change to fixed-endpoint read-public or MCP tools",
+        "media": "Original text dynamic; prior video/subtitle access remains unverified"
+      }
+    },
+    {
+      "id": "weibo",
+      "label": "微博",
+      "index_domain": "weibo.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_logged_in_UI_verified_official_API_separate",
+      "candidate_routes": [
+        {
+          "type": "official_cli",
+          "source": "https://open.weibo.com/cli/quickstart",
+          "status": "docs_reviewed_requires_authorization",
+          "capabilities": [
+            "Official limited status search described",
+            "Other read commands subject to actual allowed catalog"
+          ],
+          "requirements": [
+            "Developer authentication/OAuth",
+            "Opened service and host-managed credits",
+            "Inspect current command catalog"
+          ],
+          "supporting_sources": [
+            "https://open.weibo.com/cli/skills/search-research"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/qinyuanpei/mcp-server-weibo",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "search_content(keyword,limit,page)",
+            "User statuses",
+            "get_comments(feed_id,page)"
+          ],
+          "requirements": [
+            "Generates anonymous visitor cookie rather than cookie-free access",
+            "Review/disable auth-failure refresh and retry",
+            "Never load local user session"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/qinyuanpei/mcp-server-weibo/main/src/mcp_server_weibo/server.py",
+            "https://raw.githubusercontent.com/qinyuanpei/mcp-server-weibo/main/src/mcp_server_weibo/weibo.py"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Index returned public post/long-article candidates; original-content coverage separate.",
+        "No-cookie search GET returned302 without following; not a confirmed login wall.",
+        "Candidate lacks dedicated permalink detail, recursive replies, long-article or subtitle completeness contract.",
+        "Errors may become empty lists; validate response semantics before classifying empty.",
+        "Host original-post open returned cache miss; index preview is not upgraded to an original read."
+      ],
+      "content_validation_20261105_increment2": {
+        "keyword": "normal user login;19 original candidates on first search page; AI answer excluded",
+        "body": "one actual original text body",
+        "comments": "8 rows,7 substantive texts+1 mention/unreadimage;33 reported;hot;partial"
+      },
+      "content_validation_20261105_increment3": {
+        "MCP": "Supplied visible-weibo-post-v1 parsed locally with source/author UID consistency and per-platform fresh consent",
+        "comments": "8 literal text rows,7 substantive bodies and1 mention with unread image;33 displayed;server IDs and parent unknown",
+        "new_platform_HTTP": 0,
+        "complete": false
+      }
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "index_domain": "x.com",
+      "anonymous_reader": "x_oembed",
+      "content_search_status": "normal_logged_in_UI_keyword_long_post_visible_conversation_verified_partial_official_API_separate",
+      "candidate_routes": [
+        {
+          "type": "anonymous_https",
+          "source": "https://publish.x.com/oembed",
+          "status": "direct_endpoint_tested_success_helper_unverified",
+          "capabilities": [
+            "One known public short-post embed text and author"
+          ],
+          "requirements": [
+            "Known canonical public status URL",
+            "Verify returned text and canonical attribution",
+            "New helper still awaits production validation"
+          ]
+        },
+        {
+          "type": "official_mcp",
+          "source": "https://api.x.com/mcp",
+          "status": "docs_and_source_reviewed_not_connected",
+          "capabilities": [
+            "Public read endpoint mapping candidates",
+            "Recent/all search and known-post reads subject to actual tools/list"
+          ],
+          "requirements": [
+            "Approved developer App/Bearer and service credits",
+            "Live tools/list then read-only allowlist"
+          ],
+          "supporting_sources": [
+            "https://docs.x.com/tools/mcp",
+            "https://github.com/xdevplatform/xmcp"
+          ]
+        },
+        {
+          "type": "official_api",
+          "source": "https://docs.x.com/x-api/posts/search/introduction",
+          "status": "docs_reviewed_requires_authorization",
+          "capabilities": [
+            "Recent search",
+            "Full-archive search where authorized",
+            "Known-post and conversation-id query"
+          ],
+          "requirements": [
+            "Applicable endpoint access and host-managed Bearer",
+            "Read budget; preserve next_token"
+          ]
+        },
+        {
+          "type": "ordinary_host_browser_visible_export",
+          "status": "normal_UI_content_observed_scoped",
+          "capabilities": [
+            "keyword",
+            "body",
+            "comments"
+          ],
+          "requirements": [
+            "Selected platform consent and actual normal visible content",
+            "Host browser controls; no session extraction",
+            "Parser replay recorded separately from actual content acquisition"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "publish.twitter.com returned301; official publish.x.com target was separately checked and read200.",
+        "Known short embed text succeeded; no search, thread/replies or long-post completeness proved.",
+        "Ordinary x.com HTML200 yielded no verified post text.",
+        "docs.x.com/mcp searches developer documentation, not social posts.",
+        "Local xmcp example has OAuth1/token-log concerns; not equivalent to hosted App-only configuration."
+      ],
+      "content_validation_20261105_increment2": {
+        "keyword": "normal search entry login required",
+        "body": "one public post",
+        "comments": "2 visible conversation items; direct parent relation unknown"
+      },
+      "content_validation_20261105_increment4": {
+        "keyword": "Normal logged-in Valko Latest search9 root articles;Top selected to follow official source;not an API search",
+        "body": "One official post4577 characters",
+        "conversation": "21 selected DOM rows:20 text-bearing and1 image-only;22 total items including source",
+        "timestamps": "22 supplied timezone-bearing DOM datetime attributes retained with basis;not independently verified publication times",
+        "truncation": "3 conversation items still visibly truncated after one normal detail read",
+        "parents_and_complete": "Server parents,global root ancestry and full42325 displayed replies unverified",
+        "MCP": "Supplied visible export replay only;no new platform HTTP",
+        "complete": false
+      }
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "index_domain": "youtube.com",
+      "anonymous_reader": "youtube_oembed",
+      "content_search_status": "normal_UI_verified_API_route_requires_its_own_authorization",
+      "candidate_routes": [
+        {
+          "type": "anonymous_https",
+          "source": "https://www.youtube.com/oembed",
+          "status": "direct_endpoint_tested_success_helper_unverified",
+          "capabilities": [
+            "Known-video title/author metadata"
+          ],
+          "requirements": [
+            "Known canonical public video URL",
+            "New helper still awaits production validation"
+          ]
+        },
+        {
+          "type": "official_api",
+          "source": "https://developers.google.com/youtube/data/reference/rest/v3/search/list",
+          "status": "docs_reviewed_requires_authorization",
+          "capabilities": [
+            "Video search and metadata",
+            "Top-level comment threads",
+            "Replies via separate comments.list"
+          ],
+          "requirements": [
+            "Enabled project and host-managed API key",
+            "Preserve pageToken and reply coverage"
+          ],
+          "supporting_sources": [
+            "https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list",
+            "https://developers.google.com/youtube/data/reference/rest/v3/comments/list"
+          ]
+        },
+        {
+          "type": "official_api",
+          "source": "https://developers.google.com/youtube/data/reference/rest/v3/captions/download",
+          "status": "docs_reviewed_requires_editor_oauth",
+          "capabilities": [
+            "Authorized subtitle-track export"
+          ],
+          "requirements": [
+            "OAuth and video edit permission",
+            "captions.list only lists tracks; does not return subtitle body"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/coyaSONG/youtube-mcp-server",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "search-videos",
+            "get-video-comments",
+            "get-video-transcript",
+            "research-video"
+          ],
+          "requirements": [
+            "Key for search/comments",
+            "Transcript backend uses unofficial youtubei.js InnerTube client",
+            "Do not switch to it after an access/safety refusal"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/coyaSONG/youtube-mcp-server/main/src/index.ts",
+            "https://raw.githubusercontent.com/coyaSONG/youtube-mcp-server/main/src/youtube-service.ts"
+          ]
+        },
+        {
+          "type": "ordinary_host_browser_visible_export",
+          "status": "normal_UI_content_observed_scoped",
+          "capabilities": [
+            "keyword",
+            "body",
+            "comments",
+            "transcript"
+          ],
+          "requirements": [
+            "Selected platform consent and actual normal visible content",
+            "Host browser controls; no session extraction",
+            "Parser replay recorded separately from actual content acquisition"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Known-video oEmbed GET200 proved metadata only; no description body, comments or subtitles.",
+        "Ordinary watch HTML200 hit conservative safety marker and parsing stopped; no confirmed login wall or absent subtitles.",
+        "Isolated same-platform two-alias index call returned empty.",
+        "MCP research-video is within-known-video transcript search, not global platform search.",
+        "Embedded thread replies and source reply expansion are bounded; inspect replyCoverage and truncation."
+      ],
+      "content_validation_20261105_increment2": {
+        "keyword": "normal search UI verified",
+        "body": "uploader description selection and chapters; automatic summary excluded",
+        "comments": "20 top threads observed,4 selected top+4 expanded replies retained; replybutton5 versus4 bodies",
+        "transcript": "host public auto-caption export; bounded time-window parser; speech accuracy not manually verified"
+      }
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "index_domain": "tiktok.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_UI_verified_API_route_requires_its_own_authorization",
+      "candidate_routes": [
+        {
+          "type": "official_api",
+          "source": "https://developers.tiktok.com/docs/en/research-api-specs-query-videos",
+          "status": "docs_reviewed_requires_project_approval",
+          "capabilities": [
+            "Public research video query by description keyword and filters",
+            "Public video comments/replies via separate endpoint"
+          ],
+          "requirements": [
+            "Approved qualifying research project",
+            "Host-managed client bearer research.data.basic",
+            "Named read POST endpoints only"
+          ],
+          "supporting_sources": [
+            "https://developers.tiktok.com/docs/en/research-api-specs-query-video-comments",
+            "https://developers.tiktok.com/docs/en/research-api-faq"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/HasData/tiktok-mcp",
+          "status": "readme_contract_and_launcher_only_not_connected",
+          "capabilities": [
+            "Vendor-declared keyword video/user search",
+            "Profile and account posts",
+            "Video comments and comment replies"
+          ],
+          "requirements": [
+            "Provider key/OAuth via host",
+            "Explicit credits budget",
+            "Real tools/list and first content response"
+          ],
+          "supporting_sources": [
+            "https://github.com/HasData/tiktok-mcp/blob/main/index.mjs"
+          ]
+        },
+        {
+          "type": "ordinary_host_browser_visible_export",
+          "status": "normal_UI_content_observed_scoped",
+          "capabilities": [
+            "keyword",
+            "body",
+            "comments"
+          ],
+          "requirements": [
+            "Selected platform consent and actual normal visible content",
+            "Host browser controls; no session extraction",
+            "Parser replay recorded separately from actual content acquisition"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "No platform content API call made; key/project prerequisites explicit.",
+        "Isolated index call reported robots exclusion and returned TikTok Shop/ads contamination; neither is a zero-discussion finding.",
+        "Exclude shop.tiktok.com/ads.tiktok.com for social-content discovery and classify actual result URLs.",
+        "HasData code inspected is only remote mcp-remote launcher; backend registration/scraper not audited.",
+        "Research indexing/counters lag; Display API covers authorized user's videos, not cross-author search.",
+        "No video viewing or ASR inferred from descriptions."
+      ],
+      "content_validation_20261105_increment2": {
+        "keyword": "normal guest keyword UI12cards",
+        "body": "2 video captions,not watched/transcribed",
+        "comments": "18 top-level blocks:16 text+2 media;2 expanded text replies; count10 versus drawer5 retained"
+      }
+    },
+    {
+      "id": "tumblr",
+      "label": "Tumblr",
+      "index_domain": "tumblr.com",
+      "anonymous_reader": null,
+      "content_search_status": "normal_guest_global_keyword_UI_original_and_reblog_shared_notes_text_verified_partial_API_separate",
+      "candidate_routes": [
+        {
+          "type": "official_api",
+          "source": "https://github.com/tumblr/docs/blob/master/api.md",
+          "status": "docs_and_official_client_source_reviewed_requires_key",
+          "capabilities": [
+            "Tag stream",
+            "Known-blog posts/known-post body",
+            "Notes including conversation replies/reblogs"
+          ],
+          "requirements": [
+            "Registered app key for public reads",
+            "Consistent User-Agent",
+            "OAuth only for user-scoped routes",
+            "Preserve NPF blocks and reblog authorship"
+          ],
+          "supporting_sources": [
+            "https://github.com/tumblr/pytumblr/blob/master/pytumblr/__init__.py",
+            "https://github.com/tumblr/pytumblr/blob/master/pytumblr/request.py",
+            "https://github.com/tumblr/tumblr.js"
+          ]
+        },
+        {
+          "type": "ordinary_host_browser_visible_export",
+          "status": "normal_UI_content_observed_scoped",
+          "capabilities": [
+            "keyword",
+            "body",
+            "comments"
+          ],
+          "requirements": [
+            "Selected platform consent and actual normal visible content",
+            "Host browser controls; no session extraction",
+            "Parser replay recorded separately from actual content acquisition"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Isolated same-platform two-alias index call returned empty; not absence of platform discussion.",
+        "No live API call; Tumblr docs site returned406; official GitHub fixed-commit documentation view and client source used.",
+        "pytumblr tagged/posts inject API key, notes does not set needs_api_key=True; request layer always constructs OAuth1.",
+        "Use explicit documented key-bearing notes GET or validate/fix adapter; do not promise consumer-key-only client.notes success.",
+        "Tag stream is not global fulltext; notes include likes/reblogs as well as textual conversation and require pagination."
+      ],
+      "content_validation_20261105": {
+        "keyword": "host discovery located blog; no global API search",
+        "body": "first-party public RSS20 items with explicit trail attribution; completeness unknown",
+        "comments": "not provided by RSS; normal owned API key required for notes"
+      },
+      "content_validation_20261105_increment2": {
+        "keyword": "host discovery and one normal blog-scoped tag page; not global fulltext",
+        "body": "RSS20 and one normal original HTML body verified",
+        "comments": "known-post notes UI10likes+originalpost marker; no textual reply on this item; RSS trail separate"
+      },
+      "content_validation_20261105_increment3": {
+        "keyword": "Normal guest global Valko search14 root article cards;nested reblog links excluded from result count",
+        "body": "Original and reblog-added text separately attributed across two original families",
+        "comments": "21 visible text rows:14 shared original-family notes on reblog page plus7 on different original;no duplicate14 from separately opened same original",
+        "parents_and_complete": "GUI grouping does not establish server parents or direct reply to reblog wording;full notes unknown",
+        "MCP": "parse_tumblr_visible_context replays supplied ordinary-visible exports;no live search/notes API added",
+        "API_key": "Optional only for separately needed API discovery/notes pagination;not a blocker for completed normal-UI reads",
+        "complete": false
+      }
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "index_domain": "instagram.com",
+      "anonymous_reader": null,
+      "content_search_status": "authorized_professional_account_or_approved_research_only",
+      "candidate_routes": [
+        {
+          "type": "official_api",
+          "source": "https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api",
+          "status": "official_docs_reviewed_requires_authorization",
+          "capabilities": [
+            "Authorized professional-account media/comments",
+            "Separate Facebook Login Business Discovery and hashtag-media routes"
+          ],
+          "requirements": [
+            "Host-managed professional-account token and applicable scopes",
+            "Separate Page-linked FB token for FB Graph discovery",
+            "Review current app/public-content requirements"
+          ],
+          "supporting_sources": [
+            "https://www.postman.com/meta/instagram/folder/1z5vxzu/instagram-api-with-instagram-login"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/William-Gao/instagram-mcp",
+          "status": "readme_only_registration_unreviewed_not_connected",
+          "capabilities": [
+            "README-declared get_media_posts/get_media_details/get_comments",
+            "Optional business_discovery/search_hashtag/get_hashtag_media"
+          ],
+          "requirements": [
+            "Normal permitted source access or actual tools/list before exact MCP contract",
+            "Read allowlist; exclude publishing/moderation/DM tools"
+          ]
+        },
+        {
+          "type": "official_research_service",
+          "source": "https://about.fb.com/news/2023/11/new-tools-to-support-independent-research/",
+          "status": "docs_reviewed_requires_project_approval",
+          "capabilities": [
+            "Meta Content Library public-content search/filtering within approved corpus"
+          ],
+          "requirements": [
+            "Qualified approved public-interest/scientific research",
+            "Approved secure environment and actual SDK/schema"
+          ],
+          "supporting_sources": [
+            "https://www.icpsr.umich.edu/sites/somar/meta-content-library",
+            "https://disinfocode.eu/reports/meta/9/text"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Isolated same-platform two-alias index call returned empty.",
+        "Main Meta docs returned429; fine-grained current permissions remain to recheck.",
+        "Candidate source directory was tool-restricted; archived contents not inspected or used as registration evidence.",
+        "Professional-account API is not arbitrary personal-account/global fulltext access.",
+        "Content Library is controlled research access; no endpoint/SDK or results tested."
+      ]
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "index_domain": "facebook.com",
+      "anonymous_reader": null,
+      "content_search_status": "authorized_page_or_approved_research_only",
+      "candidate_routes": [
+        {
+          "type": "official_api_via_community_mcp",
+          "source": "https://github.com/HagaiHen/facebook-mcp-server",
+          "status": "source_reviewed_requires_page_authorization",
+          "capabilities": [
+            "get_page_posts",
+            "get_post_comments",
+            "get_comment_replies",
+            "get_post_permalink"
+          ],
+          "requirements": [
+            "Configured authorized Page token and ID via host",
+            "Restrict IDs to permitted Page content",
+            "Verify current Graph version/scopes",
+            "Read allowlist only"
+          ],
+          "supporting_sources": [
+            "https://github.com/HagaiHen/facebook-mcp-server/blob/main/server.py",
+            "https://github.com/HagaiHen/facebook-mcp-server/blob/main/facebook_api.py",
+            "https://github.com/HagaiHen/facebook-mcp-server/blob/main/manager.py"
+          ]
+        },
+        {
+          "type": "official_research_service",
+          "source": "https://about.fb.com/news/2023/11/new-tools-to-support-independent-research/",
+          "status": "docs_reviewed_requires_project_approval",
+          "capabilities": [
+            "Meta Content Library broader public-content search/filtering"
+          ],
+          "requirements": [
+            "Qualified approved public-interest/scientific research",
+            "Approved secure environment and actual SDK/schema"
+          ],
+          "supporting_sources": [
+            "https://www.icpsr.umich.edu/sites/somar/meta-content-library",
+            "https://disinfocode.eu/reports/meta/9/text"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Isolated same-platform two-alias index call returned empty.",
+        "Candidate actually registers40 mixed tools; no generic keyword-search tool.",
+        "Comments/replies stop after first page despite all wording; no cursor argument/loop.",
+        "get_number_of_comments counts len(current page), not total comments.",
+        "HTTP layer returns JSON without validating Graph error; adapter must check errors.",
+        "No arbitrary personal feeds or private groups; insights/marketing metrics are not public content search.",
+        "Official Pages docs returned429; current PPCA/scopes and hardcoded v22.0 validity not verified."
+      ]
+    },
+    {
+      "id": "reddit",
+      "label": "Reddit",
+      "index_domain": "reddit.com",
+      "anonymous_reader": null,
+      "content_search_status": "requires_approved_access_and_use_specific_route",
+      "candidate_routes": [
+        {
+          "type": "official_api",
+          "source": "https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data",
+          "status": "docs_reviewed_requires_approval",
+          "capabilities": [
+            "Approved search/listing",
+            "Known-post selftext/comments",
+            "Explicit morechildren expansion"
+          ],
+          "requirements": [
+            "Applicable developer approval and use scope",
+            "OAuth and descriptive User-Agent",
+            "Preserve after/before, sort/depth and MoreComments gaps"
+          ],
+          "supporting_sources": [
+            "https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki",
+            "https://www.reddit.com/dev/api/"
+          ]
+        },
+        {
+          "type": "official_research_dataset",
+          "source": "https://support.reddithelp.com/hc/en-us/articles/49381918834964-Reddit-for-Researchers-Program",
+          "status": "docs_reviewed_requires_research_approval",
+          "capabilities": [
+            "Approved academic research dataset access via BigQuery Analytics Hub"
+          ],
+          "requirements": [
+            "Institution/project and ethics approval as applicable",
+            "Actual approved dataset terms and scope"
+          ]
+        },
+        {
+          "type": "community_mcp",
+          "source": "https://github.com/GeLi2001/reddit-mcp",
+          "status": "source_reviewed_not_executed",
+          "capabilities": [
+            "search_reddit_posts",
+            "search_reddit_all",
+            "get_reddit_post_details",
+            "get_subreddit_info",
+            "get_hot_reddit_posts"
+          ],
+          "requirements": [
+            "Approved use and host-managed client_id/client_secret/User-Agent",
+            "Read-only OAuth; no user password does not mean anonymous"
+          ],
+          "supporting_sources": [
+            "https://raw.githubusercontent.com/GeLi2001/reddit-mcp/main/reddit_mcp/server.py",
+            "https://raw.githubusercontent.com/GeLi2001/reddit-mcp/main/reddit_mcp/reddit_client.py"
+          ]
+        }
+      ],
+      "observed_limits": [
+        "Initial mixed-platform index batch dominated by Reddit; results do not prove equal platform coverage.",
+        "Known-post anonymous .json GET returned403; stopped without identity/domain/UA switching.",
+        "Candidate registers no comment reader, MoreComments expansion or caller pagination cursor.",
+        "Search selftext is truncated; details may return full selftext; results/errors are plain text, including Error: strings.",
+        "PRAW read-only construction or script-app registration does not grant research access.",
+        "Host page reader separately returned a public main post and visible comments; this does not certify anonymous JSON access, approved API connection or complete comment tree."
+      ],
+      "content_validation_20261105": {
+        "keyword": "host search located ordinary post URLs",
+        "body": "host ordinary page text read",
+        "comments": "7 visible bodies and7 verified permalinks; Best, More replies, hierarchy unknown; MCP parser replay"
+      }
+    }
+  ],
+  "local_helper_scope": "plan and filter-results are local only; read-public performs one separately receipted anonymous fixed-endpoint GET. No runtime web dispatch/budget integration implied.",
+  "content_mcp": {
+    "script": "scripts/research_social_mcp.py",
+    "dependency": "mcp==1.26.0",
+    "tools": [
+      "plan_platform_search",
+      "read_bilibili_video",
+      "read_bilibili_comments",
+      "parse_reddit_page",
+      "parse_tumblr_feed",
+      "read_tumblr_feed",
+      "parse_visible_social_context",
+      "parse_youtube_visible_context",
+      "parse_youtube_transcript_window",
+      "parse_tumblr_visible_context"
+    ],
+    "live_network_validation": "Bilibili description metadata and hot comment texts; keyword discovery via actual guest UI, not MCP platform search",
+    "parse_validation": "Real saved host Reddit and first-party Tumblr RSS returns replayed; not new live requests",
+    "consent": "Existing read-only research DB binding checked before every call including cache",
+    "budget": "Separate journal reservation; no native runtime web interception",
+    "authentication": "No cookies/session/profile/keys imported; ordinary browser login stays in its original browser",
+    "visible_parse_validation": "Official SDK STDIO ten-tool source verification with supplied normal-browser X/Xiaohongshu/TikTok/Weibo/Douyin/Tieba, separate Tumblr/YouTube exports and transcript windows; local replay is not new platform HTTP or native-chat loading.",
+    "visible_schema_platforms": {
+      "visible-x-conversation-v1": "x",
+      "visible-xiaohongshu-note-v1": "xiaohongshu",
+      "visible-tiktok-post-v1": "tiktok",
+      "visible-weibo-post-v1": "weibo",
+      "visible-douyin-post-v1": "douyin",
+      "visible-tieba-thread-v1": "tieba",
+      "normal-tieba-visible-observation-v1": "tieba"
+    },
+    "tumblr_visible_schema": "visible-tumblr-conversation-v1",
+    "native_current_chat_catalog_verified": false,
+    "payload_scope": "Runtime source and generic contracts only; no raw social captures, test fixtures, SDK receipts or credentials."
+  },
+  "expanded_source_coverage": {
+    "schema_version": "1.6.71",
+    "base_social_platforms": 12,
+    "added_source_categories": 16,
+    "awr_channels": 94,
+    "awr_adapter_scripts": 90,
+    "catalog": "assets/expanded-source-catalog-1.6.70.json",
+    "note": "platforms 数组保留原始 12 个社交平台与 MCP 候选路线；新增 16 类信息源见独立目录。"
+  }
+}

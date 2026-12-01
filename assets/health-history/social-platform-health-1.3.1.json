@@ -1,0 +1,102 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.3.1",
+  "observed_at": "2026-11-17T03:25:10Z",
+  "scope": "Public read-only acquisition observed on this machine. A login wall or platform challenge is recorded as such and is not a permanent platform guarantee.",
+  "bundled_reader": {
+    "agent_reach": "1.6.1",
+    "aiotieba": "4.8.4",
+    "opencli": "1.8.7",
+    "opencli_extension": "1.0.27",
+    "cloakbrowser": "146.0.7680.177.5",
+    "offline_python_wheels": true,
+    "browser_binary_in_zip": false,
+    "browser_binary_manifest_verified": true
+  },
+  "platforms": [
+    {
+      "id": "douyin",
+      "observed": "public_browser_partial_verified",
+      "working_route": "research_public_browser.py",
+      "remaining_obstacle": "public_video_extraction_may_require_fresh_cookies",
+      "fallback": "research_video_ytdlp.py when the public URL is accepted"
+    },
+    {
+      "id": "xiaohongshu",
+      "observed": "login_required",
+      "working_route": "research_agent_reach.py",
+      "remaining_obstacle": "user_owned_login_required",
+      "fallback": "public_web_discovery_where_available"
+    },
+    {
+      "id": "tieba",
+      "observed": "aiotieba_public_search_and_thread_verified",
+      "working_route": "research_tieba_aiotieba.py",
+      "remaining_obstacle": "bounded_samples_not_complete_comment_tree",
+      "fallback": "host visible browser when public API responds to a challenge"
+    },
+    {
+      "id": "bilibili",
+      "observed": "ytdlp_metadata_and_bounded_media_verified",
+      "working_route": "research_video_ytdlp.py",
+      "remaining_obstacle": "search_or_comments_can_be_blocked_separately",
+      "fallback": "public metadata, captions, media segment"
+    },
+    {
+      "id": "weibo",
+      "observed": "public_browser_verified",
+      "working_route": "research_public_browser.py",
+      "remaining_obstacle": "complete_comment_tree_not_guaranteed",
+      "fallback": "Agent Reach web discovery plus normal visible page"
+    },
+    {
+      "id": "x",
+      "observed": "login_required",
+      "working_route": "research_agent_reach.py",
+      "remaining_obstacle": "no_ct0_cookie",
+      "fallback": "public_web_discovery_only"
+    },
+    {
+      "id": "youtube",
+      "observed": "ytdlp_metadata_media_and_captions_verified",
+      "working_route": "research_video_ytdlp.py",
+      "remaining_obstacle": "network_proxy_may_be_needed",
+      "fallback": "metadata-only mode and public page"
+    },
+    {
+      "id": "tiktok",
+      "observed": "region_or_anti_bot_limited",
+      "working_route": "research_public_browser.py then research_video_ytdlp.py",
+      "remaining_obstacle": "region_notice_or_anti_bot_response",
+      "fallback": "public discovery; official Research API only after independent approval"
+    },
+    {
+      "id": "tumblr",
+      "observed": "first_party_rss_verified",
+      "working_route": "read_tumblr_feed or RSS",
+      "remaining_obstacle": "feed_window_not_complete_archive",
+      "fallback": "normal visible page where accessible"
+    },
+    {
+      "id": "instagram",
+      "observed": "login_required",
+      "working_route": "research_agent_reach.py",
+      "remaining_obstacle": "login_required",
+      "fallback": "public_web_discovery_only"
+    },
+    {
+      "id": "facebook",
+      "observed": "agent_reach_public_search_verified",
+      "working_route": "research_agent_reach.py",
+      "remaining_obstacle": "complete_posts_reactions_and_comments_not_guaranteed",
+      "fallback": "public_web_discovery"
+    },
+    {
+      "id": "reddit",
+      "observed": "agent_reach_public_search_and_read_verified",
+      "working_route": "research_agent_reach.py",
+      "remaining_obstacle": "expanded_comment_tree_coverage_unknown",
+      "fallback": "official OAuth route when credentials and approvals exist"
+    }
+  ]
+}

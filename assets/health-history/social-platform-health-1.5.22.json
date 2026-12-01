@@ -1,0 +1,15 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.22",
+  "generated_at": "2026-11-18T00:42:41.855818+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "bilibili": "all 4 WBI sort modes identical, 172 roots",
+    "reddit": "PullPush size=1000 -> 44 comments",
+    "douyin": "reply endpoint timeout at 30s",
+    "instagram": "viewer mirrors 403, native login_required",
+    "facebook": "mobile reader reply links only",
+    "crawlfeed": "Cloudflare Turnstile required",
+    "proxy": "29/30 subscription nodes dead"
+  }
+}

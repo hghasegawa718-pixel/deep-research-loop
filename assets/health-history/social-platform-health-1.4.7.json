@@ -1,0 +1,76 @@
+{
+  "schema": "social-platform-health-1.4.7",
+  "updated_at": "2026-11-17T08:24:14.296127+00:00",
+  "version": "1.4.7",
+  "platforms": {
+    "instagram": {
+      "status": "partial",
+      "route": "yt-dlp embedded comments + bundled browser bridge",
+      "visible": "title, description, metrics, bounded 12-comment sample",
+      "boundary": "full comment tree requires login; GraphQL code 1675002",
+      "evidence": "ev_67ff2ba3e318eaead60859b6da7659b29e49d3bc1b5f55dfb26a02287ff93aed"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "route": "research_xhs_api.py anonymous login/activate + xiaohongshu-cli",
+      "visible": "note detail via API; public feed body and embedded comments",
+      "boundary": "comments/sub-comments HTTP 461/471 captcha or 300012 IP risk on current exit",
+      "evidence": "work/social-v130/deep-reverse-146/xhs-comments.har"
+    },
+    "tiktok": {
+      "status": "partial",
+      "route": "yt-dlp metadata via proxy",
+      "boundary": "region restriction depends on proxy exit",
+      "evidence": "ev_b4a6c2be470fc31080572013c0e00c584b247c768403064ce5da6ea8caf09843"
+    },
+    "x": {
+      "status": "partial",
+      "route": "FxTwitter / Agent Reach",
+      "boundary": "native search/timeline needs ct0"
+    },
+    "reddit": {
+      "status": "available",
+      "route": "Agent Reach public JSON"
+    },
+    "facebook": {
+      "status": "partial",
+      "route": "Agent Reach public search"
+    },
+    "youtube": {
+      "status": "available",
+      "route": "yt-dlp"
+    },
+    "bilibili": {
+      "status": "available",
+      "route": "yt-dlp + public API"
+    },
+    "weibo": {
+      "status": "partial",
+      "route": "public browser + comments adapter"
+    },
+    "douyin": {
+      "status": "partial",
+      "route": "public browser"
+    },
+    "tieba": {
+      "status": "partial",
+      "route": "aiotieba + host browser"
+    },
+    "tumblr": {
+      "status": "partial",
+      "route": "first-party RSS",
+      "boundary": "HTML requires human verification"
+    }
+  },
+  "bundled_tools": [
+    "xiaohongshu-cli 0.6.4",
+    "xhshow 0.2.0",
+    "pycryptodome 4.5.0",
+    "agent-reach 1.6.1",
+    "aiotieba 4.8.4",
+    "yt-dlp",
+    "Playwright",
+    "REA proxy capture"
+  ],
+  "no_user_credentials": true
+}

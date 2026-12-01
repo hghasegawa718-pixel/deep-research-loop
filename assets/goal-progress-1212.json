@@ -1,0 +1,22 @@
+{
+  "version": "1.6.212",
+  "awr_version": "0.3.289",
+  "published_at": "2026-11-21T15:34:41.690141+00:00",
+  "breakthrough": "WeChat Channels public video: anonymous public parser resolves first-party MP4; actual media download and full media read with direct visual observation",
+  "full_zip_sha256": "e78047d4c5fefd1412d92f5a615919df83ac408d4da760876b829a39fc96bd35",
+  "delta_zip_sha256": "62088e22c1ed7587945c3cffad60fe3ded709842b974b1b68698f067cde3dd8f",
+  "adapter_sha256": "ea102edaf4aab4b492a085ccdebe25d83e4e255164ad810b6142acdf5ce5d739",
+  "result_sha256": "2addb2dd65e36ec8e1237351b13928b9174ce6c86c317f8a44a5bf69547697c4",
+  "media_sha256": "4263dc72a13a3e3a6abfdf7809ba254177598035bf504c2af564de48cb632a99",
+  "observation_sha256": "dd0fc3852763dc270395d2fcb16303e6c6273c3e674863c7aaf08b94902978bc",
+  "tests": {
+    "drl_installed": 785,
+    "awr_installed_passed": 165,
+    "awr_skipped": 7
+  },
+  "limits": [
+    "Comments still have no anonymous list endpoint",
+    "ASR base model output is unrelated to visuals and was not used as evidence",
+    "complete=false; frames and replies are bounded samples"
+  ]
+}

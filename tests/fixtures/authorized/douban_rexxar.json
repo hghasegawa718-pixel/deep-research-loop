@@ -1,0 +1,4 @@
+{"count": 2, "start": 0, "total": 40, "comments": [
+  {"id": "4001", "text": "小组回应一", "create_time": "2024-06-10 10:00:00", "vote_count": 3, "author": {"id": "d1", "name": "组员甲"}, "ref_comment": null},
+  {"id": "4002", "text": "回复一楼", "create_time": "2024-06-10 10:05:00", "vote_count": 0, "author": {"id": "d2", "name": "组员乙"}, "ref_comment": {"id": "4001"}}
+ ]}

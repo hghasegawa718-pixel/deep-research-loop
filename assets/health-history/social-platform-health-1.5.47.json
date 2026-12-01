@@ -1,0 +1,46 @@
+{
+  "schema": "social-platform-health-1.5.47",
+  "generated": "2026-11-18",
+  "version": "1.5.47",
+  "constraints": {
+    "login": false,
+    "user_cookie": false,
+    "browser_profile": false,
+    "captcha_bypass": false,
+    "identity_rotation": false
+  },
+  "routes": {
+    "reddit_redlib": {
+      "status": "available",
+      "instances": [
+        "https://redlib.hbubli.cc",
+        "https://redlib.zanity.net"
+      ],
+      "live": {
+        "comments": 39,
+        "roots": 14,
+        "children": 25,
+        "hint": 42
+      },
+      "complete": false
+    },
+    "douyin_native_scroll": {
+      "status": "available_bounded",
+      "live": {
+        "pages": 3,
+        "comments": 13,
+        "hint": 152
+      },
+      "reply_expand": "login_cover",
+      "complete": false
+    },
+    "tumblr_oembed": {
+      "status": "dead_end",
+      "observed": "redirect_to_trending"
+    },
+    "instagram_load_more": {
+      "status": "login_boundary",
+      "observed": "login_dialog_query_empty_data"
+    }
+  }
+}

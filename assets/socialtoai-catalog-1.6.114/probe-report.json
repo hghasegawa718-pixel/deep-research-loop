@@ -1,0 +1,26 @@
+{
+  "schema": "research-socialtoai-catalog-v1",
+  "retrieved_at": "2026-11-20T10:43:12.482114+00:00",
+  "key_used": false,
+  "paid_calls": 0,
+  "requests": [
+    {
+      "name": "capabilities",
+      "status": 200,
+      "bytes": 451839,
+      "sha256": "171b322931e6508fbfa344c20dde15f39dd898c873e05ea4596c7f5f82259d19"
+    },
+    {
+      "name": "status",
+      "status": 200,
+      "bytes": 33506,
+      "sha256": "97a04c01a54b6cb1f295c21c867014034badb5f5cb9312b73635dbb46cfe7c4c"
+    },
+    {
+      "name": "openapi",
+      "status": 200,
+      "bytes": 146814,
+      "sha256": "e520ef725fd71530d569d692450bba8fc0055b1e367ea731b7d8554bc6172dff"
+    }
+  ]
+}

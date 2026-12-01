@@ -1,0 +1,4 @@
+{"ok": 1, "data": [
+  {"created_at": "Tue Nov 25 10:06:00 +0800 2025", "id": 5004, "idstr": "5004", "rootid": 5001, "rootidstr": "5001", "text_raw": "回复@用户B:是的", "like_counts": 0, "user": {"id": 14, "idstr": "14", "screen_name": "用户D"}, "reply_comment": {"id": 5002, "idstr": "5002"}},
+  {"created_at": "Tue Nov 25 10:07:00 +0800 2025", "id": 5005, "idstr": "5005", "rootid": 5001, "rootidstr": "5001", "text_raw": "hh", "like_counts": 0, "user": {"id": 15, "idstr": "15", "screen_name": "用户E"}}
+ ], "total_number": 2, "max_id": 0}

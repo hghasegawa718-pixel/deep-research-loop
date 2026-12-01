@@ -1,0 +1,17 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.32",
+  "generated_at": "2026-11-18T03:41:34.566491+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "weibo": "ajax max_id_type=1 + auto visitor: 556 pages / 11002 unique roots against 13646 hint; default type only 298; children still bounded",
+    "douyin": "site-native count=5: 78 unique roots against 152 hint; reply click blocked by login overlay",
+    "xhs": "rednote.com host works; own signed next-page request 406; 10 roots + 10 replies",
+    "tiktok": "mirror window exhausted at 4890 with 3672 roots",
+    "reddit": "archive search=tree=42 against num_comments=40",
+    "bilibili": "WBI modes 4-7 invalid; 376/378 ceiling",
+    "instagram": "error 1780001 not logged in",
+    "facebook": "anonymous post content unavailable",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "deep-research-agent-reach-browser-assets-v1",
+  "captured_at": "2026-11-17T00:00:00Z",
+  "platforms": {
+    "windows-x64": {
+      "cloakbrowser": {
+        "version": "146.0.7680.177.5",
+        "url": "https://github.com/CloakHQ/CloakBrowser/releases/download/chromium-v146.0.7680.177.5/cloakbrowser-windows-x64.zip",
+        "bytes": 562004238,
+        "sha256": "b213795cb32c3169f766c74ce1d0275fc89d3df256de39c04da7fb4c23b7fdbe",
+        "cache_relative_path": "cloak-binaries/chromium-146.0.7680.177.5",
+        "required_relative_path": "chrome.exe",
+        "archive": "browser/cloakbrowser-windows-x64.zip",
+        "bundled": true
+      },
+      "node_runtime": {
+        "version": "26.9.0",
+        "archive": "runtime-tools/node-v26.9.0-win-x64.zip",
+        "url": "https://nodejs.org/dist/v26.9.0/node-v26.9.0-win-x64.zip",
+        "bytes": 40911110,
+        "sha256": "c8af870b5b3e9789a6cbdb30270e7c212e12d76a7afa7fc7f21b6b21cc22a71b",
+        "bundled": true
+      },
+      "playwright_browser_bridge": {
+        "version": "Codex bundled Playwright runtime",
+        "archive": "runtime-tools/playwright-node-modules.zip",
+        "bytes": 3334054,
+        "sha256": "ddf487f8a49fe18f01f11126302cb2a87def4c00233ebf86a8cb3892b59a0dca",
+        "bundled": true
+      },
+      "ffmpeg": {
+        "version": "9.0.2-full_build",
+        "archive": "runtime-tools/ffmpeg-9.0.2-full_build-minimal.zip",
+        "bytes": 180686474,
+        "sha256": "c0f88ed6a5886f197e49dc4dac058674c7c0b5e250145487e194c955f62381a3",
+        "license": "GPL-3.0",
+        "corresponding_source": "https://github.com/FFmpeg/FFmpeg/commit/946fcce07b",
+        "bundled": true
+      },
+      "opencli": {
+        "package": "@jackwener/opencli",
+        "version": "1.8.7",
+        "node_minimum": "20.0.0",
+        "archive": "browser/opencli-npm-1.8.7.zip",
+        "bytes": 7618493,
+        "sha256": "211fbb7b1edaaa522425b218bb02ad3d1aa6ec1f25ffba5967135c333517b09c",
+        "bundled": true
+      },
+      "opencli_extension": {
+        "version": "1.0.27",
+        "url": "https://api.github.com/repos/jackwener/OpenCLI/releases/assets/721444953",
+        "archive": "browser/opencli-extension-1.0.27.zip",
+        "bytes": 49186,
+        "sha256": "8636d42a0fe44d7ba3b0603dbcd9581e8269ccbca950136d0dfc0ffc39a8a213",
+        "required_relative_path": "manifest.json",
+        "bundled": true
+      }
+    }
+  }
+}

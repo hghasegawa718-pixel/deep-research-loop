@@ -1,0 +1,7 @@
+{"code": 0, "success": true, "msg": "成功", "data": {"cursor": "6650a1", "has_more": false, "time": 1716000000000, "user_id": "",
+ "comments": [
+  {"id": "c1", "note_id": "n1", "content": "好看！", "create_time": 1716000000000, "ip_location": "上海", "like_count": "12", "sub_comment_count": "2", "sub_comment_has_more": true, "sub_comment_cursor": "s1",
+   "user_info": {"user_id": "u1", "nickname": "小明", "image": "https://sns-avatar.example/a.jpg", "xsec_token": "SECRET_XSEC"},
+   "sub_comments": [{"id": "c1r1", "note_id": "n1", "content": "同感", "create_time": 1716000100000, "like_count": "1", "user_info": {"user_id": "u2", "nickname": "小红"}, "target_comment": {"id": "c1", "user_info": {"user_id": "u1"}}}]},
+  {"id": "c2", "note_id": "n1", "content": "求链接", "create_time": 1716000200000, "like_count": "3", "sub_comment_count": "0", "user_info": {"user_id": "u3", "nickname": "路人"}, "sub_comments": []}
+ ]}}

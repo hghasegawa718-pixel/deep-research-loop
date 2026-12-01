@@ -1,0 +1,16 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.31",
+  "generated_at": "2026-11-18T03:20:15.089508+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "douyin": "site-native count=5 paging: 95 rows / 78 unique roots against hint 152; reply click blocked by login overlay",
+    "xhs": "rednote.com host renders 10 roots and 10 replies; own signed next-page request returns HTTP 406",
+    "bilibili": "WBI modes 0-3 identical; modes 4-7 return -400 invalid mode; 376/378 ceiling",
+    "tiktok": "mirror window exhausted at cursor 4890 with 3672 unique roots",
+    "weibo": "visitor ajax 298 roots; deeper ok=-100",
+    "instagram": "anonymous comment API returns error 1780001 not logged in",
+    "facebook": "anonymous public post shows content unavailable",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

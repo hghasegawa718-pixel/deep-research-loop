@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-18T16:41:39.5384574Z",
+  "tools": {
+    "socialfetch": "Evaluated but not bundled: MIT stdlib CLI; only X single-post route worked and is covered by FxTwitter",
+    "anonTweet": "Public hosted anonymous reader already wrapped by research_anon_tweet.py; self-hosting needs operator upstream credentials"
+  },
+  "authentication": "anonymous only",
+  "version": "1.5.91",
+  "schema": "social-platform-health-v1",
+  "ceilings": {
+    "xiaohongshu": "Site _webmsxyw signature exists, but replaying captured headers in-page returns 406; expand clicks reveal only embedded replies. Installed recheck: 10 roots/10 replies, hint 6911, login wall visible",
+    "instagram": "anonTweet has metadata only; Crawlfeed and LurkAPI anonymous endpoints are key-gated or absent; no new comment tree",
+    "reddit": "socialfetch public .json route is 403 from this exit; no coverage beyond archived/GQL windows",
+    "x": "anonTweet public reader reaches 173 unique replies in 12 pages and Chinese search; already packaged, still bounded complete=false",
+    "facebook": "socialfetch oEmbed route is 400 from this exit; no new public reply coverage"
+  },
+  "all_samples_complete": false
+}

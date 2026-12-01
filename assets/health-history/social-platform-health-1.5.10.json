@@ -1,0 +1,18 @@
+{
+  "schema": "social-platform-health-1.5.10",
+  "updated_at": "2026-11-17T13:18:00+00:00",
+  "version": "1.5.10",
+  "platforms": {
+    "douyin": {
+      "status": "comments_bounded_available",
+      "route": "research_douyin_comments.py: anonymous web comment list in ephemeral browser plus legacy H5 Chinese text",
+      "visible": "5 real Chinese root comments for the live test video; web API total=6, cursor=20, has_more=0",
+      "boundary": "page publishes behind login; reply endpoint timed out anonymously; no complete thread or hidden sixth comment claimed",
+      "evidence": "work/social-v150-probe/live-162-douyin-comments/douyin-comments-result.json"
+    }
+  },
+  "no_user_credentials": true,
+  "cookies_read": false,
+  "profile_reused": false,
+  "login_or_captcha_bypass": false
+}

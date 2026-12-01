@@ -1,0 +1,6 @@
+{"ok": 1, "filter_group": [], "data": [
+  {"created_at": "Tue Nov 25 10:00:00 +0800 2025", "id": 5001, "idstr": "5001", "rootid": 5001, "rootidstr": "5001", "text": "<a href=\"/n/x\">@x</a> 支持", "text_raw": "@x 支持", "like_counts": 88, "total_number": 2,
+   "user": {"id": 11, "idstr": "11", "screen_name": "用户A"},
+   "comments": [{"created_at": "Tue Nov 25 10:05:00 +0800 2025", "id": 5002, "idstr": "5002", "rootid": 5001, "rootidstr": "5001", "text_raw": "同意", "like_counts": 1, "user": {"id": 12, "idstr": "12", "screen_name": "用户B"}}]},
+  {"created_at": "Tue Nov 25 11:00:00 +0800 2025", "id": 5003, "idstr": "5003", "rootidstr": "5003", "text": "不错<br/>真的", "like_counts": 2, "total_number": 0, "user": {"id": 13, "idstr": "13", "screen_name": "用户C"}}
+ ], "rootComment": [], "total_number": 1234, "max_id": 0, "trendsText": ""}

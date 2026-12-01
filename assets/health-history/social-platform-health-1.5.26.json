@@ -1,0 +1,17 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.26",
+  "generated_at": "2026-11-18T02:03:43.414473+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "tiktok": "tikwm mirror-first: 782 unique roots in 30 live pages, 55/55 replies on a 49-reply root; transport EOF at page 31 retained as transient",
+    "reddit": "arctic shift wide tree + pullpush union reaches 42 comments against num_comments=40 hint; archive snapshot not live",
+    "bilibili": "all 4 WBI sort modes identical, 172 roots",
+    "douyin": "reply endpoint timeout or signature mismatch; embedded replies only",
+    "instagram": "native comments login_required, GraphQL 1675002, yt-dlp bounded",
+    "xhs": "NeedVerifyError 461/471 on native API; xsec_token page bounded",
+    "weibo": "deep child comments NEED_LOGIN",
+    "facebook": "reply permalink reader returns login page",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

@@ -1,0 +1,7 @@
+{"comments": [
+  {"pk": "17900000000000001", "text": "Love this", "created_at": 1716000000, "created_at_utc": 1716000000, "comment_like_count": 15, "child_comment_count": 2, "user": {"pk": "501", "username": "ig_alice", "full_name": "Alice"},
+   "preview_child_comments": [{"pk": "17900000000000002", "text": "@ig_alice same", "created_at": 1716000100, "comment_like_count": 0, "parent_comment_id": "17900000000000001", "user": {"pk": "502", "username": "ig_bob"}}]},
+  {"pk": "17900000000000003", "text": "Where is this?", "created_at": 1716000200, "comment_like_count": 1, "child_comment_count": 0, "user": {"pk": "503", "username": "ig_carol"}}
+ ],
+ "caption": {"pk": "1790000000000000X", "text": "post caption", "created_at": 1715999999, "user": {"pk": "500", "username": "owner"}},
+ "comment_count": 57, "has_more_comments": true, "status": "ok"}

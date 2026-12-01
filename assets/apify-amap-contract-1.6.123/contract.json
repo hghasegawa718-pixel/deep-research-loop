@@ -1,0 +1,69 @@
+{
+  "schema": "research-apify-amap-contract-v1",
+  "actor": "zen-studio/amap-places-scraper",
+  "actor_id": "3rGXyh4kWAdtrE9vG",
+  "verified_at": "2026-11-20T12:24:37.954898+00:00",
+  "official_metadata_url": "https://api.apify.com/v2/acts/zen-studio~amap-places-scraper",
+  "official_metadata_sha256": "542f85293e9c8b912427264497fd5baaa7ff0b6b236edb9557d57d7231de9f2a",
+  "input_schema_sha256": "dbf62fd14ab3758d3daba3f1efb96c80b6883d9ed27d38a0a38764d6b7b33335",
+  "input_keys": [
+    "category",
+    "city",
+    "coordinates",
+    "feedback",
+    "includeDetails",
+    "maxResults",
+    "minRating",
+    "minReviewCount",
+    "placeUrls",
+    "priceMax",
+    "priceMin",
+    "query",
+    "searchMatching"
+  ],
+  "output_scope": [
+    "POI identity",
+    "address",
+    "coordinates",
+    "ratings",
+    "review_snippets",
+    "opening_hours",
+    "photos",
+    "popularity_fields"
+  ],
+  "pricing_model": "PAY_PER_EVENT",
+  "pricing_events": [
+    {
+      "name": "place-scraped",
+      "price_usd": 0.00399
+    },
+    {
+      "name": "place-details",
+      "price_usd": 0.00199
+    },
+    {
+      "name": "apify-actor-start",
+      "price_usd": null
+    }
+  ],
+  "authentication": "user-supplied Apify token via environment variable only; plan mode makes no network call",
+  "anonymous_route_available": false,
+  "full_review_tree": false,
+  "complete": false,
+  "cookies_read": false,
+  "automatic_retries": 0,
+  "planner_script": "scripts/research_apify_actor.py",
+  "example_payload": {
+    "query": [
+      "火锅"
+    ],
+    "city": "成都",
+    "maxResults": 20
+  },
+  "boundaries": [
+    "review snippets and ratings only; not the full Amap review thread or reply tree",
+    "licensed call requires the user's own Apify token and billing",
+    "no token is bundled, printed or written to receipts",
+    "no automatic retry or model substitution"
+  ]
+}

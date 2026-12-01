@@ -1,0 +1,20 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.38",
+  "generated_at": "2026-11-18T04:58:57.740148+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "x": "timeline/conversation paging records CURSOR_WINDOW_END on empty 404; live windows varied from 67 to 178 unique statuses",
+    "weibo": "union 11014 against 13646 hint",
+    "tieba": "10 pages / 193 floors / 54 comments",
+    "douyin": "78 roots against 152 hint",
+    "xhs": "rednote.com 10 roots + 10 replies",
+    "tiktok": "3672 roots at mirror window end",
+    "reddit": "anonymous GraphQL PostComments cursor queue: 596 unique nodes / 12 pages / 5579 hint / 107 pending cursors; old archive 42",
+    "bilibili": "376/378",
+    "tumblr": "74 replies against 96 hint",
+    "instagram": "login required",
+    "facebook": "content unavailable",
+    "authentication": "anonymous only"
+  }
+}

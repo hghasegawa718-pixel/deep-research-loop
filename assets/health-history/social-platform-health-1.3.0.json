@@ -1,0 +1,176 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.3.0",
+  "observed_at": "2026-11-17T02:57:00Z",
+  "scope": "Public read-only acquisition observed on this machine. Status is not a permanent platform guarantee.",
+  "platforms": [
+    {
+      "id": "douyin",
+      "observed": "public_browser_partial_verified",
+      "working_route": "research_public_browser.py",
+      "limitations": [
+        "The selected public video page exposed title, description, metrics and some visible comments.",
+        "Visible login prompts may gate additional comments or interactions.",
+        "yt-dlp direct extraction returned Fresh cookies are needed."
+      ],
+      "researched_routes": [
+        "https://tamnd.github.io/douyin-cli/getting-started/introduction/",
+        "https://github.com/LIghtJUNction/douyin"
+      ]
+    },
+    {
+      "id": "xiaohongshu",
+      "observed": "agent_reach_installed_login_required",
+      "working_route": "research_agent_reach.py",
+      "limitations": [
+        "Search reached the real Xiaohongshu login wall.",
+        "Search, note body and loaded comments require a user-owned normal login before verification.",
+        "No password, cookie or token is imported by the research adapter."
+      ],
+      "researched_routes": [
+        "https://github.com/jackwener/xiaohongshu-cli",
+        "https://github.com/sinmentis/xiaohongshu-mcp-readonly"
+      ]
+    },
+    {
+      "id": "tieba",
+      "observed": "host_browser_partial_verified_standalone_captcha",
+      "working_route": "host visible browser text plus tieba parser",
+      "limitations": [
+        "The host browser eventually exposed the target thread and visible replies.",
+        "The standalone public browser fell back to a Baidu image challenge and was preserved as access_challenge.",
+        "A visible login gate prevents claiming complete reply coverage."
+      ],
+      "researched_routes": [
+        "https://github.com/f25h-233/tieba-mcp",
+        "https://github.com/lumina37/aiotieba"
+      ]
+    },
+    {
+      "id": "bilibili",
+      "observed": "ytdlp_metadata_and_bounded_media_verified",
+      "working_route": "research_video_ytdlp.py",
+      "limitations": [
+        "A public video metadata read and a five-second portrait media segment were verified.",
+        "bilisearch may return HTTP 412 anti-bot responses; that state is recorded separately.",
+        "Comments remain a separate public reader."
+      ],
+      "researched_routes": [
+        "https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/bilibili.py",
+        "https://github.com/pskdje/bilibili-API-collect"
+      ]
+    },
+    {
+      "id": "weibo",
+      "observed": "public_browser_verified",
+      "working_route": "research_public_browser.py",
+      "limitations": [
+        "A public detail page exposed the main post text without login.",
+        "Long comment trees and search can vary by post and account state.",
+        "Third-party mobile endpoints are not enabled automatically."
+      ],
+      "researched_routes": [
+        "https://github.com/tamnd/weibo-cli",
+        "https://gist.github.com/isjia/84da8ace0ff5c1c4322e9021509da644"
+      ]
+    },
+    {
+      "id": "x",
+      "observed": "agent_reach_installed_login_required",
+      "working_route": "research_agent_reach.py",
+      "limitations": [
+        "OpenCLI reported no ct0 cookie.",
+        "Search, profile, recent tweets and threads require the user to complete login in the Agent Reach browser.",
+        "Public web discovery remains a separate limited route."
+      ],
+      "researched_routes": [
+        "https://github.com/tamnd/x-cli",
+        "https://x-preview.mintlify.app/x-api/posts/search-recent-posts"
+      ]
+    },
+    {
+      "id": "youtube",
+      "observed": "ytdlp_metadata_media_and_captions_verified",
+      "working_route": "research_video_ytdlp.py",
+      "limitations": [
+        "Metadata, a five-second media segment and English captions were verified.",
+        "A direct route required the user's active network/proxy state.",
+        "YouTube comments remain outside this media fallback."
+      ],
+      "researched_routes": [
+        "https://developers.google.com/youtube/data/reference/rest/v3/videos",
+        "https://github.com/yt-dlp/yt-dlp"
+      ]
+    },
+    {
+      "id": "tiktok",
+      "observed": "public_search_and_browser_region_limited",
+      "working_route": "Agent Reach web discovery; yt-dlp for compatible public URLs",
+      "limitations": [
+        "A direct public video page redirected to a region notice.",
+        "yt-dlp returned an unexpected webpage response.",
+        "Official Research API access requires approval and is not inferred from local access."
+      ],
+      "researched_routes": [
+        "https://developers.tiktok.com/docs/en/research-api-get-started",
+        "https://developers.tiktok.com/doc/research-api-specs-query-videos/"
+      ]
+    },
+    {
+      "id": "tumblr",
+      "observed": "first_party_rss_verified_html_challenge",
+      "working_route": "MCP read_tumblr_feed",
+      "limitations": [
+        "The first-party blog RSS endpoint returned HTTP 200 and parsed content.",
+        "The standalone HTML browser hit a human-verification page.",
+        "RSS provides a feed window and not a complete archive or global reblog graph."
+      ],
+      "researched_routes": [
+        "https://www.tumblr.com/docs/en/api/v2",
+        "https://www.tumblr.com/docs/npf"
+      ]
+    },
+    {
+      "id": "instagram",
+      "observed": "agent_reach_installed_login_required",
+      "working_route": "research_agent_reach.py",
+      "limitations": [
+        "The search adapter returned HTTP 404 with make sure you are logged in.",
+        "The adapter normalizes this message to NEED_LOGIN.",
+        "No arbitrary post-body or comment action is declared."
+      ],
+      "researched_routes": [
+        "https://developers.facebook.com/docs/features-reference/instagram-public-content-access/",
+        "https://developers.facebook.com/docs/content-library-and-api/content-library-api/overview/"
+      ]
+    },
+    {
+      "id": "facebook",
+      "observed": "agent_reach_public_search_verified",
+      "working_route": "research_agent_reach.py",
+      "limitations": [
+        "Public search returned a page and a public post preview.",
+        "The current declaration has search and profile actions only.",
+        "Complete posts, reactions and comments are not guaranteed."
+      ],
+      "researched_routes": [
+        "https://developers.facebook.com/docs/features-reference/page-public-content-access/",
+        "https://developers.facebook.com/docs/graph-api/reference/page/feed/"
+      ]
+    },
+    {
+      "id": "reddit",
+      "observed": "agent_reach_public_search_and_read_verified",
+      "working_route": "research_agent_reach.py",
+      "limitations": [
+        "Public search returned discovery items.",
+        "Public read returned the target post and visible text.",
+        "Completeness of comments and expanded reply trees remains unverified."
+      ],
+      "researched_routes": [
+        "https://praw.readthedocs.io/en/stable/",
+        "https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data"
+      ]
+    }
+  ]
+}

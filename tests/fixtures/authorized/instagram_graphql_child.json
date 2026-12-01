@@ -1,0 +1,3 @@
+{"data": {"xdt_api__v1__media__media_id__comments__parent_comment_id__child_comments__connection": {"edges": [
+  {"node": {"pk": "17900000000000004", "text": "nice spot", "created_at": 1716000300, "comment_like_count": 2, "parent_comment_id": "17900000000000001", "user": {"id": "504", "pk": "504", "username": "ig_dan"}}, "cursor": ""}
+ ], "page_info": {"has_next_page": false, "end_cursor": null}}}, "extensions": {"is_final": true}}

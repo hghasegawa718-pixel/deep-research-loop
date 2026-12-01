@@ -1,0 +1,200 @@
+{
+  "schema": "research-dataxapi-catalog-probe-v1",
+  "retrieved_at": "2026-11-20T10:05:24.891226+00:00",
+  "base": "https://api.dataxapi.com",
+  "key_used": false,
+  "paid_calls": 0,
+  "requests": [
+    {
+      "name": "capabilities",
+      "path": "/v1/catalog/capabilities",
+      "http_status": 200,
+      "bytes": 202270,
+      "sha256": "d3bef4c4babd6314df3ba6d9ddd9cb65804385b0ad90564603e0ce1319938bfc",
+      "file": "capabilities.json"
+    },
+    {
+      "name": "status",
+      "path": "/v1/catalog/status",
+      "http_status": 200,
+      "bytes": 19006,
+      "sha256": "9ffd25a620a7ede0331bc2b81db70eeffb5b6944e0a33131e3529c5155826a9b",
+      "file": "status.json"
+    },
+    {
+      "name": "search",
+      "query": "wechat article comments",
+      "http_status": 200,
+      "bytes": 3580,
+      "sha256": "3f3fe1c6fc57c048319789d3d55c70d50a6da269b63315a6e1b3c6f1fc38e9e1",
+      "file": "search-wechat-article-comments.json"
+    },
+    {
+      "name": "search",
+      "query": "wechat channels comments",
+      "http_status": 200,
+      "bytes": 2545,
+      "sha256": "49db334ae856620beeac5c210e0b047fe29ece1f85d2f571f649fd620b7d2425",
+      "file": "search-wechat-channels-comments.json"
+    },
+    {
+      "name": "search",
+      "query": "kuaishou comment replies",
+      "http_status": 200,
+      "bytes": 2535,
+      "sha256": "5f7a2568d40a2df479800526a5f0e262652508ce13dcfa69f220f4ce384099b1",
+      "file": "search-kuaishou-comment-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "douyin comment replies",
+      "http_status": 200,
+      "bytes": 3220,
+      "sha256": "048d29897a99c1ec9b510a27b495d8ad2613245506679e0b4886c8c0577f11f5",
+      "file": "search-douyin-comment-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "zhihu comments replies",
+      "http_status": 200,
+      "bytes": 3245,
+      "sha256": "834006368b9415de5eee3e0101939b0c4d2f911e449bbe0f91678b54bbb2b2ce",
+      "file": "search-zhihu-comments-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "xiaohongshu comments replies",
+      "http_status": 200,
+      "bytes": 3442,
+      "sha256": "1d24100328eff60ad02ca60d76e9437e0f898238f717e6c3a702416c27020a69",
+      "file": "search-xiaohongshu-comments-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "weibo comments replies",
+      "http_status": 200,
+      "bytes": 3226,
+      "sha256": "2b035494d3a0733a0065b93f6a925b312348cc515924d1726b60177575f3892e",
+      "file": "search-weibo-comments-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "tiktok comments replies",
+      "http_status": 200,
+      "bytes": 3430,
+      "sha256": "be5a757f8447f943299b3c9eca3e3de41fa40526be03d94dfb97097a97ffa938",
+      "file": "search-tiktok-comments-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "instagram comments replies",
+      "http_status": 200,
+      "bytes": 2490,
+      "sha256": "f4e3699aee0cbc9d491fe8064f0eacdd6106b7c87cb42a2f00a4648f367079cd",
+      "file": "search-instagram-comments-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "facebook post comments",
+      "http_status": 200,
+      "bytes": 4202,
+      "sha256": "65ab5385cba8b64c0ec2e7ade6f39f8070d5f8e4c1c7a6309fa1373b89ec1c50",
+      "file": "search-facebook-post-comments.json"
+    },
+    {
+      "name": "search",
+      "query": "reddit post comments",
+      "http_status": 200,
+      "bytes": 3829,
+      "sha256": "63465fe5187fae572fe7475d8cd92de2bdc69746306060d11fdf6ff84ce76eea",
+      "file": "search-reddit-post-comments.json"
+    },
+    {
+      "name": "search",
+      "query": "youtube comment replies",
+      "http_status": 200,
+      "bytes": 3476,
+      "sha256": "a92f05709234678f91537f76688464c04f4a06a937e48f06b0f2661e8e450186",
+      "file": "search-youtube-comment-replies.json"
+    },
+    {
+      "name": "search",
+      "query": "bilibili video comments",
+      "http_status": 200,
+      "bytes": 4930,
+      "sha256": "d2bdafe1bc109fdbe495cc0a5c596fa849c93c02ef8d3980f7905aa82280ef5f",
+      "file": "search-bilibili-video-comments.json"
+    },
+    {
+      "name": "search",
+      "query": "x user posts search",
+      "http_status": 200,
+      "bytes": 3979,
+      "sha256": "d6e134d0fc38b692bfa7dd31e665abeb14d70220f0a6b75768e52ce812b7dc08",
+      "file": "search-x-user-posts-search.json"
+    },
+    {
+      "name": "search",
+      "query": "dianping reviews",
+      "http_status": 200,
+      "bytes": 1704,
+      "sha256": "e1b849fdb6b1a751d494d4667459cb8b7eaa9cbc9b5f8acb320d7f3336773da7",
+      "file": "search-dianping-reviews.json"
+    },
+    {
+      "name": "search",
+      "query": "amap poi reviews",
+      "http_status": 200,
+      "bytes": 1706,
+      "sha256": "d2cf3509ea5ee7e096b89ec7a29d345631b5f15733fc133a0697edf9cf30be2a",
+      "file": "search-amap-poi-reviews.json"
+    },
+    {
+      "name": "search",
+      "query": "jd product reviews",
+      "http_status": 200,
+      "bytes": 1698,
+      "sha256": "984236bfa192e5860841ffc3b31a6db908199de87816c9cf510d90f82fdad4d7",
+      "file": "search-jd-product-reviews.json"
+    },
+    {
+      "name": "search",
+      "query": "taobao product reviews",
+      "http_status": 200,
+      "bytes": 1702,
+      "sha256": "61c6fe67a37bea292666a91a1f1fda6067bd92211139b552dc96038f0295a72b",
+      "file": "search-taobao-product-reviews.json"
+    },
+    {
+      "name": "search",
+      "query": "douban group",
+      "http_status": 200,
+      "bytes": 1702,
+      "sha256": "e4ad2e722a6281a66bd77e22941806be57473c820225b656cf81832bf146cde6",
+      "file": "search-douban-group.json"
+    },
+    {
+      "name": "search",
+      "query": "qq channel",
+      "http_status": 200,
+      "bytes": 1694,
+      "sha256": "9b6502da7609d5700625af6ec9e0164d20ef403fd6c4f0424b05200b481ae4c2",
+      "file": "search-qq-channel.json"
+    },
+    {
+      "name": "search",
+      "query": "fliggy reviews",
+      "http_status": 200,
+      "bytes": 1702,
+      "sha256": "d353eba907e2953d00b5d773253d9eb203730e4b28d08faae3a083e54f947ada",
+      "file": "search-fliggy-reviews.json"
+    }
+  ],
+  "revision": "720fc3ea8dadb865",
+  "capability_count": 237,
+  "contracts": {
+    "count": 30,
+    "sha256": "093f3e0f80803d2b96e3509305b6cb7f2a1db735692aae382cead5b2856752ac",
+    "file": "contracts.json"
+  }
+}

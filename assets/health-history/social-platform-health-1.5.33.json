@@ -1,0 +1,18 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.33",
+  "generated_at": "2026-11-18T04:18:46.245316+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "x": "fxtwitter timeline cursor.bottom paging: 178 unique statuses in 10 pages for @OpenAI; following timeline and protected posts remain login-only",
+    "weibo": "ajax max_id_type=1 11002 roots; all-run union 11014 against 13646 hint",
+    "douyin": "site-native count=5: 78 roots against 152 hint; reply overlay login",
+    "xhs": "rednote.com host works; signed next-page request 406",
+    "tiktok": "mirror window exhausted at 4890 with 3672 roots",
+    "reddit": "archive search and tree both 42 against num_comments=40",
+    "bilibili": "376/378 ceiling",
+    "instagram": "error 1780001 not logged in",
+    "facebook": "anonymous post content unavailable",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

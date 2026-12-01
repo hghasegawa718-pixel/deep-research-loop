@@ -1,0 +1,17 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.29",
+  "generated_at": "2026-11-18T02:57:44.155652+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "douyin": "ephemeral same-origin public comment list: 95 rows / 71 unique roots against total hint 152; separate reply endpoint still times out",
+    "tiktok": "tikwm mirror window exhausted at cursor 4890 with 3672 unique roots; hint unstable 5712->4890",
+    "reddit": "archive union 42 comments against num_comments=40; direct .json 403",
+    "instagram": "anonymous comment endpoints login-gated; logged-out instaloader 429",
+    "xhs": "native API NeedVerifyError 461/471; page sample bounded",
+    "weibo": "anonymous visitor ajax 299 roots; deeper pages ok=-100",
+    "facebook": "public post embed has no server-side comments; replies login-gated",
+    "tumblr": "canonical paths work; bare /post/<id> 404/verification",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.80",
+  "generated_at": "2026-11-18T14:53:54.601226+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "weibo": "type1+type0 anonymous union 11674 nodes (11013 roots + 661 replies) against 13646 hint; deeper NEED_LOGIN",
+    "douyin": "reply endpoint returns HTTP 200 with empty body even when issued by the page itself; embedded reply_comment only",
+    "x": "guest single post and public timeline work; search/following/protected login-walled",
+    "instagram": "anonymous GraphQL + IGWatcher union 2510 nodes; native session login-walled",
+    "reddit": "multi-sort anonymous union 8744/9072",
+    "youtube": "Innertube/yt-dlp bounded sample; nested tree not guaranteed",
+    "tiktok": "exit region matters; anonymous comments bounded",
+    "bilibili": "376/378 anonymous ceiling on tested post",
+    "tumblr": "canonical SSR/v1 readable; bare short path challenge, private/full tree out of scope",
+    "facebook": "public search and visible comments/replies bounded",
+    "tieba": "aiotieba bounded; standalone browser may hit captcha",
+    "xiaohongshu": "public xsec_token pages bounded; native API captcha/IP risk",
+    "authentication": "anonymous only"
+  }
+}

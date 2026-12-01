@@ -1,0 +1,121 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.4.2",
+  "observed_at": "2026-11-17T06:10:00Z",
+  "scope": "Public read-only acquisition observed on this machine. Login, verification, regional and anti-automation limits remain explicit.",
+  "bundled_toolchain": {
+    "agent_reach": "1.6.1",
+    "aiotieba": "4.8.4",
+    "opencli": "1.8.7",
+    "opencli_extension": "1.0.27",
+    "cloakbrowser": "146.0.7680.177.5",
+    "node": "26.9.0",
+    "playwright_bridge": "bundled",
+    "ffmpeg": "9.0.2-full_build",
+    "ffprobe": "9.0.2-full_build"
+  },
+  "platforms": [
+    {
+      "id": "weibo",
+      "observed": "post_body_hot_search_comments_and_child_replies_verified",
+      "working_route": "research_weibo_comments.py --include-replies --max-child-roots <n>; research_weibo_public.py; research_public_browser.py",
+      "breakthrough": "REA click scenario plus mitmproxy (99 flows) and APIReGen located public /comments/hotFlowChild; live run returned 20 root comments, 4 embedded replies and 5 child comments with 2 successful child requests and no user credentials.",
+      "remaining_obstacle": "Child reply fetch is bounded by --max-child-roots and --reply-limit; a complete subtree is not claimed. Visitor bootstrap stays anonymous and in memory."
+    },
+    {
+      "id": "x",
+      "observed": "single_post_syndication_verified_native_search_home_login_or_dns_blocked",
+      "working_route": "research_public_metadata.py; research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "Public syndication returns single-post text, date, author and metrics without credentials.",
+      "remaining_obstacle": "REA navigation had DNS failure before capture; Agent Reach returned NEED_LOGIN without ct0. Native search and home timeline not read."
+    },
+    {
+      "id": "xiaohongshu",
+      "observed": "public_index_body_partial_retained_rea_search_shell_captcha",
+      "working_route": "research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "REA retained a search-page observation; index can return known-note body.",
+      "remaining_obstacle": "REA DOM was a search shell with captcha scripts and no note body; Agent Reach returned NEED_LOGIN. Native session not read."
+    },
+    {
+      "id": "instagram",
+      "observed": "public_index_snippet_partial_native_login_or_timeout",
+      "working_route": "research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "Site-restricted index can return a post description and visible comment.",
+      "remaining_obstacle": "REA navigation timed out and Agent Reach search timed out after 45s; native session and full comments not read."
+    },
+    {
+      "id": "tiktok",
+      "observed": "region_limit_confirmed_port_reachable_session_still_blocked",
+      "working_route": "research_public_metadata.py; research_public_browser.py; research_video_ytdlp.py",
+      "breakthrough": "REA and public oEmbed reproduced a video-to-region redirect on the selected video.",
+      "remaining_obstacle": "REA search navigation timed out this round; region notice persists on this network."
+    },
+    {
+      "id": "tumblr",
+      "observed": "first_party_rss_verified_html_challenge_and_timeout",
+      "working_route": "research_tumblr_public.py --blog <public-blog>",
+      "breakthrough": "First-party RSS remains a bounded fallback.",
+      "remaining_obstacle": "HTML human verification and REA search navigation timeout; RSS has no notes or full reply tree."
+    },
+    {
+      "id": "bilibili",
+      "observed": "metadata_comments_and_bounded_child_replies_verified",
+      "working_route": "research_bilibili_comments.py --expand-replies; research_video_ytdlp.py",
+      "breakthrough": "Unsigned /x/v2/reply/reply returned child replies and is bounded by --reply-limit.",
+      "remaining_obstacle": "Search may return 412 and nested coverage remains bounded."
+    },
+    {
+      "id": "youtube",
+      "observed": "metadata_media_captions_and_bounded_comment_replies_verified_offline",
+      "working_route": "research_video_ytdlp.py --mode comments --comment-replies-per-thread <n> --comment-reply-depth <n>",
+      "breakthrough": "Reply tuple and depth arguments follow yt-dlp max_comments and max_comment_depth; offline tests pass.",
+      "remaining_obstacle": "Live yt-dlp reply run was not confirmed this round; full reply tree never claimed."
+    },
+    {
+      "id": "facebook",
+      "observed": "public_search_and_post_comments_partial_verified",
+      "working_route": "research_agent_reach.py; research_public_browser.py",
+      "breakthrough": "Public post page exposed visible comments beside the total count.",
+      "remaining_obstacle": "Partial sample; reactions and complete reply tree not verified."
+    },
+    {
+      "id": "reddit",
+      "observed": "public_index_and_oembed_verified_full_tree_unverified",
+      "working_route": "research_agent_reach.py; research_public_index.py; research_public_metadata.py; research_reddit_public.py",
+      "breakthrough": "Exact topic search and oEmbed returned post identity and top-level comments.",
+      "remaining_obstacle": "Expanded reply tree not verified; network security challenge classified without bypass."
+    },
+    {
+      "id": "tieba",
+      "observed": "aiotieba_public_search_and_thread_verified",
+      "working_route": "research_tieba_aiotieba.py",
+      "breakthrough": "Public API route worked beside the Baidu HTML challenge.",
+      "remaining_obstacle": "Sample does not prove the complete server-side reply tree."
+    },
+    {
+      "id": "douyin",
+      "observed": "public_browser_and_public_index_partial_verified",
+      "working_route": "research_public_index.py; research_public_browser.py; research_video_ytdlp.py",
+      "breakthrough": "Public index returned video text and visible comments for a known video.",
+      "remaining_obstacle": "yt-dlp may require fresh cookies; complete comments unverified."
+    }
+  ],
+  "evidence": {
+    "rea_retained_scenarios": 2,
+    "rea_evidence_ids": [
+      "ev_70dff9ad4182528a83f861a097ffcbd35cefa72ae884d5a3d77abdf4e5e9485c",
+      "ev_878e337a69da1d225bac1a5160337e2769f40b7311493350d1585234eb5eae8a"
+    ],
+    "rea_evidence_bundle_bytes": 589326,
+    "mitmproxy_flows": 99,
+    "apiregen_sources": 519,
+    "apiregen_endpoint_clusters": 318,
+    "live_weibo_child_result": "work/social-v130/deep-reverse-142/live-weibo-child/weibo-comments-result.json",
+    "reference": "../references/social-platform-obstacles-1.4.2.md"
+  },
+  "offline_tests": {
+    "candidate_total": 58,
+    "new_142_tests": 5,
+    "file": "tests/test_reply_depth_142.py"
+  }
+}

@@ -1,0 +1,56 @@
+# 专精研究模式预设（Research Modes 3.0）
+
+不同题型对“深度”的定义不同。开工时先确定本题属于哪种模式（可组合），按对应协议配置工具链、证据门槛与停止条件。
+
+## 1. 法证 / 事实核查模式（`forensic`）
+
+适用：热点事件辟谣、争议还原、突发新闻核查、真伪图片/视频鉴定、舆情事件时间线重建。
+
+- **核心动作**：
+  1. **首发溯源**：沿传播链追到最早发布节点（区分 `origin_family`），禁止拿二三手自媒体互相佐证。
+  2. **逐小时/逐日时间线**：明确区分事件发生时间、首次发布时间、官方回应时间、更正/删帖时间。
+  3. **多媒体硬取证**：所有关键截图、照片、视频必须下载原件并用 `research_media_full_read.py` 抽帧、看图、转写音轨；核对画面细节与文字宣称是否一致。
+  4. **竞争假说（ACH）**：用 `research_ach.py` 列出“属实 / 夸大 / 断章取义 / 伪造”等假说，专门寻找能一票否决的硬证据。
+- **交付硬门槛**：所有高风险句通过 `research_grounding_audit.py`，完成一次 `red-team-auditor` 盲审，标注每条核心判断的置信区间与证伪触发器。
+
+## 2. 学术 / 技术深潜模式（`academic-tech`）
+
+适用：论文综述、技术路线对比、开源项目/框架深度评估、前沿算法/科学争议研究。
+
+- **核心动作**：
+  1. **引文图谱双向滚雪球**：对 2–5 篇奠基/核心论文运行 `research_citation_snowball.py`，必须同时检查 **Backward（奠基）+ Forward（后续复现、反驳、Meta-analysis）+ Crossref 撤稿/勘误记录**。
+  2. **源码与基准考古**：开源技术必须跑 `research_primary_sources.py github-archaeology` 看 Release、Commit 与真实 Issue（而非只看宣传 README）。
+  3. **多语种原语境检索**：关键技术名词用英文原词及原产国术语检索，记录进 `research_source_memory.py`。
+  4. **终点对齐**：按 `search-loop.md` 将“更强/更快/有效”落到具体评测数据集、指标与硬件条件，禁止跨口径比较。
+- **交付硬门槛**：核心论文须核对最新版本与撤稿状态；对比结论须标明样本/基准条件；运行 `research_info_gain.py gain` 确保无原地打转。
+
+## 3. 商业 / 投研尽调模式（`due-diligence`）
+
+适用：公司基本面研究、行业市场规模测算、竞争格局分析、政策/监管影响评估。
+
+- **核心动作**：
+  1. **一手官方数据优先**：美股必跑 `research_primary_sources.py sec-filings`（10-K/10-Q + XBRL 原始时间序列）；宏观数据跑 `worldbank`；政策/协议修订必跑 `text-diff` 看逐条增删。
+  2. **强制计算沙盒 + 敏感性分析**：所有 TAM、增速、估值、口径换算必须通过 `research_calc_sandbox.py` 从带 `source_id` 的输入计算，输出 Bear/Base/Bull 与 Tornado 敏感性图，禁止心算或直接照抄二手研报数字。
+  3. **口径七元组审计**：对相异的市场规模/份额数字，填报 `calibers.json` 跑 `research_grounding_audit.py`，拆分定义与分母差异。
+  4. **产业链与真实口碑交叉**：用社媒定量管线补充终端用户真实反馈，对照管理层口径。
+- **交付硬门槛**：所有关键财务/规模数字有 `calc-receipt.json` 哈希回执；通过红队盲审（重点查乐观偏差与幸存者偏差）。
+
+## 4. 舆情 / 社媒深度模式（`opinion-quant`）
+
+适用：公众态度分歧分析、产品口碑全貌、品牌危机复盘、跨平台群体观点比较。
+
+- **核心动作**：
+  1. **访问层诊断**：先跑 `python awr.py boundaries` 或 `research_access_doctor.py`，明确哪些平台走匿名、哪些走官方 API / 用户授权会话 / 客户端桥，分层记账。
+  2. **全量定量管线**：对抓到的 `comments.jsonl` 必跑 `research_comment_analytics.py`，拿到时间爆发曲线（`timeline.svg`）、主题聚类占比、点赞加权 vs 未加权对比、水军/复读异常信号。
+  3. **去偏分层抽样精读**：从生成的 `stratified-sample.jsonl`（高赞 + 中位 + 尾部混合）中做定性阅读，严禁只挑 3 条最高赞评论代表全体。
+  4. **跨平台偏差显式化**：说明各平台人群画像差异与 `complete=false` 样本边界。
+- **交付硬门槛**：报告必须引用 `analytics.json` 的真实分布与代表性原话（含中位样本），不得把词典信号当成绝对民意比例。
+
+## 通用收束流程（3.0 强制）
+
+任何模式在交付前都应执行：
+1. `python scripts/research_info_gain.py gain --state research-state.json`（确认未陷入低增益死循环）
+2. `python scripts/research_grounding_audit.py audit --manuscript report.md --state research-state.json --red-team-packet red_team_packet.json`
+3. 派生 `red-team-auditor` 对 `red_team_packet.json` 做独立盲审并吸收 `BLOCKER` 修正
+4. `python scripts/research_evidence_graph.py --state research-state.json [--ach ach.json] [--audit audit.json] [--analytics analytics.json] [--calc calc-receipt.json] --out evidence-graph.html` 生成可钻取证据图谱交付页
+5. 沉淀高价值信源与术语到 `research_source_memory.py`，实现跨任务复利。

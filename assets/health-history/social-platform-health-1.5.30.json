@@ -1,0 +1,16 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.30",
+  "generated_at": "2026-11-18T03:07:39.496677+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "xhs": "rednote.com public host renders the same note anonymously when xiaohongshu.com returns 300012; 10 roots and 10 replies sample, full tree login-gated",
+    "douyin": "ephemeral same-origin comment list 71 unique roots against 152 hint; reply endpoint unresolved",
+    "tiktok": "tikwm window exhausted at cursor 4890 with 3672 unique roots",
+    "weibo": "visitor ajax 298 roots with count=100 too; deeper ok=-100",
+    "tumblr": "all oembed variants 404/403 for bare /post/<id>; canonical path works",
+    "reddit": "direct .json 403; archive union snapshot only",
+    "instagram": "anonymous comment endpoints login-gated or 429",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

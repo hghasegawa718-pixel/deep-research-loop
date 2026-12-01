@@ -1,0 +1,14 @@
+{
+  "schema": "social-platform-health-v1",
+  "ceilings": {
+    "tiktok": "Browser SSR has metadata but no comment nodes; TikWM cursor sweep 0-3150 reproduces the installed 2419-root ceiling, empty batches from 2750; hint 2750/2957 varies and is not coverage",
+    "xiaohongshu": "xiaohongshu.com host risk-blocked 300012 under current proxy while rednote.com remains the bounded route"
+  },
+  "all_samples_complete": false,
+  "version": "1.5.93",
+  "tools": {
+    "rea": "capture_browser_scenario evidence ev_3e33f60211124ae943cb45912c287c20fbc8543bf62f10791aa801e6e8220f20 captured TikTok page/network/DOM without comment endpoints"
+  },
+  "generated_at": "2026-11-18T17:10:29.0610076Z",
+  "authentication": "anonymous only"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.87",
+  "generated_at": "2026-11-18T15:53:04.120654+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "weibo": "PC AJAX statuses/search anonymous visitor window: 404 unique statuses / 407 hint on Qwen3.7 across default+hot+time; complete=false; deeper comment tree still bounded at 11674 nodes",
+    "douyin": "Jina reader returns video metadata but no comment list",
+    "x": "FxTwitter single status works; anonymous search endpoints and public viewer mirrors remain blocked",
+    "instagram": "Jina public reader adds a bounded visible comment sample; post comment permalinks still reach a login wall, complete=false",
+    "reddit": "Jina reader cannot fetch .json (403); direct JSON endpoints remain blocked",
+    "youtube": "Innertube/yt-dlp bounded sample; nested tree not guaranteed",
+    "tiktok": "Anonymously expand public replies by reply_total through TikWM; 6 threads stayed below their own hint, and all trees remain complete=false",
+    "bilibili": "WBI-signed public search returns 426/427 unique videos across two orders; unsigned endpoint 412; comment tree still 376/378 anonymous ceiling",
+    "tumblr": "bare /post/<id> 404 across six URL variants; public-index resolver remains necessary",
+    "facebook": "Jina public reader can expose a bounded root/reply sample, but retry-limited reader failures and login redirects remain; complete=false",
+    "tieba": "aiotieba bounded; standalone browser may hit captcha",
+    "xiaohongshu": "Jina reader on a public note URL reaches a login page; visible HTML with xsec_token remains the bounded route",
+    "authentication": "anonymous only",
+    "x_search": "1.1 search tweets, 2/search adaptive, 1.1 universal and SearchByRawQuery all 404 with guest token; free web viewers block scripts/agents",
+    "bilibili_search": "WBI search can hit a site voucher after repeated requests; record anti_bot_voucher, do not classify as empty results"
+  },
+  "tools": {
+    "tiktok_cli": "Bundled Apache-2.0 tt.exe v0.2.1 reads SSR video metadata with explicit UA; comments/search API plane returns WAF exit 4 and is not used"
+  }
+}

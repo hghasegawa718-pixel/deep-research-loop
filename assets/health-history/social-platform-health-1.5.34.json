@@ -1,0 +1,18 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.34",
+  "generated_at": "2026-11-18T04:22:08.713032+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "x": "timeline cursor paging 178 statuses / 10 pages; conversation cursor paging 62 replies / 5 pages; search cursor 404; login-only following timeline remains",
+    "weibo": "union 11014 against 13646 hint",
+    "douyin": "78 roots against 152 hint; reply overlay login",
+    "xhs": "rednote.com 10 roots + 10 replies; next-page signature 406",
+    "tiktok": "3672 roots at mirror window end",
+    "reddit": "archive 42 for num_comments 40",
+    "bilibili": "376/378",
+    "instagram": "login required",
+    "facebook": "content unavailable",
+    "authentication": "anonymous only"
+  }
+}

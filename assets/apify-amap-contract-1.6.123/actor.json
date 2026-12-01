@@ -1,0 +1,148 @@
+{
+  "data": {
+    "id": "3rGXyh4kWAdtrE9vG",
+    "userId": "NWYsOG96fMDy8ycdf",
+    "name": "amap-places-scraper",
+    "username": "zen-studio",
+    "description": "Extract places from AMap (高德地图 / Gaode), China's top map, for any Chinese city: names, phones, ratings, review snippets, opening hours, photos, and coordinates. Export to JSON, CSV, or Excel. No AMap key or login.",
+    "isPublic": true,
+    "createdAt": "2026-08-12T06:33:59.613Z",
+    "modifiedAt": "2026-11-19T16:26:26.045Z",
+    "taggedBuilds": {
+      "latest": {
+        "buildId": "dt2u3XxCLDRMITwBc",
+        "finishedAt": "2026-10-29T07:24:52.217Z",
+        "buildNumberInt": 46,
+        "buildNumber": "0.0.46"
+      },
+      "readme-nav-2611": {
+        "buildId": "8PcBavjG1oZUxatUG",
+        "finishedAt": "2026-11-19T16:26:19.949Z",
+        "buildNumberInt": 47,
+        "buildNumber": "0.0.47"
+      }
+    },
+    "stats": {
+      "totalBuilds": 47,
+      "totalRuns": 6422,
+      "totalUsers": 135,
+      "totalUsers7Days": 5,
+      "totalUsers30Days": 37,
+      "totalUsers90Days": 66,
+      "lastRunStartedAt": "2026-11-20T03:06:30.623Z",
+      "actorReviewCount": 1,
+      "actorReviewRating": 5,
+      "bookmarkCount": 0,
+      "publicActorRunStats30Days": {
+        "ABORTED": 5,
+        "FAILED": 4,
+        "SUCCEEDED": 1411,
+        "TIMED-OUT": 9,
+        "TOTAL": 1429
+      }
+    },
+    "versions": [
+      {
+        "versionNumber": "0.0",
+        "sourceType": "GIT_REPO",
+        "buildTag": "latest"
+      }
+    ],
+    "defaultRunOptions": {
+      "build": "latest",
+      "timeoutSecs": 3600,
+      "memoryMbytes": 512
+    },
+    "exampleRunInput": {
+      "body": "{ \"helloWorld\": 123 }",
+      "contentType": "application/json; charset=utf-8"
+    },
+    "categories": [
+      "TRAVEL",
+      "LEAD_GENERATION"
+    ],
+    "isDeprecated": false,
+    "title": "AMap (Gaode / 高德地图) Scraper - China Places, POI & Contacts",
+    "pictureUrl": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/NWYsOG96fMDy8ycdf-actor-3rGXyh4kWAdtrE9vG-bsQxzBhXPT-amap-scraper-logo.jpg",
+    "seoTitle": "AMap (Gaode / 高德地图) Scraper - China Places, POI & Contacts",
+    "seoDescription": "Scrape AMap (高德地图 / Gaode) place data for any city in China: names, phones, ratings, review counts, opening hours, photos, and GPS coordinates.",
+    "pricingInfos": [
+      {
+        "pricingModel": "PAY_PER_EVENT",
+        "pricingPerEvent": {
+          "actorChargeEvents": {
+            "place-scraped": {
+              "eventTitle": "Place scraped",
+              "eventDescription": "One place returned to your dataset, with its full field set.",
+              "isPrimaryEvent": true,
+              "isOneTimeEvent": false,
+              "eventTieredPricingUsd": {
+                "FREE": {
+                  "tieredEventPriceUsd": 0.00399
+                },
+                "BRONZE": {
+                  "tieredEventPriceUsd": 0.00399
+                },
+                "SILVER": {
+                  "tieredEventPriceUsd": 0.00379
+                },
+                "GOLD": {
+                  "tieredEventPriceUsd": 0.00329
+                },
+                "PLATINUM": {
+                  "tieredEventPriceUsd": 0.00329
+                },
+                "DIAMOND": {
+                  "tieredEventPriceUsd": 0.00329
+                }
+              }
+            },
+            "place-details": {
+              "eventTitle": "Place details enriched",
+              "eventDescription": "Extra detail fields added to a place when full details are enabled.",
+              "isOneTimeEvent": false,
+              "eventTieredPricingUsd": {
+                "FREE": {
+                  "tieredEventPriceUsd": 0.00199
+                },
+                "BRONZE": {
+                  "tieredEventPriceUsd": 0.00199
+                },
+                "SILVER": {
+                  "tieredEventPriceUsd": 0.00179
+                },
+                "GOLD": {
+                  "tieredEventPriceUsd": 0.00149
+                },
+                "PLATINUM": {
+                  "tieredEventPriceUsd": 0.00149
+                },
+                "DIAMOND": {
+                  "tieredEventPriceUsd": 0.00149
+                }
+              }
+            },
+            "apify-actor-start": {
+              "eventTitle": "Actor Start",
+              "eventDescription": "Charged when the Actor starts running. Number of events charged depends on Actor memory (one event per GB, minimum one event).",
+              "isOneTimeEvent": true,
+              "eventPriceUsd": 0.007
+            }
+          }
+        },
+        "createdAt": "2026-08-12T06:41:27.607Z",
+        "startedAt": "2026-08-12T06:41:27.607Z",
+        "apifyMarginPercentage": 0.2
+      }
+    ],
+    "notice": "NONE",
+    "isCritical": false,
+    "isGeneric": false,
+    "hasNoDataset": false,
+    "isSourceCodeHidden": true,
+    "standbyUrl": null,
+    "actorPermissionLevel": "LIMITED_PERMISSIONS",
+    "readmeSummary": "## AMap (Gaode / 高德地图) Scraper\n\nStructured scraper for AMap (Gaode / 高德地图) place data across China that extracts up to 54 fields per business/POI, producing keyword- and category-indexed place records including business identity and brand, contact details (phone numbers, websites, full addresses), geolocation (latitude/longitude, entrances, administrative areas), readable category paths in Chinese and English, star ratings and review snippets, popularity metrics (travel score, weekly/monthly views, repeat-visit and save counts), opening hours and visit duration, pricing and spend data (average cost, price bands, parking rates), media (photo URLs), descriptive tags and specialties, and category-specific attributes such as EV charging bays, hotel features, events, and per-grade fuel prices where present. The Actor supports searches by keyword+city, around coordinates, or by supplying place links/IDs, handles Chinese and English queries, and can sweep city areas to produce large-scale place coverage for downstream analysis.\n\n## Use cases\n\n- Business lead generation and qualification (bulk extraction of contacts, phones, websites, addresses, categories, opening hours).  \n- Competitor mapping and local market intelligence (ratings, review snippets, popularity and traffic metrics).  \n- Category research for restaurants, hotels, gas stations, attractions (average spend, amenities, specialties, hotel features).  \n- Gas-station and EV charging coverage mapping (station locations, charging bay counts, fuel price details where available).  \n- Restaurant research with price bands and popularity signals (average cost per person, popular dishes, impression tags).  \n- Large-scale POI extraction across cities (sweeping city areas to exceed per-point limits and deduplicate places).  \n- Exact-name or strict matching searches for brand-level or franchise mapping.  \n- Sampling customer sentiment via featured review snippets and crowd/impression tags.",
+    "deploymentKey": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDQXTYP3eYXO7/gk5Nqh8zToxPmept3IorDOD9apCagG/Hi5OmXY1mVSJm9Ybxq9ZFPaYNwp8i4hYX2JU9oc9G81OlzyW7wv6xoboS9FoPHpVMLwmJGwrYvzwgEkyTkI6qdlnuqLQw9MQidgalDQV1zg+fa5wOqDxi9fx2OTSHcj6BK2TKAa1N4OToGDPoh3cINjHlTrPMEpbmKRSZX3WQZCP004BnRNL7yovyRDD3WVfefNc78rVsuBulthpXqt5OyIlIEzz4+CEyxh5Pa60XYqg9pBPsDa2SgawlpI3OYYvKiuz+cen78RRKfONgBC1k0KR59TSKmu4joY1rTbFbL \n"
+  }
+}

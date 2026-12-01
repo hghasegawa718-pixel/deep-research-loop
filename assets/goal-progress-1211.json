@@ -1,0 +1,20 @@
+{
+  "schema": "goal-progress-1211",
+  "updated_at": "2026-11-21T15:18:28.979751+00:00",
+  "version": {
+    "drl": "1.6.211",
+    "awr": "0.3.288"
+  },
+  "artifacts": {
+    "full_package_sha256": "f29c2df510f3009d0ec22ec65fbd56f2a9f5f6d369bcb700ffcefbb1821c437c",
+    "delta_package_sha256": "98a21f4ebd65dfe4bb6be139cfb80fc78df56b3261d5ab09bcca737ee951f420"
+  },
+  "verification": {
+    "candidate_drl_tests": "783 passed",
+    "candidate_awr_tests": "163 passed, 7 skipped",
+    "installed_drl_tests": "783 passed",
+    "installed_awr_tests": "163 passed, 7 skipped",
+    "release_verify": "53 changed files verified; installed and candidate bytes match"
+  },
+  "limitations": "Bounded sampled media and metadata; complete=false."
+}

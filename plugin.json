@@ -1,0 +1,16 @@
+{
+  "name": "deep-research-loop",
+  "displayName": "Deep Research Loop",
+  "version": "3.1.0",
+  "description": "极高强度证据驱动深度研究引擎：多角色红队盲审、ACH 竞争假说、逐句溯源与口径审计、全量评论定量分析、可复现计算沙盒、学术引文滚雪球、SEC/GitHub/WorldBank/GDELT/arXiv/PubMed 广度深挖、跨任务信源知识库、30+ 社媒四层取证与交互式证据图谱。",
+  "author": {
+    "name": "deep-research-loop contributors"
+  },
+  "suggestedPrompts": [
+    "用学术/技术深潜模式研究这个课题：引文滚雪球 + 源码考古 + 红队盲审，输出带证据图谱的深度报告",
+    "用商业尽调模式分析这家公司：拉取 SEC 一手财报 + 跑敏感性计算沙盒 + 交叉验证用户口碑",
+    "用舆情定量模式分析这条帖子的评论分歧：生成时间爆发图、主题聚类与去偏分层样本"
+  ],
+  "homepage": "https://github.com/hghasegawa718-pixel/deep-research-loop",
+  "repository": "https://github.com/hghasegawa718-pixel/deep-research-loop"
+}

@@ -1,0 +1,8 @@
+{"data": [
+  {"id": "z1", "type": "comment", "content": "<p>写得好</p>", "created_time": 1716000000, "like_count": 5, "child_comment_count": 2, "reply_comment_id": "0", "reply_root_comment_id": "0",
+   "author": {"id": "a1", "name": "知友甲", "url_token": "zy1"},
+   "child_comments": [{"id": "z1c1", "content": "<p>赞同</p>", "created_time": 1716000100, "like_count": 1, "reply_comment_id": "z1", "reply_root_comment_id": "z1", "author": {"id": "a2", "name": "知友乙"}}]},
+  {"id": "z2", "content": "<p>不同意 &amp; 补充</p>", "created_time": 1716000200, "like_count": 0, "child_comment_count": 0, "author": {"member": {"id": "a3", "name": "知友丙"}}, "child_comments": []}
+ ],
+ "paging": {"is_end": true, "is_start": true, "next": "https://www.zhihu.com/api/v4/comment_v5/answers/1/root_comment?offset=x", "totals": 2},
+ "counts": {"total_counts": 4, "collapsed_counts": 0, "reviewing_counts": 0}}

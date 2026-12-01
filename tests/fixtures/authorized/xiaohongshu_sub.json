@@ -1,0 +1,4 @@
+{"code": 0, "success": true, "data": {"cursor": "", "has_more": false, "comments": [
+  {"id": "c1r2", "note_id": "n1", "content": "回复 小红：哈哈", "create_time": 1716000300000, "like_count": "0", "user_info": {"user_id": "u4", "nickname": "阿强"}, "target_comment": {"id": "c1r1", "user_info": {"user_id": "u2"}}},
+  {"id": "c1r3", "note_id": "n1", "content": "+1", "create_time": 1716000400000, "like_count": "2", "user_info": {"user_id": "u5", "nickname": "阿珍"}, "target_comment": {"id": "c1"}}
+]}}

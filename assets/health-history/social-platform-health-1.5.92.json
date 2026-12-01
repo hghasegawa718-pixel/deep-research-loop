@@ -1,0 +1,16 @@
+{
+  "tools": {
+    "crawlora": "MIT stdio wrapper around key-gated REST API; already covered by research_licensed_social.py",
+    "fetcher_sh": "No-account but x402 pay-per-call; 402 confirmed without payment"
+  },
+  "version": "1.5.92",
+  "authentication": "anonymous only",
+  "schema": "social-platform-health-v1",
+  "all_samples_complete": false,
+  "ceilings": {
+    "xiaohongshu": "Third independent confirmation: real mouse wheel (20x) and coordinate clicks (6x) produce no pagination request; 10 roots/10 replies, only first comment/page 200 with cursor and hasMore=true",
+    "reddit": "fetcher.sh returns 402 paywall; safereddit Anubis challenge, ducks.party JS shell, privacydev 502, perennialte 410; existing Redlib first-page instances remain the only anonymous route",
+    "x": "anonTweet /api/tweet/list returns empty; user/timeline fixed 429; replies/search remain available and bounded"
+  },
+  "generated_at": "2026-11-18T16:50:18.1665151Z"
+}

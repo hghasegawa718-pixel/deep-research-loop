@@ -1,0 +1,57 @@
+{
+  "schema": "social-platform-health-1.5.48",
+  "generated": "2026-11-18",
+  "version": "1.5.48",
+  "constraints": {
+    "login": false,
+    "user_cookie": false,
+    "browser_profile": false,
+    "captcha_bypass": false,
+    "identity_rotation": false
+  },
+  "routes": {
+    "reddit_archive_union": {
+      "status": "available_bounded",
+      "live": {
+        "arctic_rows": 42,
+        "pullpush_rows": 44,
+        "union_unique": 42,
+        "hint": 42,
+        "redlib_subset": true
+      },
+      "complete": false
+    },
+    "reddit_redlib": {
+      "status": "available_bounded",
+      "live": {
+        "comments": 39,
+        "hint": 42
+      },
+      "complete": false
+    },
+    "nitter_new_instances": {
+      "status": "unavailable",
+      "observed": "anubis_or_cloudflare_or_rate_limited",
+      "instances_checked": 6,
+      "timeline_items": 0
+    },
+    "rednote_global": {
+      "status": "blocked",
+      "observed": "300031_note_unavailable_and_300011_account_abnormal"
+    },
+    "tiktok_region": {
+      "status": "region_blocked",
+      "observed": "redirect_to_in_about_without_and_with_local_proxy"
+    },
+    "tumblr_bare_post_oembed": {
+      "status": "dead_end",
+      "observed": "timeouts_and_no_index_hit"
+    },
+    "douyin_native_scroll": {
+      "status": "available_bounded",
+      "scroll_container": ".parent-route-container.route-scroll-container",
+      "reply_expand": "login_cover",
+      "complete": false
+    }
+  }
+}

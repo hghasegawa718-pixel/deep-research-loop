@@ -1,0 +1,37 @@
+{
+  "response": {
+    "success": true,
+    "data": {
+      "commentCount": 4187,
+      "pcursor": "next",
+      "rootComments": [
+        {
+          "comment_id": 1,
+          "content": "first",
+          "author_name": "a"
+        },
+        {
+          "comment_id": 2,
+          "content": "second",
+          "author_name": "b"
+        },
+        {
+          "comment_id": 1,
+          "content": "duplicate",
+          "author_name": "a"
+        }
+      ],
+      "subCommentsMap": {
+        "r1": {
+          "subComments": [
+            {
+              "comment_id": "c1",
+              "content": "child"
+            }
+          ]
+        }
+      }
+    },
+    "meta": {}
+  }
+}

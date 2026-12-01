@@ -1,0 +1,29 @@
+{
+  "schema": "research-tumblr-oembed-v1",
+  "retrieved_at": "2026-11-20T12:10:15.357285+00:00",
+  "status": "failed",
+  "source_url": "https://www.tumblr.com/post/832577330595643392",
+  "url_kind": "bare",
+  "route": "tumblr_first_party_oembed",
+  "response": {
+    "endpoint": "https://www.tumblr.com/oembed/1.0?url=https%3A%2F%2Fwww.tumblr.com%2Fpost%2F832577330595643392&format=json",
+    "url_kind": "bare",
+    "proxy_used": true,
+    "http_status": 404,
+    "result": "http_error",
+    "raw_file": "oembed-response.raw",
+    "raw_bytes": 4972,
+    "raw_sha256": "f6e42682c0b61c38bb66ba03641c2f37ce7f3119e961938dc53eb821da45a1c1"
+  },
+  "authentication": "none",
+  "credentials_used": false,
+  "cookies_read": false,
+  "complete": false,
+  "automatic_retries": 0,
+  "limitations": [
+    "oEmbed returns bounded metadata and an embed token, not the post body, notes or reply tree.",
+    "Bare /post/<id> URLs are recorded as rejected by first-party oEmbed; no identity is guessed."
+  ],
+  "error": "http_404",
+  "boundary": "bare_post_id_not_resolved_by_oembed"
+}

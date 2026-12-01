@@ -1,0 +1,38 @@
+{
+  "schema": "research-tumblr-oembed-v1",
+  "retrieved_at": "2026-11-20T12:10:06.422868+00:00",
+  "status": "ok",
+  "source_url": "https://www.tumblr.com/nostalgebraist/682571098666205184",
+  "url_kind": "canonical",
+  "route": "tumblr_first_party_oembed",
+  "response": {
+    "endpoint": "https://www.tumblr.com/oembed/1.0?url=https%3A%2F%2Fwww.tumblr.com%2Fnostalgebraist%2F682571098666205184&format=json",
+    "url_kind": "canonical",
+    "proxy_used": true,
+    "http_status": 200,
+    "final_url": "https://www.tumblr.com/oembed/1.0?url=https%3A%2F%2Fwww.tumblr.com%2Fnostalgebraist%2F682571098666205184&format=json",
+    "raw_file": "oembed-response.raw",
+    "raw_bytes": 790,
+    "raw_sha256": "82c4122957821d4fb553d527041ccc8cb9bae9332eab0ced90ae11376c56ba22"
+  },
+  "authentication": "none",
+  "credentials_used": false,
+  "cookies_read": false,
+  "complete": false,
+  "automatic_retries": 0,
+  "limitations": [
+    "oEmbed returns bounded metadata and an embed token, not the post body, notes or reply tree.",
+    "Bare /post/<id> URLs are recorded as rejected by first-party oEmbed; no identity is guessed."
+  ],
+  "metadata": {
+    "canonical": "https://www.tumblr.com/nostalgebraist/682571098666205184",
+    "resolved_url": "https://www.tumblr.com/nostalgebraist/682571098666205184/dalle2-comments",
+    "author_name": "trees are harlequins, words are harlequins",
+    "author_url": "https://www.tumblr.com/nostalgebraist",
+    "provider_name": "Tumblr",
+    "type": "rich",
+    "cache_age": 3600,
+    "embed_href": "https://embed.tumblr.com/embed/post/t:kIK3APY_fno-3abMzM2GDA/682571098666205184/v2",
+    "embed_did": "423511225f43cfbed06a53acdf0231c4645c5c60"
+  }
+}

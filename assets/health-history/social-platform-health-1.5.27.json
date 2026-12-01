@@ -1,0 +1,18 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.27",
+  "generated_at": "2026-11-18T02:37:13.655042+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "tiktok": "tikwm mirror-first with checkpoint and bounded cursor skip; live deep run 205 roots then cursor 1110 persistent timeouts; skipped ranges recorded, never counted as read",
+    "reddit": "arctic shift wide tree + pullpush union reaches 42 comments against num_comments=40 hint; archive snapshot not live",
+    "weibo": "automatic anonymous visitor session reaches weibo.com ajax 299 roots against 13646 hint; deeper pages still ok=-100",
+    "tumblr": "oEmbed 200 for canonical blog/post, 404 for bare /post/<id>; embed needs canonical token",
+    "instagram": "logged-out instaloader 4.15.3 gets HTTP 429 via proxy; public comments remain login-gated",
+    "bilibili": "all 4 WBI sort modes identical, 172 roots",
+    "douyin": "reply endpoint timeout or signature mismatch; embedded replies only",
+    "xhs": "NeedVerifyError 461/471 on native API; xsec_token page bounded",
+    "facebook": "reply permalink reader returns login page",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

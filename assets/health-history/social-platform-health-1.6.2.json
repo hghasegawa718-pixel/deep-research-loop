@@ -1,0 +1,68 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.6.2",
+  "generated_at": "2026-11-19",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "network_recheck_2026_11_19": {
+    "reachable": [
+      "arctic-shift /api/posts/ids",
+      "arctic-shift /api/comments/tree",
+      "fxtwitter status",
+      "weibo m domain 302"
+    ],
+    "blocked_or_timeout": [
+      "huggingface datasets API",
+      "jina reader",
+      "reddit direct .json",
+      "instagram direct page",
+      "tikwm 403"
+    ],
+    "huggingface_parquet_lead": "untestable on current exit, retained as unresolved lead"
+  },
+  "ceilings": {
+    "facebook": "comments.php redirects to feedback.php, 200 HTML empty body; mbasic has no usable reply bodies; no gain over bounded tier0/mobile/Jina samples",
+    "x": "conversation varies between 39 and 110 replies on same post across runs; no stable new anonymous window; following feed and protected tweets remain login-bound",
+    "opencli": "no standalone binary found on PATH or .codex; packaged Agent Reach assets remain the available route",
+    "all_platforms": "revoked login/Cookie authorization; no captcha, identity or profile bypass; comment samples stay complete=false",
+    "tiktok_cli": "One live SSR video read succeeded, then the same proxy exit was walled even for video within ~30 minutes; direct connection timed out. All modes may return status=walled; no retry or identity change.",
+    "instagram_instaharvest": "anonymous public.get_comments returns empty; legacy GraphQL fallback dead and embed has no comment nodes",
+    "weibo_visitor": "site visitor SUB minted successfully but deep max_id_type still NEED_LOGIN; hotflowchild gives bounded reply sample only",
+    "reddit_hf": "Hugging Face reachable; pushshift parquet months are multi-GB with no parent_id; Arctic Shift tree remains the practical anonymous route",
+    "x_twitterviewer": "public thread API gives ~457-459 unique replies on post 2122750124543926515 across relevant+recent sorts with cursors exhausted; hint 2214; complete=false",
+    "x_twitterviewer_timeline": "public user timeline API read 723 unique OpenAI posts across 44 pages until cursor exhaustion; broader than x-cli guest 500 but still bounded; complete=false",
+    "x_twitterviewer_search": "public /api/x/search discovered from the site frontend; dual-sort 10-page live run returned 407 unique OpenAI-related posts; site cursor in memory only, complete=false; not the logged-in following feed",
+    "reddit_archive_1600": "Arctic Shift tree/search both return the same 42-node snapshot for post 1khbx7l even at limit=25000 and breadth/depth=1000; archive ceiling, not a paging error",
+    "tikwm_1600": "CORRECTED: public /api/comment/list and /api/ require POST form url, count, cursor, HD; current proxy exit restored live access; 10-page run 290 roots, 120-page deep run 2419 roots + 177 replies against 2750/189 hints, cursors exhausted, complete=false",
+    "bright_data_scrapers": "Instagram/Facebook/Douyir Bright Data scraper repositories require BRIGHTDATA_API_TOKEN; Guaikei Douyin requires GUAIKEI_API_TOKEN; EveryInfra requires EVERYINFRA_API_KEY; Crawlora requires CRAWLORA_API_KEY. These are licensed candidates, not anonymous breakthroughs.",
+    "instagram_anon_162": "DfajF1zvsbl Relay 141 pages 2374 unique comments, cursor exhausted; IgWatcher 412 then HTTP 403 page 29; Jina 10; deterministic union 2425 nodes, complete=false, no child_count>0 nodes in this window; shortcode DTmFSpEkOWL currently post-unavailable"
+  },
+  "tools": {
+    "rea": "prior capture evidence ev_3e33f60211124ae943cb45912c287c20fbc8543bf62f10791aa801e6e8220f20 remains valid for TikTok SSR; no new REA scenario this round",
+    "pw_mjs": "captureNetwork.metadata_only and captureNetwork.requests retain URL/status/method only; no body, cookie value or auth header capture",
+    "tiktok_cli": "0.2.1 Apache-2.0 bundled; WAF can cover SSR as well as API plane; signed URLs stripped, no login or exit rotation",
+    "x_twitterviewer": "thread replies and user timeline modes; cursor values in memory only, receipts carry only cursor_advanced booleans",
+    "x_twitterviewer_search": "public advanced-search fields and cursor paging; query fields are explicit CLI flags; no query-string cursor or credential persisted",
+    "tikwm": "POST form with public video url; live 2419 roots + 177 replies; no credentials or browser profile",
+    "instagram_anonymous_relay": "site-issued anonymous GraphQL metadata kept in memory; SHA256-bound receipts in work/social-platform-audit-20261119; no login or credential persistence"
+  },
+  "douyin_reply_boundary": {
+    "status": "anonymous_reply_endpoint_empty",
+    "root_comments": "HTTP 200, status_code 0, 20 comments per page observed",
+    "reply_variants": "two hosts, two root ids, minimal/site params, item_id/aweme_id, sign flags 14 and 8: HTTP 200 with 0 bytes and 0 comments",
+    "site_click": "expand button triggers root comment cursor=5/10,count=5; no reply request in CDP",
+    "loaded_scripts": "152 scripts scanned; no live comment/list/reply route literal",
+    "rea_evidence": "ev_8e31b2cf2b82dd86127c3ab10462eb90798bd3c6aef77dd8b6ce04bf6a6e2961",
+    "complete": false
+  },
+  "x_cli": {
+    "status": "available_bounded",
+    "tool": "x-cli 0.5.0",
+    "tier": "anonymous guest",
+    "live_timeline_records": 500,
+    "target": "OpenAI",
+    "search": "tier2_session_required",
+    "thread_replies": "relay_or_deleted_parent_boundary",
+    "complete": false
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "schema": "research-dataxapi-catalog-expand-v1",
+  "retrieved_at": "2026-11-20T10:14:44.231035+00:00",
+  "base": "https://api.dataxapi.com",
+  "key_used": false,
+  "paid_calls": 0,
+  "requests": [
+    {
+      "query": "douban group topic replies",
+      "status": 200,
+      "bytes": 1702,
+      "sha256": "d1fb7a7f32903d2da83e13a13e45b9797e0545258a7c769b0ea4a9602cae1ff4",
+      "matches": 0
+    },
+    {
+      "query": "douban topic",
+      "status": 200,
+      "bytes": 1702,
+      "sha256": "c7c83f3589a1ad97f635dc4f0f1ab1a675096c8788b07c4ae39f56acb12e966b",
+      "matches": 0
+    },
+    {
+      "query": "douban group post",
+      "status": 200,
+      "bytes": 1702,
+      "sha256": "c7c83f3589a1ad97f635dc4f0f1ab1a675096c8788b07c4ae39f56acb12e966b",
+      "matches": 0
+    },
+    {
+      "query": "qq channel feed reply",
+      "status": 200,
+      "bytes": 1694,
+      "sha256": "5fc3e03db439382551a9bbdb0698e4417510de93349debbd823c427ec4b68ead",
+      "matches": 0
+    },
+    {
+      "query": "dianping shop review",
+      "status": 200,
+      "bytes": 1704,
+      "sha256": "e43c6fe70a2c36534bd8c155f4c60fdff6b1d0da6fea950eac278a885be9108d",
+      "matches": 0
+    },
+    {
+      "query": "meituan review",
+      "status": 200,
+      "bytes": 1703,
+      "sha256": "0b69589f8c53dcabbfb87f38d3eff27de87412246d9b1ba9646ce4caee8db679",
+      "matches": 0
+    },
+    {
+      "query": "amap poi comment",
+      "status": 200,
+      "bytes": 1706,
+      "sha256": "ec45e5cc52aa062230ccb1c6e7b71588885253431e7995dbbbb43946e9f12c98",
+      "matches": 0
+    },
+    {
+      "query": "gaode map review",
+      "status": 200,
+      "bytes": 1707,
+      "sha256": "fa0e38a503084057ca8b8466044d494af10f2efb2c502b00848f92d938422261",
+      "matches": 0
+    },
+    {
+      "query": "baidu map review",
+      "status": 200,
+      "bytes": 1707,
+      "sha256": "b56549dd00102aa1c1569f9672764fda414ab5cf587d7393f144863c3afb966b",
+      "matches": 0
+    },
+    {
+      "query": "taobao item review",
+      "status": 200,
+      "bytes": 1702,
+      "sha256": "d25ba43394326ebf3634e3c287f54ce07bfffda1aa6795581e5f2b89f511dafc",
+      "matches": 0
+    },
+    {
+      "query": "jd question answer",
+      "status": 200,
+      "bytes": 1698,
+      "sha256": "dd389cf49e9e9325904308020ca4b8402e3fefdb2bf57e2a685eff1a5d8b269f",
+      "matches": 0
+    },
+    {
+      "query": "xianyu item chat",
+      "status": 200,
+      "bytes": 1709,
+      "sha256": "678170dd864c231dae13e5e4f14b956252142f4e48393c1b786b16eae83c61f7",
+      "matches": 0
+    },
+    {
+      "query": "goofish chat",
+      "status": 200,
+      "bytes": 1710,
+      "sha256": "63b0823a241803fa3e75b1fdc7d1e4f9291c0cc5e102ee513a37f05385920089",
+      "matches": 0
+    },
+    {
+      "query": "fliggy travel review",
+      "status": 200,
+      "bytes": 1711,
+      "sha256": "b9cff866cdf0d9a8ed1c2d3386048d55c6de33d419f881d74cabe4899119c309",
+      "matches": 0
+    },
+    {
+      "query": "ctrip travel review",
+      "status": 200,
+      "bytes": 1710,
+      "sha256": "4ad158e3b7872cb661fc027e3fb07e5b8d9d2491beb6c75edfd3ee083e3876d1",
+      "matches": 0
+    },
+    {
+      "query": "mafengwo note comment",
+      "status": 200,
+      "bytes": 1704,
+      "sha256": "b04d1f068546878a5fb721e648cbf28869afb475cbc754f49232586d662f27a4",
+      "matches": 0
+    },
+    {
+      "query": "qunar review",
+      "status": 200,
+      "bytes": 1701,
+      "sha256": "6701ded62c955175d1fa460d13e29b0a315fb314d592aae54cf48ad2f0586c56",
+      "matches": 0
+    },
+    {
+      "query": "tieba post floors",
+      "status": 200,
+      "bytes": 1709,
+      "sha256": "186be6c985dd123451e32f09212be6512d003ba91d025ee8fbdba40002482419",
+      "matches": 0
+    },
+    {
+      "query": "wechat search article",
+      "status": 200,
+      "bytes": 3701,
+      "sha256": "0a92b9c796fdd990b17abfd65b5932366222efa773825bfc1b5018e9a023fbfa",
+      "matches": 2
+    },
+    {
+      "query": "wechat channels video search",
+      "status": 200,
+      "bytes": 4991,
+      "sha256": "311e3dd516a8849f5b83d739b0509053a03fca5c5b4eaea51d4edefa3b8017e7",
+      "matches": 3
+    },
+    {
+      "query": "xiaohongshu note tree",
+      "status": 200,
+      "bytes": 24968,
+      "sha256": "f0c0de60df359e8236290690134c50a37992988d599da95d6fe35e882227879a",
+      "matches": 0
+    },
+    {
+      "query": "zhihu question comments",
+      "status": 200,
+      "bytes": 8429,
+      "sha256": "1c5de571d0ba29887a802f448fcff53d891ca3a0f0c6e7d68f216f7915c858d4",
+      "matches": 0
+    },
+    {
+      "query": "zhihu pin circle",
+      "status": 200,
+      "bytes": 8437,
+      "sha256": "f3c9f85dd6a2eb418270b47975d4f38e38ad99215c11331a7e9bc81c5f165695",
+      "matches": 0
+    },
+    {
+      "query": "kuaishou video comment",
+      "status": 200,
+      "bytes": 2452,
+      "sha256": "5266a7a48842fe96714cde0847d86888879cc4a007abf9d750d5ce32b77be88f",
+      "matches": 1
+    },
+    {
+      "query": "douyin reply list",
+      "status": 200,
+      "bytes": 2505,
+      "sha256": "e5e902ba0ada961b1ba2c9775b049eda19d57a8bb35e308a0d3584008b8eeb54",
+      "matches": 1
+    },
+    {
+      "query": "weibo comment reply depth",
+      "status": 200,
+      "bytes": 3233,
+      "sha256": "47d34c718f2fcd815d4a972303b3f8187e86ffd5508157e69e0f36e2b31331a4",
+      "matches": 2
+    },
+    {
+      "query": "x following timeline",
+      "status": 200,
+      "bytes": 9788,
+      "sha256": "026e00c292e5095f3fe48dce09264ba9ef8efd10adf36d869025e5f9e86b93bb",
+      "matches": 0
+    },
+    {
+      "query": "instagram thread replies",
+      "status": 200,
+      "bytes": 2490,
+      "sha256": "bcfa4cac9c20ca8a80549ff3c6fde6a54fcf8e2cc741e7fe343ef90ba112a7b8",
+      "matches": 1
+    },
+    {
+      "query": "threads posts comments",
+      "status": 200,
+      "bytes": 3297,
+      "sha256": "d6d7580746ae60a7dea394c80d1930e53212484a5b8d01f9c3a4e45d192f0bbe",
+      "matches": 0
+    },
+    {
+      "query": "linkedin post comments",
+      "status": 200,
+      "bytes": 3387,
+      "sha256": "f3cce955c7249c58e7a085ac9b70a6401f5c2c8f7f1ab2cd6a485625633c66fb",
+      "matches": 2
+    },
+    {
+      "query": "v2ex topic replies",
+      "status": 200,
+      "bytes": 1700,
+      "sha256": "7721ca85064c612fe7b93ab3b870af3d0b3d6b3cefaa2e46e4e96b99e7baf293",
+      "matches": 0
+    }
+  ],
+  "new_endpoint_ids": [
+    "douyin.comments.replies.list",
+    "instagram.comments.replies.list",
+    "kuaishou.videos.comments.list",
+    "linkedin.posts.get",
+    "linkedin.posts.search",
+    "wechat_channels.backup.videos.search",
+    "wechat_channels.videos.get",
+    "wechat_channels.videos.search",
+    "wechat_mp.articles.get",
+    "wechat_mp.articles.metrics",
+    "weibo.comments.replies.list",
+    "weibo.posts.comments.list"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.44",
+  "generated_at": "2026-11-18T06:42:38.374604+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "facebook": "ZocialComment free sample 100 (hint 686); Adlicio 80; reactions/reply tree incomplete",
+    "instagram": "ZocialComment free sample 100 (hint 14707); native API login/status=fail, reply tree not solved",
+    "tiktok": "ZocialComment free sample 100 (hint 2950); TikWM 3672 window; region exit still matters",
+    "youtube": "ZocialComment supported as another bounded sample source; union 876 previous live",
+    "x": "ZocialComment post replies supported as bounded sample; following feed still login-gated",
+    "authentication": "anonymous only; no user cookie, token, email, payment or manual login"
+  }
+}

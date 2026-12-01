@@ -1,0 +1,21 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.40",
+  "generated_at": "2026-11-18T05:50:00+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "x": "syndication widget SSR 20 full statuses; endpoint rate limit 30/hour returns 429; following feed still login-gated",
+    "weibo": "union 11014 against 13646 hint",
+    "tieba": "10 pages / 193 floors / 54 comments",
+    "douyin": "78 roots against 152 hint",
+    "xhs": "rednote.com 10 roots + 10 replies",
+    "tiktok": "3672 roots at mirror window end",
+    "reddit": "anonymous GraphQL PostComments cursor queue: 596 unique nodes / 12 pages / 5579 hint / 107 pending cursors",
+    "youtube": "Innertube Newest 688 roots; yt-dlp union 775/804 hint (0.9639); complete=false",
+    "bilibili": "376/378",
+    "tumblr": "74 replies against 96 hint on 2025inreview post; separate nostalgebraist post 2/2",
+    "instagram": "public posts 12 via signed anonymous widget API; comments endpoint verification_required; native comments still login-gated",
+    "facebook": "content unavailable",
+    "authentication": "anonymous only"
+  }
+}

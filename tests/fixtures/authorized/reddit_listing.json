@@ -1,0 +1,8 @@
+[{"kind": "Listing", "data": {"children": [{"kind": "t3", "data": {"id": "abc123", "num_comments": 3, "title": "Post"}}]}},
+ {"kind": "Listing", "data": {"children": [
+  {"kind": "t1", "data": {"id": "j1", "name": "t1_j1", "parent_id": "t3_abc123", "link_id": "t3_abc123", "author": "u1", "author_fullname": "t2_u1", "body": "top", "created_utc": 1716000000.0, "score": 10,
+   "replies": {"kind": "Listing", "data": {"children": [
+     {"kind": "t1", "data": {"id": "j2", "parent_id": "t1_j1", "author": "u2", "body": "child", "created_utc": 1716000100.0, "score": 2, "replies": ""}},
+     {"kind": "more", "data": {"count": 1, "children": ["j9"]}}]}}}},
+  {"kind": "t1", "data": {"id": "j3", "parent_id": "t3_abc123", "author": "u3", "body": "other", "created_utc": 1716000200.0, "score": 0, "replies": ""}}
+ ]}}]

@@ -1,0 +1,102 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.4.0",
+  "observed_at": "2026-11-17T04:14:55Z",
+  "scope": "Public read-only acquisition observed on this machine. Login, verification, regional and anti-automation limits remain explicit.",
+  "bundled_toolchain": {
+    "agent_reach": "1.6.1",
+    "aiotieba": "4.8.4",
+    "opencli": "1.8.7",
+    "opencli_extension": "1.0.27",
+    "cloakbrowser": "146.0.7680.177.5",
+    "node": "26.9.0",
+    "playwright_bridge": "bundled",
+    "ffmpeg": "9.0.2-full_build",
+    "ffprobe": "9.0.2-full_build"
+  },
+  "platforms": [
+    {
+      "id": "douyin",
+      "observed": "public_browser_and_public_index_partial_verified",
+      "working_route": "research_public_index.py; research_public_browser.py",
+      "breakthrough": "Public index returned video text and visible comments for a known public video.",
+      "remaining_obstacle": "yt-dlp can still require fresh cookies; complete comment tree is unverified."
+    },
+    {
+      "id": "xiaohongshu",
+      "observed": "public_index_body_partial_verified_native_login_required",
+      "working_route": "research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "Site-restricted index returned the body of a known note URL.",
+      "remaining_obstacle": "Native search, comments and fresh notes require a user-owned login."
+    },
+    {
+      "id": "tieba",
+      "observed": "aiotieba_public_search_and_thread_verified",
+      "working_route": "research_tieba_aiotieba.py",
+      "breakthrough": "Public search and bounded thread floors worked independently of Baidu HTML challenge.",
+      "remaining_obstacle": "Samples do not prove the complete server-side reply tree."
+    },
+    {
+      "id": "bilibili",
+      "observed": "metadata_comments_and_bounded_media_verified",
+      "working_route": "research_video_ytdlp.py; research_bilibili_comments.py",
+      "breakthrough": "Public comment API returned 3 root replies and their nested samples for a test video.",
+      "remaining_obstacle": "Search may return 412 and nested comment coverage remains bounded."
+    },
+    {
+      "id": "weibo",
+      "observed": "post_body_and_hot_search_verified",
+      "working_route": "research_public_browser.py; research_weibo_public.py",
+      "breakthrough": "Public hot-search endpoint returned ranked topics; public post text remained readable.",
+      "remaining_obstacle": "Mobile comment APIs redirect to visitor verification; complete comment trees are not guaranteed."
+    },
+    {
+      "id": "x",
+      "observed": "public_index_mirror_and_known_post_syndication_verified",
+      "working_route": "research_public_metadata.py; research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "The public X syndication endpoint returned single-post text, creation time, author, public metrics and expanded links without credentials.",
+      "remaining_obstacle": "Native search, profile timelines and complete reply threads still require a user-owned X session."
+    },
+    {
+      "id": "youtube",
+      "observed": "metadata_media_captions_and_comment_samples_verified",
+      "working_route": "research_video_ytdlp.py --mode metadata|comments",
+      "breakthrough": "Bundled yt-dlp returned 5 bounded top comments for a public video.",
+      "remaining_obstacle": "Comment mode is a bounded sample; network/proxy availability can vary."
+    },
+    {
+      "id": "tiktok",
+      "observed": "region_limit_confirmed_by_rea_and_oembed",
+      "working_route": "research_public_metadata.py; research_public_browser.py; research_video_ytdlp.py",
+      "breakthrough": "Both REA passive capture and a separate public oEmbed probe reproduced the same video-to-region redirect, making the boundary explicit.",
+      "remaining_obstacle": "The selected known video redirects to the regional notice; body, comments and media remain unavailable on this network."
+    },
+    {
+      "id": "tumblr",
+      "observed": "first_party_rss_verified_html_challenge",
+      "working_route": "read_tumblr_feed or RSS",
+      "remaining_obstacle": "HTML may show a human-verification page; RSS is a bounded feed."
+    },
+    {
+      "id": "instagram",
+      "observed": "public_index_snippet_partial_verified_native_login_required",
+      "working_route": "research_public_index.py; research_agent_reach.py after user login",
+      "breakthrough": "Site-restricted index returned a post description and one visible comment.",
+      "remaining_obstacle": "Native search, profiles and complete comment trees require a user-owned login."
+    },
+    {
+      "id": "facebook",
+      "observed": "public_search_and_post_comments_partial_verified",
+      "working_route": "research_agent_reach.py; research_public_browser.py",
+      "breakthrough": "Public post page exposed several visible comments beside the 38-comment count.",
+      "remaining_obstacle": "The page is partial and does not prove complete reactions or comment tree."
+    },
+    {
+      "id": "reddit",
+      "observed": "public_index_post_comments_and_oembed_identity_verified",
+      "working_route": "research_public_metadata.py; research_agent_reach.py; research_public_index.py",
+      "breakthrough": "Exact topic search returned post headers, excerpts and several top-level comments; public oEmbed separately returned canonical post title and author.",
+      "remaining_obstacle": "Direct Reddit requests can be network-blocked; complete expanded reply trees remain unverified."
+    }
+  ]
+}

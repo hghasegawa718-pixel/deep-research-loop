@@ -1,0 +1,63 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.13",
+  "generated_at": "2026-11-17",
+  "authentication_policy": "anonymous only; no user cookies, tokens, browser profile or CAPTCHA bypass",
+  "platforms": {
+    "douyin": {
+      "status": "available_bounded",
+      "gap": "5 root comments, hint 6, one embedded reply; deeper replies not returned"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "gap": "public DOM 10 roots; anonymous native API IP risk 300012 and CAPTCHA"
+    },
+    "tieba": {
+      "status": "partial",
+      "gap": "bounded public thread and floor replies; standalone browser CAPTCHA possible"
+    },
+    "bilibili": {
+      "status": "available_bounded",
+      "gap": "WBI 178 roots, is_end true, hint 374; full tree not claimed; search 412 occasional"
+    },
+    "weibo": {
+      "status": "partial",
+      "gap": "677 roots, 79 replies, 35 AJAX pages; deeper NEED_LOGIN; hint 13646"
+    },
+    "x": {
+      "status": "partial",
+      "gap": "search 20, timeline 19, conversation 15; following timeline/protected posts need login; Chinese FxTwitter miss uses public index"
+    },
+    "youtube": {
+      "status": "available_bounded",
+      "gap": "27/27 in tested video; other videos depend on budget"
+    },
+    "tiktok": {
+      "status": "partial_improved",
+      "gap": "Tikwm 59 roots and 10 replies with cursor pagination; native endpoint INVALID_UPSTREAM_RESPONSE; region depends on exit"
+    },
+    "tumblr": {
+      "status": "partial",
+      "gap": "SSR body and metadata; public replies endpoint HTTP200 but empty elements; bare short link may trigger verification"
+    },
+    "instagram": {
+      "status": "partial",
+      "gap": "embed metadata and public index; anonymous comments status=fail / GraphQL 1675002"
+    },
+    "facebook": {
+      "status": "partial",
+      "gap": "tier0 body, 7 reaction types, 10 first-page comments; comments_cursor continuation requires session and is not used"
+    },
+    "reddit": {
+      "status": "partial",
+      "gap": "Arctic Shift tree 42 depth 6; direct .json URLError; archive may lag"
+    }
+  },
+  "new_routes": [
+    "tikwm_reply_cursor_pagination",
+    "bilibili_wbi_20_page_root_pagination",
+    "tumblr_public_replies_endpoint_structure_evidence"
+  ],
+  "tests": "158 offline tests passed",
+  "complete_tree_claim": false
+}

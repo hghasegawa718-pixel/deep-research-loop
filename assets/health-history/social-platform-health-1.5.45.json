@@ -1,0 +1,13 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.45",
+  "generated_at": "2026-11-18T06:52:32.180389+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "tumblr": "anonymous replies endpoint 48 roots + 9 children on 96-hint post; canonical URL avoids bare /post verification in tests; private blogs and full tree out of scope",
+    "facebook": "ZocialComment free 100 of 686 hint",
+    "instagram": "ZocialComment free 100 of 14707 hint",
+    "tiktok": "ZocialComment free 100 of 2950 hint",
+    "authentication": "anonymous only; no user cookie, token, email, payment or manual login"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "crawlfeed-licensed-contract-1",
+  "retrieved_at": "2026-11-20T11:28:00.240412+00:00",
+  "sources": [
+    {
+      "url": "https://api.crawlfeed.dev/openapi.json",
+      "http_status": 200,
+      "file": "openapi.raw"
+    },
+    {
+      "url": "https://crawlfeed.dev/docs/coverage",
+      "http_status": 200,
+      "file": "coverage.raw"
+    },
+    {
+      "url": "https://crawlfeed.dev/platforms/instagram/replies",
+      "http_status": 200,
+      "file": "instagram-replies.raw"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "openapi.raw",
+      "sha256": "1ac462c048ad88d162f19044ae941bc6e125c635af29856d443b09369e5b8f38",
+      "bytes": 253921
+    },
+    {
+      "file": "coverage.raw",
+      "sha256": "8c79bc191d9eeb43a52059ca189e5931adb1dd8d7cc6cca9e248ce441076b1fe",
+      "bytes": 448251
+    },
+    {
+      "file": "instagram-replies.raw",
+      "sha256": "2a40002cbf76ae10946dab7126461a51fd06fa9d14de01a89038150e0bf400d8",
+      "bytes": 68321
+    }
+  ],
+  "facts": {
+    "openapi_title": "crawlfeed API 1.0.0",
+    "server": "https://api.crawlfeed.dev",
+    "auth": "http bearer (Authorization: Bearer sk_live_/sk_test_)",
+    "comment_platforms_count": 29,
+    "reply_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "comments_params": [
+      "platform(path)",
+      "post_id",
+      "cursor",
+      "include_raw",
+      "fresh",
+      "enrich"
+    ],
+    "replies_params": [
+      "platform(path)",
+      "post_id",
+      "comment_id",
+      "cursor",
+      "include_raw",
+      "fresh",
+      "enrich"
+    ],
+    "cursor_path_from_docs": "meta.next_cursor",
+    "free_browser_tool": "https://crawlfeed.dev/tools/instagram-comment-exporter",
+    "free_browser_tool_observation": "normal in-app browser showed Cloudflare Turnstile widget, submit button stayed \"Checking your browser\" and cf-turnstile-response remained empty; challenge not solved or bypassed"
+  },
+  "limits": [
+    "Licensed route: user-supplied key only, plan by default, no payment by agent",
+    "Responses are bounded pages, never complete trees",
+    "Crawlfeed free browser tools not used as an anonymous route because of Turnstile"
+  ]
+}

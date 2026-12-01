@@ -1,0 +1,23 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.84",
+  "generated_at": "2026-11-18T15:25:11.082967+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "weibo": "PC AJAX statuses/search anonymous visitor window: 404 unique statuses / 407 hint on Qwen3.7 across default+hot+time; complete=false; deeper comment tree still bounded at 11674 nodes",
+    "douyin": "reply endpoint 200/0 bytes; third-party reply APIs require keys; full-comment tools require user login",
+    "x": "guest single post and public timeline work; search/following/protected login-walled",
+    "instagram": "anonymous GraphQL + IGWatcher union 2510 nodes; native session login-walled",
+    "reddit": "official .json endpoints timeout direct and 403 through proxy; archive unions remain the bounded route",
+    "youtube": "Innertube/yt-dlp bounded sample; nested tree not guaranteed",
+    "tiktok": "exit region matters; anonymous comments bounded",
+    "bilibili": "WBI-signed public search returns 426/427 unique videos across two orders; unsigned endpoint 412; comment tree still 376/378 anonymous ceiling",
+    "tumblr": "bare /post/<id> 404 across six URL variants; public-index resolver remains necessary",
+    "facebook": "public search and visible comments/replies bounded",
+    "tieba": "aiotieba bounded; standalone browser may hit captcha",
+    "xiaohongshu": "SSR state carries no search or feed results; client-side signed API still required",
+    "authentication": "anonymous only",
+    "x_search": "1.1 search tweets, 2/search adaptive, 1.1 universal and SearchByRawQuery all 404 with guest token; free web viewers block scripts/agents",
+    "bilibili_search": "WBI search can hit a site voucher after repeated requests; record anti_bot_voucher, do not classify as empty results"
+  }
+}

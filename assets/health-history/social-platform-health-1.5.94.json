@@ -1,0 +1,32 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.94",
+  "generated_at": "2026-11-18T17:28:13.320041+00:00",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "network_recheck_2026_11_19": {
+    "reachable": [
+      "arctic-shift /api/posts/ids",
+      "arctic-shift /api/comments/tree",
+      "fxtwitter status",
+      "weibo m domain 302"
+    ],
+    "blocked_or_timeout": [
+      "huggingface datasets API",
+      "jina reader",
+      "reddit direct .json",
+      "instagram direct page",
+      "tikwm 403"
+    ],
+    "huggingface_parquet_lead": "untestable on current exit, retained as unresolved lead"
+  },
+  "ceilings": {
+    "facebook": "comments.php redirects to feedback.php, 200 HTML empty body; mbasic has no usable reply bodies; no gain over bounded tier0/mobile/Jina samples",
+    "x": "conversation varies between 39 and 110 replies on same post across runs; no stable new anonymous window; following feed and protected tweets remain login-bound",
+    "opencli": "no standalone binary found on PATH or .codex; packaged Agent Reach assets remain the available route",
+    "all_platforms": "revoked login/Cookie authorization; no captcha, identity or profile bypass; comment samples stay complete=false"
+  },
+  "tools": {
+    "rea": "prior capture evidence ev_3e33f60211124ae943cb45912c287c20fbc8543bf62f10791aa801e6e8220f20 remains valid for TikTok SSR; no new REA scenario this round"
+  }
+}

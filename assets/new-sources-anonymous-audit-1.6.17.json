@@ -1,0 +1,101 @@
+{
+  "schema": "new-sources-anonymous-audit-v1",
+  "version": "1.6.17",
+  "generated_at": "2026-11-19",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "contract": "No login, cookie, token, browser profile, captcha bypass or identity rotation. Platform counts, prices and comment hints are coverage clues only.",
+  "platforms": [
+    {
+      "source": "微信公众号+微信搜一搜",
+      "route": "scripts/research_sogou_wechat.py",
+      "evidence": "new-sources-20261119/sogou-wechat-live-1614c",
+      "result": "20 article metadata records over two pages",
+      "boundary": "Sogou /link redirects anonymously to antispider; article body not claimed"
+    },
+    {
+      "source": "微信视频号",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public reader reached the channels shell",
+      "boundary": "login markers; no feed or comment body"
+    },
+    {
+      "source": "快手+评论区",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public homepage shell readable",
+      "boundary": "login/challenge markers; no video or comment body"
+    },
+    {
+      "source": "B站动态/专栏/弹幕",
+      "route": "scripts/research_bilibili_dynamic_browser.py",
+      "evidence": "new-sources-20261119/bili-dynamic-adapter-1616b",
+      "result": "36 unique dynamics via site-signed anonymous browser",
+      "boundary": "direct dynamic API 412; danmaku endpoint returned empty body on this exit; article body still needs source-specific route"
+    },
+    {
+      "source": "知乎",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public reader reached Zhihu but got verification page",
+      "boundary": "unhuman/login verification on question API and reader"
+    },
+    {
+      "source": "豆瓣小组",
+      "route": "scripts/research_public_source_reader.py",
+      "evidence": "new-sources-20261119/public-source-douban-1615",
+      "result": "19 public group topic links",
+      "boundary": "specific topic page returned 403/no access through reader"
+    },
+    {
+      "source": "QQ频道",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public shell readable",
+      "boundary": "login markers; no channel content"
+    },
+    {
+      "source": "大众点评/美团",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public search shells readable",
+      "boundary": "login markers; no reviews or ratings body"
+    },
+    {
+      "source": "高德/百度地图评论问答",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "Amap public shell readable",
+      "boundary": "Baidu map login markers; no place review/review-qa bodies extracted"
+    },
+    {
+      "source": "闲鱼",
+      "route": "scripts/research_public_source_reader.py",
+      "evidence": "new-sources-20261119/public-source-xianyu-1615b",
+      "result": "20 public listing cards with price/want hints",
+      "boundary": "direct item URL returns recommendation shell; chat area requires login"
+    },
+    {
+      "source": "淘宝/京东问大家评价追评",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public reader reached login shells",
+      "boundary": "JD login redirect; club endpoints 444/404; no review body"
+    },
+    {
+      "source": "什么值得买",
+      "route": "scripts/research_public_source_reader.py",
+      "evidence": "new-sources-20261119/public-source-smzdm-1615",
+      "result": "35-37 product/article links and comment-count hints",
+      "boundary": "comment counts are hints; comment bodies not read"
+    },
+    {
+      "source": "携程/马蜂窝/飞猪",
+      "route": "scripts/research_public_reader.py",
+      "evidence": "new-sources-20261119/jina-triage-1615",
+      "result": "public shells and reader warnings retained",
+      "boundary": "Ctrip 432; Mafengwo CAPTCHA warning; Fliggy tiny shell"
+    }
+  ]
+}

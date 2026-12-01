@@ -1,0 +1,65 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.20",
+  "generated_at": "2026-11-18T00:05:10.095809+00:00",
+  "all_samples_complete": false,
+  "platforms": {
+    "douyin": {
+      "status": "bounded",
+      "evidence": "douyin-reply-retry-1518",
+      "gap": "reply endpoint timeout"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "evidence": "xhs-dom-scroll-1518;xhs-native-proxy-1518",
+      "gap": "captcha and login wall"
+    },
+    "tieba": {
+      "status": "partial",
+      "gap": "public bounded sample"
+    },
+    "bilibili": {
+      "status": "bounded",
+      "evidence": "bilibili-union-deep-1518",
+      "nodes": "376/378"
+    },
+    "weibo": {
+      "status": "bounded",
+      "evidence": "weibo-deep-100-1518",
+      "roots": 2144,
+      "replies": 203,
+      "children": 96
+    },
+    "x": {
+      "status": "partial",
+      "gap": "following timeline and protected posts"
+    },
+    "youtube": {
+      "status": "bounded",
+      "gap": "comment tree budget"
+    },
+    "tiktok": {
+      "status": "bounded",
+      "evidence": "tiktok-sg-deep-1518",
+      "comments": 883,
+      "gap": "regional exit and mirror window"
+    },
+    "tumblr": {
+      "status": "partial",
+      "gap": "bare short link verification and private blogs"
+    },
+    "instagram": {
+      "status": "partial",
+      "gap": "login_required on native endpoints"
+    },
+    "facebook": {
+      "status": "bounded",
+      "evidence": "public-reader-fb-1518",
+      "gap": "tier1 login requirement"
+    },
+    "reddit": {
+      "status": "partial",
+      "gap": "direct .json blocked; archive union bounded"
+    }
+  }
+}

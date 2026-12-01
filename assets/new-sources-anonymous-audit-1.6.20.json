@@ -1,0 +1,571 @@
+{
+  "schema": "new-sources-anonymous-audit-v1",
+  "version": "1.6.52",
+  "generated_at": "2026-11-19T16:13:08.690014+00:00",
+  "authentication": "anonymous only",
+  "all_samples_complete": false,
+  "contract": "No login, cookie, token, browser profile, captcha bypass or identity rotation. Platform counts, prices and comment hints are coverage clues only.",
+  "breakthroughs_1620": [
+    "B站专栏 anonymously read article body and replies",
+    "豆瓣小组 topic body and 337 replies via explore-linked _spm_id URLs",
+    "SMZDM article SSR 20 roots and 26 replies",
+    "reproducible boundary receipts for ten gated surfaces"
+  ],
+  "platforms": [
+    {
+      "source": "微信公众号+微信搜一搜",
+      "route": [
+        "scripts/research_sogou_wechat.py",
+        "scripts/research_wechat_mp_article.py",
+        "scripts/research_wechat_search.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/sogou-wechat-live-1614c",
+        "work/new-sources-20261119/boundary-1620b/wechat_channels",
+        "work/new-sources-20261119/boundary-1624/wechat_sogou_link",
+        "work/new-sources-20261119/boundary-1624/wechat_channels",
+        "work/new-sources-20261119/live-1626/wechat_mp_v2",
+        "work/new-sources-20261119/boundary-1626/baidu_mp",
+        "work/new-sources-20261119/live-1630/wechat_search_p1",
+        "work/new-sources-20261119/live-1630/wechat_search_p2",
+        "work/new-sources-20261119/boundary-1657"
+      ],
+      "result": "真实公开文章 URL 下匿名读到 30711 字正文与标题；搜狗微信索引仍可读标题/摘要/公众号名/时间；1.6.29 匿名搜狗微信索引每页读到 10 条标题/摘要/账号/时间，page=1/2 为不同结果。",
+      "boundary": "真实匿名浏览器里四个评论接口均 no session；正文仍需已知 mp.weixin.qq.com/s/<id> 链接。complete=false",
+      "complete": false
+    },
+    {
+      "source": "微信视频号",
+      "route": "scripts/research_wechat_channels.py",
+      "evidence": [
+        "work/new-sources-20261119/boundary-1620b/wechat_channels",
+        "work/new-sources-20261119/boundary-1624/wechat_channels",
+        "work/new-sources-20261119/boundary-1629b",
+        "work/new-sources-20261119/live-1629/wechat_channels",
+        "work/new-sources-20261119/boundary-1653"
+      ],
+      "result": "1.6.29 匿名 finder-preview 接口读到视频号描述 176 字、作者、计数、封面与发布时间提示；公共解析器读到完整描述与 1080p 媒体元数据；签名地址不落盘。",
+      "boundary": "评论数 0 的测试帖无法验证；公开 feed.js 只有 get_feed_info，评论交给 WeixinJSBridge.openFinderView(commentScene)，匿名网页没有评论列表端点。complete=false",
+      "complete": false
+    },
+    {
+      "source": "快手+评论区",
+      "route": [
+        "scripts/research_kuaishou_h5_photo.py",
+        "scripts/research_kuaishou_dom_comments.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/kuaishou-h5-1622b",
+        "work/new-sources-20261119/boundary-1620b/kuaishou_graphql",
+        "work/new-sources-20261119/boundary-1624/kuaishou_graphql",
+        "work/new-sources-20261119/boundary-1630/live_comment_3xhq9m9pk6k9bt2.json",
+        "work/new-sources-20261119/boundary-1630/ks_comment_c_0.json",
+        "work/new-sources-20261119/boundary-1630/ks_graphql_0.json",
+        "work/new-sources-20261119/boundary-1657",
+        "work/new-sources-20261119/live-1691",
+        "work/new-sources-20261119/live-1693",
+        "work/new-sources-20261119/live-1694",
+        "work/new-sources-20261119/live-1698",
+        "work/new-sources-20261119/boundary-1701",
+        "work/new-sources-20261119/boundary-1737/ks_graphql_1715.json",
+        "work/new-sources-20261119/boundary-1755/ks_mobile-1754.json"
+      ],
+      "result": "H5REST 匿名读到作品标题、播放/点赞提示和媒体地址；线上 3x5pf8ia4zc76tc 播放提示 5129700、点赞提示 311370；新增匿名 DOM 评论读取，同一作品读到 9–16 条可见评论。",
+      "boundary": "DOM 窗口波动（0–16 条），一次整页重试仍可能为空；不推断完整树。complete=false；1.6.49 页内 visionCommentList 返回 result=400002 与验证码挑战 URL。complete=false；1.6.50 移动短链返回找不到该页面，桌面 DOM 仍为唯一匿名评论路线。complete=false",
+      "complete": false
+    },
+    {
+      "source": "B站动态",
+      "route": [
+        "scripts/research_bilibili_dynamic_browser.py; scripts/research_bilibili_dynamic_comments.py",
+        "scripts/research_bilibili_dynamic_browser_comments.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/bili-dynamic-adapter-1616b",
+        "work/new-sources-20261119/live-1643/bili_dynamic_comments",
+        "work/new-sources-20261119/boundary-1662",
+        "work/new-sources-20261119/boundary-1666",
+        "work/new-sources-20261119/bili-opus-1677",
+        "work/new-sources-20261119/live-1679/bili_dynamic_browser_comments",
+        "work/new-sources-20261119/boundary-1682",
+        "work/new-sources-20261119/boundary-1701"
+      ],
+      "result": "4 页 36 条唯一动态，签名参数脱敏；新增公开 reply/main 动态评论：type=1 或 11，六页 94 根 + 43 子回复（提示 1189）；direct 412 时站点自身 WBI 请求仍可读，动态 1270116370284019812 读到 3 根评论（提示 1192）。",
+      "boundary": "浏览器匿名窗口只有 3 条；深层回复与完整树未证明。complete=false",
+      "complete": false
+    },
+    {
+      "source": "B站专栏",
+      "route": "scripts/research_bilibili_article.py",
+      "evidence": [
+        "work/new-sources-20261119/bili-article-1620b"
+      ],
+      "result": "匿名公开接口读到正文 1558 字、4 条可见回复，原始 JSON 保存",
+      "boundary": "回复为有界公开样本；站点计数只作提示，complete=false",
+      "complete": false
+    },
+    {
+      "source": "B站弹幕",
+      "route": [
+        "scripts/research_bilibili_danmaku_segments.py",
+        "scripts/research_bilibili_danmaku_xml.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/bili-danmaku-adapter-1619",
+        "work/new-sources-20261119/live-1631/bili_danmaku",
+        "work/new-sources-20261119/boundary-1631/bili_view.json",
+        "work/new-sources-20261119/live-1736/bili-segments",
+        "work/new-sources-20261119/boundary-1737/bili_seg_full-1734.json"
+      ],
+      "result": "1.6.30 匿名 XML 端点读到 1200 条真实弹幕（此前 protobuf 段仅 40 条可见文本），保留压缩/解压双 SHA-256。；1.6.49 分段接口线上读到 6 个真实段共 1824 条消息、1345 条唯一弹幕，每段原始 protobuf SHA-256 保存",
+      "boundary": "直接 HTTP 快速扫描会触发 -352，适配器改走页面自身 fetch；空段后仍有界，隐藏/删除未证明。complete=false",
+      "complete": false
+    },
+    {
+      "source": "知乎问题/评论/圈子/盐选",
+      "route": [
+        "scripts/research_zhihu_tardis.py",
+        "scripts/research_anonymous_boundary.py --target zhihu_api",
+        "scripts/research_zhihu_comments.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/boundary-1620b/zhihu_api",
+        "work/new-sources-20261119/boundary-1622/zhihu_circle",
+        "work/new-sources-20261119/boundary-1622/zhihu_salt",
+        "work/new-sources-20261119/boundary-1624/zhihu_api",
+        "work/new-sources-20261119/boundary-1624/zhihu_circle",
+        "work/new-sources-20261119/boundary-1624/zhihu_salt",
+        "work/new-sources-20261119/live-1625/zhihu_tardis_answer",
+        "work/new-sources-20261119/live-1625/zhihu_tardis_article",
+        "work/new-sources-20261119/boundary-1625/zhihu_tardis_answer_direct",
+        "work/new-sources-20261119/boundary-1625/zhihu_tardis_article_direct",
+        "work/new-sources-20261119/boundary-1630/zhihu_comment_0_proxy.json",
+        "work/new-sources-20261119/boundary-1630/zhihu_jina_0.json",
+        "work/new-sources-20261119/live-1649/zhihu_comments",
+        "work/new-sources-20261119/boundary-1653",
+        "work/new-sources-20261119/boundary-1666",
+        "work/new-sources-20261119/boundary-1750/zhihu-v5-1746_summary.json",
+        "work/new-sources-20261119/boundary-1755/zhihu_v5_try2.py"
+      ],
+      "result": "官方 Tardis 匿名镜像读到答案正文 2148 字与文章正文，原始 HTML 和 SHA-256 落盘；问题答案 API 仍 403；新增公开回答评论：正确参数与 X-Requested-With 下匿名 200，6/6 条全部读到，分页游标可用",
+      "boundary": "文章评论三种参数形状均 404，Tardis 只有 comment_count；回答评论可用，问题评论 403。complete=false；1.6.50 comment_v5 文章端点六个 ID 都 200 空数据、next 回同一 offset；问题/回答变体 403 need_login。complete=false",
+      "complete": false
+    },
+    {
+      "source": "豆瓣小组",
+      "route": "scripts/research_douban_group_topic.py; scripts/research_douban_comment_replies.py",
+      "evidence": [
+        "work/new-sources-20261119/douban-topic-1620b",
+        "work/new-sources-20261119/boundary-1630/douban_topic_start_1.json",
+        "work/new-sources-20261119/live-1638/douban_replies"
+      ],
+      "result": "8 个公开话题；正文 7 篇可读，话题 506062472 读到 33 根评论并通过单评论端点补齐 10 条真实子回复，根/回复提示均与读数一致",
+      "boundary": "裸 topic URL 可能 403；需沿用 explore 首页给出的 _spm_id 查询；单评论端点无公开分页参数，超大回复话题、私密小组未验证。complete=false",
+      "complete": false
+    },
+    {
+      "source": "QQ频道",
+      "route": [
+        "scripts/research_qq_channel.py",
+        "scripts/research_anonymous_boundary.py --target qq_channel",
+        "scripts/research_qq_channel_comments.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/boundary-1620b/qq_channel",
+        "work/new-sources-20261119/boundary-1624/qq_channel",
+        "work/new-sources-20261119/boundary-1624/qq_channel_post",
+        "work/new-sources-20261119/live-1628/qq_post",
+        "work/new-sources-20261119/live-1628/qq_guild",
+        "work/new-sources-20261119/boundary-1628/qq_channel_direct.json",
+        "work/new-sources-20261119/qq-capture-1674",
+        "work/new-sources-20261119/live-1675/qq_comments",
+        "work/new-sources-20261119/boundary-1706"
+      ],
+      "result": "公开 reader 读到频道 feed 10 条帖子链接和预览，并读到 1 篇公开帖 637 字正文、发布时间与 13851 浏览提示；直连仍有 EO_Bot_Ssid 校验；新增匿名 GetFeedComments 评论适配，线上 13 根 + 12 内嵌回复。",
+      "boundary": "第二页空批、四种 rankingType 同集 13 根；totalNum=65 不作为完整评论数。complete=false",
+      "complete": false
+    },
+    {
+      "source": "大众点评/美团",
+      "route": "scripts/research_anonymous_boundary.py --target dianping_search",
+      "evidence": [
+        "work/new-sources-20261119/boundary-1620b/dianping_search",
+        "work/new-sources-20261119/boundary-1624/dianping_search",
+        "work/new-sources-20261119/live-1627/ctrip_food_v2",
+        "work/new-sources-20261119/boundary-1626/dianping_browser.json",
+        "work/new-sources-20261119/boundary-1682",
+        "work/new-sources-20261119/boundary-1737/dp-browser-1710.json"
+      ],
+      "result": "大众点评自身仍跳滑块验证；携程美食公开页作为替代路线读到 9 条带作者、评分和日期的点评样本",
+      "boundary": "替代路线不是大众点评原始评论；完整评论树与反应不保证，complete=false；1.6.49 真实浏览器确认 m.dianping.com/review/<id> 重定向扫码登录，PC 是验证壳，三个 reviewId 同结果。complete=false",
+      "complete": false
+    },
+    {
+      "source": "高德地图评论问答",
+      "route": "scripts/research_public_reader.py",
+      "evidence": [
+        "work/new-sources-20261119/jina-triage-1615",
+        "work/new-sources-20261119/boundary-1622/amap_search",
+        "work/new-sources-20261119/boundary-1624/amap_search",
+        "work/new-sources-20261119/amap-browser-1624",
+        "work/new-sources-20261119/boundary-1755/amap-place-1753.json",
+        "work/new-sources-20261119/boundary-1755/amap-probe-1752.json"
+      ],
+      "result": "公开 reader 仅到 shell",
+      "boundary": "公开搜索触发 FAIL_SYS_USER_VALIDATE 反自动化响应和 cookie probe，reader 只到 shell；无公开 POI 评论或问答正文；1.6.50 真实浏览器确认 /place/<POI> 302 到 SSR 外壳，只有 service/checklogin 和天气请求，无评论/问答。complete=false",
+      "complete": false
+    },
+    {
+      "source": "百度地图评论问答",
+      "route": [
+        "scripts/research_baidu_map_places.py",
+        "scripts/research_baidu_map_comments.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/baidu-map-live-1618",
+        "work/new-sources-20261119/baidu-comment-1668",
+        "work/new-sources-20261119/live-1669/baidu_map_comments",
+        "work/new-sources-20261119/live-1685/baidu_sorts",
+        "work/new-sources-20261119/live-1686/baidu_comments_full"
+      ],
+      "result": "公开 map.baidu.com JSON：11 个 POI、10 条可见评论；新增公开 choicepage 评论接口，同一 POI 五个 tab 并集读到 28/28 条可读评论；搜索响应 base64 正文已解码。；1.6.43 comment_sort 1..60 扫描补到 28/28，与提示一致。",
+      "boundary": "提示 28 与读数 28 一致；隐藏/删除评论与回复树未证明。complete=false",
+      "complete": false
+    },
+    {
+      "source": "闲鱼商品描述和聊天区",
+      "route": [
+        "scripts/research_xianyu_item_mtop.py",
+        "scripts/research_public_source_reader.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/xianyu-item-1622",
+        "work/new-sources-20261119/public-source-xianyu-1615b",
+        "work/new-sources-20261119/boundary-1620b/xianyu_item",
+        "work/new-sources-20261119/boundary-1624/xianyu_item"
+      ],
+      "result": "匿名 MTOP 读到商品标题、完整描述、价格提示和 9 张图片；线上 item 843689572363 描述与价格已落盘",
+      "boundary": "聊天区仍需登录；MTOP 令牌只在内存握手，不落盘",
+      "complete": false
+    },
+    {
+      "source": "淘宝/京东问大家评价追评",
+      "route": "scripts/research_anonymous_boundary.py --target jd_comments",
+      "evidence": [
+        "work/new-sources-20261119/boundary-1620b/jd_comments",
+        "work/new-sources-20261119/boundary-1624/taobao_search",
+        "work/new-sources-20261119/boundary-1624/jd_comments",
+        "work/new-sources-20261119/boundary-1653",
+        "work/new-sources-20261119/boundary-1709",
+        "work/new-sources-20261119/boundary-1737/jd_qa-1722.json",
+        "work/new-sources-20261119/boundary-1737/jd_review-1725.json",
+        "work/new-sources-20261119/jd_scan-1723.json"
+      ],
+      "result": "JD 评论接口 no access；club 444/404；淘宝搜索跳登录；1.6.35 从真实页面抓到评论与问大家的站点签名端点，HTTP 200 但业务码 601。",
+      "boundary": "京东移动页真实签名请求仍 601，PC 频控；601 不证明无评论。complete=false；1.6.49 移动页 SSR 只见问答占位，ware_qa 业务码 601，PC 403，club 444；淘宝 MTOP 旧 API 下线、新 API RGV587。complete=false",
+      "complete": false
+    },
+    {
+      "source": "什么值得买",
+      "route": "scripts/research_smzdm_article.py; scripts/research_smzdm_comments.py",
+      "evidence": [
+        "work/new-sources-20261119/smzdm-comments-1620",
+        "work/new-sources-20261119/boundary-1630/probe_smzdm_pages.py",
+        "work/new-sources-20261119/live-1630/smzdm_pagination/pagination-result.json",
+        "work/new-sources-20261119/live-1646/smzdm_comments",
+        "work/new-sources-20261119/live-1653/smzdm_fold",
+        "work/new-sources-20261119/boundary-1653"
+      ],
+      "result": "文章 SSR：20 条根评 + 26 条可见回复，原始 HTML 保留；新增公开评论 API：43 页读到 830 根 + 68 回复，提示 835/68；1.6.35 把根评论首页 is_fold_comment 从 -1 改为 0，读到全部 835/835 根，新增 5 条折叠根。",
+      "boundary": "回复 68/68；折叠根可读但隐藏/删除评论和完整服务端父子树仍未证明。complete=false",
+      "complete": false
+    },
+    {
+      "source": "携程/马蜂窝/飞猪问答游记评论",
+      "route": [
+        "scripts/research_ctrip_travel.py",
+        "scripts/research_ctrip_ask.py",
+        "scripts/research_mafengwo_weng.py"
+      ],
+      "evidence": [
+        "work/new-sources-20261119/jina-triage-1615",
+        "work/new-sources-20261119/boundary-1620b/ctrip_travel",
+        "work/new-sources-20261119/boundary-1620b/mafengwo_note",
+        "work/new-sources-20261119/boundary-1622/fliggy_home",
+        "work/new-sources-20261119/boundary-1624/ctrip_travel",
+        "work/new-sources-20261119/boundary-1624/mafengwo_note",
+        "work/new-sources-20261119/boundary-1624/fliggy_home",
+        "work/new-sources-20261119/live-1625/ctrip_list",
+        "work/new-sources-20261119/live-1625/ctrip_detail",
+        "work/new-sources-20261119/live-1625/mafengwo_weng_retry",
+        "work/new-sources-20261119/boundary-1625/ctrip_detail_jina",
+        "work/new-sources-20261119/live-1627/ctrip_ask_list",
+        "work/new-sources-20261119/live-1627/ctrip_ask_detail",
+        "work/new-sources-20261119/live-1627/ctrip_sight_v2",
+        "work/new-sources-20261119/live-1627/ctrip_food_v2",
+        "work/new-sources-20261119/boundary-1662",
+        "work/new-sources-20261119/boundary-1682",
+        "work/new-sources-20261119/boundary-1737/mfw-poi-1726.json",
+        "work/new-sources-20261119/boundary-1755/fliggy-1751_p3.html",
+        "work/new-sources-20261119/boundary-1750/fliggy-1748.json"
+      ],
+      "result": "携程 /asks 列表读到 20 个 askId，详情读到问题与 2/2 回答；景点页读到 10 条点评与 3 个用户问题提示；美食页读到 9 条点评",
+      "boundary": "携程景点页真实浏览器未发现点评列表 JSON，只有 SSR 样本；complete=false；1.6.49 马蜂窝公开 POI 评论页真实浏览器返回 WAF 拦截，保留 UUID。complete=false；1.6.50 飞猪内容页四次入口复核：三个 25s 超时，移动页 200 但为淘宝壳且无游记/评论节点。complete=false",
+      "complete": false
+    }
+  ],
+  "breakthroughs_1623": [
+    "Xianyu item title, full description and price via anonymous MTOP item.info",
+    "Kuaishou public video metadata via unsigned H5REST photo/simple/info",
+    "Explicit anonymous boundary receipts for Amap anti-bot, QQ channel deleted/login posts, Sogou WeChat link antispider"
+  ],
+  "breakthroughs_1624": [
+    "Fresh anonymous boundary receipts for all sixteen sub-surfaces",
+    "Amap browser-captured anti-automation response with redacted x5secdata",
+    "QQ channel public post site JS challenge and deleted/login response"
+  ],
+  "breakthroughs_1625": [
+    "Official anonymous Tardis SSR mirror returns full answer/article text for real mirrored IDs; live answer 2148 chars and article body saved with raw HTML and SHA-256",
+    "Ctrip travel list/detail pages readable through the public reader: 11 detail URLs and a 51645-byte detail projection saved; manifest links now give real detail URLs",
+    "Mafengwo short notes readable through the public reader on m.mafengwo.cn/weng/detail; live note body plus two visible comments and a 26-comment hint saved",
+    "JD legacy sclub/club JSON comment endpoints probed live: 404 and 444 on direct and proxy paths; mobile site-signed comment_getCommentList returns 601 (new interface-level boundary)",
+    "Mafengwo direct SSR endpoint returns the 209-byte probe shell while the public reader path renders the note; no challenge bypass attempted"
+  ],
+  "breakthroughs_1626": [
+    "Public mp.weixin.qq.com article body read anonymously: 30711-character js_content text from a real article; raw page SHA-256 and title saved",
+    "Sogou WeChat search still exposes only metadata and an obfuscated /link redirect; a public article URL is required before the body adapter can run",
+    "JD mobile comment tab clicked in a fresh anonymous browser: comment floor stayed empty after 加载更多, matching the site-signed API 601 boundary",
+    "Fresh Kuaishou short-video browser session returned result=2 with no comment nodes; no login or profile used"
+  ],
+  "breakthroughs_1627": [
+    "Ctrip Q&A list yielded 20 real askIds; detail page yielded the full visible question and 2/2 answers with raw reader markdown and SHA-256",
+    "Ctrip sight page yielded 10 visible reviews against a 13719 hint plus 3 user-question hints; page parameter 2/3 returned the same sample",
+    "Ctrip food page yielded 9 visible reviews with author, score meta and date against a 301 hint; parser tested against synthetic and live markdown",
+    "Zhihu normal question page in a fresh anonymous browser still returned 40362; third-party comment crawlers require paid keys or browser stealth, no bypass attempted",
+    "Fliggy travel reader returned 422; Ctrip old /questions path returned a short shell while /asks paths worked"
+  ],
+  "breakthroughs_1628": [
+    "QQ Channel direct post URL issues an EO_Bot_Ssid JS challenge; public reader renders the same URL and returned 637-char post body with 13851 view hint",
+    "QQ Channel guild feed rendered 10 public post links with author/preview/like hints through the public reader",
+    "Adapter research_qq_channel.py supports guild and post modes with raw markdown and SHA-256, complete=false"
+  ],
+  "breakthroughs_1629": [
+    {
+      "route": "scripts/research_wechat_channels.py",
+      "evidence": "work/new-sources-20261119/boundary-1629b;work/new-sources-20261119/live-1629/wechat_channels",
+      "result": "匿名 POST finder-preview get_feed_info：空 generalToken + 正常来源头返回 201，读到视频号描述 176 字、作者、点赞/收藏/转发/评论计数、封面与发布时间提示；BugPk 公共解析器另读到完整 400+ 字描述和 1080p 媒体元数据；签名媒体地址不落盘。",
+      "boundary": "评论数为 0 的测试帖无法验证评论树；原始带错误 token 结构的请求返回 401 permission verification failed。complete=false"
+    },
+    {
+      "route": "scripts/research_wechat_search.py",
+      "evidence": "work/new-sources-20261119/boundary-1630;work/new-sources-20261119/live-1630/wechat_search_p1;work/new-sources-20261119/live-1630/wechat_search_p2",
+      "result": "匿名搜狗微信索引可用：每页 10 条标题、摘要、公众号名、时间戳；page=1/2 返回不同结果，UTF-8 解码后文字正确；搜索链接的站点签名参数不落盘。",
+      "boundary": "解析签名链接后微信自身返回‘当前环境异常，完成验证后即可继续访问’，文章正文需另用已知 mp.weixin.qq.com/s/<id> 链接适配器；complete=false"
+    },
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1630",
+      "result": "新增接口级边界：快手 live.kuaishou.com GraphQL 502、www/c.kuaishou.com 评论均 result=2；知乎 comment_v5 与 v4 评论直连/代理均 403，Jina 评论 API 仅回 433 字节警告；豆瓣 ?start=100/200 均 403；什么值得买 /p2/ 及后续分页无评论节点。",
+      "boundary": "这些失败只说明当前匿名请求窗口，不推断服务永久不可用；无 Cookie、验证码绕过或身份轮换。complete=false"
+    }
+  ],
+  "breakthroughs_1630": [
+    {
+      "route": "scripts/research_bilibili_danmaku_xml.py",
+      "evidence": "work/new-sources-20261119/boundary-1631;work/new-sources-20261119/live-1631/bili_danmaku",
+      "result": "匿名 legacy XML 弹幕接口 https://comment.bilibili.com/<cid>.xml 返回 raw-deflate XML，一次解析 1200 条带 p 属性的真实弹幕，原始与解压字节均保留 SHA-256；公开 view API 用视频页 Referer 解析 BV→cid。",
+      "boundary": "XML 是站点有界匿名窗口，不保证完整弹幕流；WBI protobuf 段仍只作为补充。complete=false"
+    },
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1631/dp_jina.json;work/new-sources-20261119/boundary-1631/jd_jina.json",
+      "result": "大众点评移动店页和点评页经 Jina 均落到 verify.meituan.com 验证页；京东移动商品页 Jina 可读标题和商品信息但无评论节点，PC 页跳登录。",
+      "boundary": "这两条不增加评论数据，只作为新增接口级边界；complete=false"
+    }
+  ],
+  "breakthroughs_1631": [
+    {
+      "route": "scripts/research_douban_comment_replies.py",
+      "evidence": "work/new-sources-20261119/boundary-1632;work/new-sources-20261119/boundary-1637;work/new-sources-20261119/live-1633;work/new-sources-20261119/live-1638/douban_replies",
+      "result": "公开单条评论端点 https://m.douban.com/rexxar/api/v2/group/topic/<topic>/comment/<cid> 返回 replies 与 total_replies；实测话题 506062472 的 33 条根评论全部补齐 10 条真实子回复，根提示 33、回复提示 10 均对齐，保留所有响应 SHA-256；start/limit/reply_start 参数被站点忽略。",
+      "boundary": "只覆盖匿名公开端点当前返回的回复窗口；回复超过站点内置上限时未验证分页，其余话题和私密小组未验证。complete=false"
+    },
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1634;work/new-sources-20261119/boundary-1635;work/new-sources-20261119/boundary-1636",
+      "result": "接口级边界：知乎 comment_v5 与 v4 root_comments 均 HTTP403 need_login/unhuman，普通回答页 403 且带 zh-zse-ck；快手 GraphQL introspection 关闭，visionCommentList 合法参数只有 photoId/pcursor，无参数或合法参数均返回 Need captcha；京东 club 评论 444，api.m.jd.com 返回 the current API does not exist；大众点评旧 reviewlist 404，店铺页 4952 字节壳页；高德 service/poiComment 返回 status=8 data=404 Not found。",
+      "boundary": " captcha、登录墙与壳页都如实记录；不绕验证码、不复用登录态。complete=false"
+    }
+  ],
+  "breakthroughs_1632": [
+    {
+      "route": "scripts/research_bilibili_dynamic_comments.py",
+      "evidence": "work/new-sources-20261119/boundary-1642;work/new-sources-20261119/live-1643/bili_dynamic_comments",
+      "result": "公开动态带 comment_id，reply/main 以 type=1（视频类动态）或 type=11（图文动态）绑定，cursor 可翻页；线上 comment_id 117607176869138 六页读到 94 根 + 43 条内嵌子回复，提示 1189，全部页面保留 SHA-256。",
+      "boundary": "reply/main 只给有界匿名窗口；type 需按动态类型选择，适配器在 1/11 之间自动回退；私密动态与大回复量未验证。complete=false"
+    },
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1640;work/new-sources-20261119/boundary-1641",
+      "result": "微信公众号真实文章 HTML 可解析 __biz/mid/idx/comment_id，但 mp/appmsg_comment getcomment 匿名返回 base_resp.ret=-3 no session；知乎 api.zhihu.com 回答评论 403 code=10003，api.zhihu.com comment_v5 与 www v4 均 403 need_login/unhuman，Tardis 直连连接失败，Jina 对该页面连接超时。",
+      "boundary": "评论接口需要会话或站点签名；未读取 Cookie、未尝试任何验证或身份轮换。complete=false"
+    }
+  ],
+  "breakthroughs_1633": [
+    {
+      "route": "scripts/research_smzdm_comments.py",
+      "evidence": "work/new-sources-20261119/boundary-1645;work/new-sources-20261119/live-1646/smzdm_comments",
+      "result": "从文章页自带 Nuxt 脚本发现公开评论端点 zhiyou.smzdm.com/web/article/ajax_comment_list；根评论按 next_comment_id/next_sort_v2 游标翻页，回复按 root_id+comment_id 读取。线上 apqv7447 读取 830 根（提示 rootTotal=835）和 68 条回复（提示 68），43 页原始回执全部保存 SHA-256。",
+      "boundary": "匿名有界窗口；回复 limit>50 会返回错误码 -1，limit=50 可用；隐藏/折叠评论未恢复；complete=false"
+    }
+  ],
+  "breakthroughs_1634": [
+    {
+      "route": "scripts/research_zhihu_comments.py",
+      "evidence": "work/new-sources-20261119/boundary-1649;work/new-sources-20261119/live-1649/zhihu_comments",
+      "result": "知乎公开 Tardis 页面的客户端脚本给出真实评论请求形状：/api/v4/answers/<id>/comments?order=normal&limit=<n>&offset=<n>&status=open，带 X-Requested-With。普通 API 参数会 403，正确形状匿名返回 200。线上回答 1993418784334177262 提示 common_counts=6，实测 6 条全部读到；limit=2 分 3 页，原始回执与 SHA-256 保留。",
+      "boundary": "只有回答评论可用；文章评论端点非 JSON，问题评论仍 403 need_login；隐藏/折叠评论与服务端父子树未恢复。complete=false"
+    }
+  ],
+  "breakthroughs_1635": [
+    {
+      "route": "scripts/research_smzdm_comments.py",
+      "evidence": "work/new-sources-20261119/live-1653/smzdm_fold",
+      "result": "什么值得买根评论的第一页 is_fold_comment 从 -1 改为 0 后读到全部 835/835 根评（此前 830），新增 5 个折叠根 ID；这 5 条根回复提示均为 0。所有请求原始 JSON 与 SHA-256 保留。",
+      "boundary": "仍是匿名公开窗口，不保证后续文章同样；回复树和隐藏/删除评论不在范围。complete=false"
+    },
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1653",
+      "result": "新增接口级证据：京东 PC getLegoWareDetailComment 403、移动 comment_getCommentList 与 ware_qa 真实端点均返回业务码 601；知乎问题评论用回答评论的正确参数形状仍 403/40353；视频号公开 feed 脚本把评论交给 WeixinJSBridge.openFinderView，没有匿名网页评论接口。",
+      "boundary": "这些是实测匿名边界，不推断服务永久不可用；未登录、未读 Cookie、未绕验证码。complete=false"
+    }
+  ],
+  "breakthroughs_1636": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1657",
+      "result": "在真实公开文章页的匿名浏览器里，微信公众号四个评论接口（getcomment/getextracomment/getsegment/getidentitylist）全部返回 base_resp.ret=-3 no session；快手 H5 分享页真实调用 m.gifshow.com/rest/wd/photo/comment/list（POST JSON + __NS_hxfalcon 站点签名），无签名重放返回 result=2，浏览器会话进入 captcha.zt.kuaishou.com。",
+      "boundary": "这些是页面自身请求的接口级证据；未登录、未读 Cookie、未绕验证码。complete=false"
+    }
+  ],
+  "breakthroughs_1637": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1662",
+      "result": "B站动态评论匿名 reply/main 在连续翻页后进入 HTTP 412 限流，旧版 x/v2/reply 只有第一页（提示 1191，实际 3 条）；携程景点点评页在真实匿名浏览器中只有 SSR 样本和站点分析请求，没有公开点评列表 JSON。",
+      "boundary": "一次未落盘的瞬时大读数不作为突破；未绕 412、未登录、未轮换身份。complete=false"
+    }
+  ],
+  "breakthroughs_1638": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1666",
+      "result": "知乎文章评论三种公开请求形状全部 404，Tardis 文章页只提供 comment_count；B站动态评论 reply/main 的 HTTP 412 持续存在。",
+      "boundary": "回答评论仍是唯一可用的知乎评论路由；瞬时未落盘读数不登记。complete=false"
+    }
+  ],
+  "breakthroughs_1639": [
+    {
+      "route": "scripts/research_baidu_map_comments.py",
+      "evidence": "work/new-sources-20261119/baidu-comment-1667;work/new-sources-20261119/baidu-comment-1668;work/new-sources-20261119/live-1669/baidu_map_comments",
+      "result": "从百度地图公开评论页自带脚本发现匿名 choicepage JSON 接口：data=1&uid=<POI uid>&tab=<tab>&comment_sort=<tab>；五个 tab 并集在同一 POI 读到 16 条可读评论，站点提示 28 条。同时修复地图搜索响应中 base64 编码的评论正文与用户名，此前适配器直接输出编码串。",
+      "boundary": "tab 并集仍是有界窗口，pn/page/offset 不改变结果；没有回复树与登录态。complete=false"
+    }
+  ],
+  "breakthroughs_1640": [
+    {
+      "route": "scripts/research_qq_channel_comments.py",
+      "evidence": "work/new-sources-20261119/qq-capture-1673;work/new-sources-20261119/qq-capture-1674;work/new-sources-20261119/live-1675/qq_comments",
+      "result": "从公开 QQ 频道帖子页自带浏览器请求发现匿名 GetFeedComments RPC；用非持久浏览器让站点自己发出该请求并保存完整响应，线上读到 13 根评论与 12 条内嵌回复，is_finish=1，提示 totalNum=65。",
+      "boundary": "totalNum 可能是评论与互动混合计数；深层回复分页与隐藏评论未证明。直连重放会返回 150/10005，适配器不读取站点匿名会话的 Cookie 或令牌。complete=false"
+    }
+  ],
+  "breakthroughs_1641": [
+    {
+      "route": "scripts/research_bilibili_dynamic_browser_comments.py",
+      "evidence": "work/new-sources-20261119/bili-opus-1677;work/new-sources-20261119/live-1679/bili_dynamic_browser_comments",
+      "result": "在 direct reply/main 持续 HTTP 412 时，公开动态页自身仍可用站点生成的 WBI 参数调用 reply/wbi/main。新适配器用非持久浏览器捕获该响应；动态 1270116370284019812 读到 3 根评论，提示 all_count=1192。",
+      "boundary": "站点匿名窗口只给 3 条，远低于提示；没有登录、Cookie 读取或直接重放 412 请求。complete=false"
+    }
+  ],
+  "breakthroughs_1642": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1682",
+      "result": "点击 B站评论 tab 并滚动所有可滚动元素后，站点自身 WBI 请求仍只返回 3 根评论（提示 1192）；大众点评匿名浏览器落扫码登录；Jina 阅读器与 Hugging Face 数据集接口本轮 URLError。",
+      "boundary": "网络不可达是当轮观测，不推断永久不可用；没有登录、Cookie、验证码绕过或身份轮换。complete=false"
+    }
+  ],
+  "breakthroughs_1643": [
+    {
+      "route": "scripts/research_baidu_map_comments.py",
+      "evidence": "work/new-sources-20261119/live-1685/baidu_sorts;work/new-sources-20261119/live-1686/baidu_comments_full",
+      "result": "公开 choicepage 接口的 comment_sort 不是排序编号而是游标式窗口：tab=1 依次取 comment_sort=1..60，并集在同一 POI 读到 28/28 条评论，提示 totalNum=28。适配器默认扫描 1-30，安装版实跑 28/28。",
+      "boundary": "总数提示与读数一致，但隐藏/删除评论和回复树未证明；仍是匿名有界窗口，complete=false"
+    }
+  ],
+  "breakthroughs_1644": [
+    {
+      "route": "scripts/research_kuaishou_dom_comments.py",
+      "evidence": "work/new-sources-20261119/ks-capture-1688;work/new-sources-20261119/live-1691;work/new-sources-20261119/live-1693;work/new-sources-20261119/live-1694",
+      "result": "快手 GraphQL 评论需要 captcha，但公开作品页在普通桌面 UA 下把匿名可见评论直接渲染进 .comment-item DOM。新适配器用非持久浏览器读取该 DOM；同一作品不同轮次读到 9–16 条，原始投影和 SHA-256 落盘。",
+      "boundary": "DOM 窗口有波动，子回复展开不稳定；没有登录、Cookie 或验证码绕过。complete=false"
+    }
+  ],
+  "breakthroughs_1645": [
+    {
+      "route": "scripts/research_kuaishou_dom_comments.py",
+      "evidence": "work/new-sources-20261119/live-1692;work/new-sources-20261119/live-1694;work/new-sources-20261119/live-1698",
+      "result": "快手 DOM 评论适配器加入 .comment-item 等待和一次有界的整页重试；同一作品实测出现过 16 条可读评论，也出现过 0 条，读数波动明确记录。",
+      "boundary": "匿名窗口不稳定，0 条不等于站点无评论；未登录、未读 Cookie、未绕 captcha。complete=false"
+    }
+  ],
+  "breakthroughs_1646": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1701",
+      "result": "快手公开作品页的普通 HTTP 响应只是 75 KB 外壳，没有评论文本或初始状态；评论只在渲染后的 DOM 中出现且存在波动。B站专栏页站点自身 WBI 请求可用，但该文只有 3 条评论，与提示一致。",
+      "boundary": "没有登录、Cookie 或验证码绕过；这些观测解释 DOM 适配器为何波动。complete=false"
+    }
+  ],
+  "breakthroughs_1647": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1706",
+      "result": "QQ 频道匿名评论 RPC 的第二页游标返回 code 0 但 0 条评论；rankingType 0–3 都返回同一组 13 根评论，提示 totalNum=65 很可能含互动计数而非纯评论。",
+      "boundary": "没有登录、Cookie 读取或令牌复用；深层回复树仍未证明。complete=false"
+    }
+  ],
+  "breakthroughs_1648": [
+    {
+      "route": "boundary",
+      "evidence": "work/new-sources-20261119/boundary-1709",
+      "result": "真实移动浏览器打开京东公开商品页后，页面自身的评价、问大家和介绍接口都带站点签发 h5st，但业务码仍为 601；PC 页落频控页。该商品本身显示问答暂无提问，601 不是“没有评论”的证据。",
+      "boundary": "没有登录、Cookie 读取或签名重放；complete=false"
+    }
+  ],
+  "breakthroughs_1649": [
+    "B站弹幕分段匿名接口读到 1824 条消息、1345 条唯一正文，含每段 SHA-256",
+    "大众点评评论页真实浏览器落到扫码登录，接口级边界已留证",
+    "京东问大家 HTTP 200 业务码 601、PC 403 频控、club 444；淘宝问大家旧 API 下线/新 API RGV587",
+    "快手 visionCommentList 返回 400002 验证码挑战；马蜂窝 POI 评论页 WAF 拦截"
+  ],
+  "breakthroughs_1650": [
+    "高德地点页 302 到 SSR 外壳并请求 service/checklogin，无公开评论或问答",
+    "飞猪内容页直连超时、移动页跳淘宝壳，携程与马蜂窝仍是该类替代路线",
+    "知乎 comment_v5 文章端点 200 空数据，问题/回答变体 403 need_login",
+    "快手移动短链 404，桌面 DOM 仍是唯一匿名评论路线"
+  ],
+  "web_search_basis": {
+    "bilibili_seg_so": "https://github.com/Jk969/bilibili-API-collect/blob/HEAD/docs/danmaku/danmaku_proto.md",
+    "bilibili_formats": "https://deepwiki.com/afiuh/bilibili-api-collect/8.1-danmaku-retrieval-and-formats"
+  },
+  "final_audit": {
+    "reference": "references/final-audit-1.6.51.md",
+    "all_sources_judged": true,
+    "all_samples_complete": false,
+    "statement": "Each of the 16 source categories now has either a verified best range or an interface-level reason; no full reply tree is claimed."
+  },
+  "reference": "references/final-audit-1.6.52.md"
+}

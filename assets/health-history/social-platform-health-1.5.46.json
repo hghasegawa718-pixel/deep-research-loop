@@ -1,0 +1,12 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.46",
+  "generated_at": "2026-11-18T07:04:56.442012+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "instagram": "ZocialComment free 100 + SSR 9 (8 overlap, 101 unique observed); GraphQL pagination 1675002; native session/login still required",
+    "weibo": "PC AJAX fetch_level=1 bounded reply window; fetch_level=2/3 return 0 rows anonymously",
+    "tumblr": "anonymous replies tree 48 roots + 9 children on 96-hint post",
+    "authentication": "anonymous only; no user cookie, token, email, payment or manual login"
+  }
+}

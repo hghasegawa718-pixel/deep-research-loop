@@ -1,0 +1,998 @@
+{
+  "schema": "everyinfra-gap-projection-v1",
+  "source": "assets/everyinfra-contract-1.6.124/social-catalog.json",
+  "source_sha256": "353b92bc525a94b0a7c2eea9d9bb5878bec1f5cc778536de2af50954f0269b2d",
+  "catalog_platforms": 106,
+  "catalog_capabilities": 626,
+  "gaps": {
+    "wechat_mp_article_search": {
+      "mapped": true,
+      "platform": "wechat_oa",
+      "action": "article_search",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.008,
+      "required_params": [
+        "keyword"
+      ],
+      "optional_params": [
+        "category",
+        "sub_type"
+      ],
+      "response_fields": [
+        "id",
+        "title",
+        "summary",
+        "url",
+        "cover_image_url",
+        "account_name",
+        "posted_at",
+        "relative_time",
+        "kind",
+        "platform"
+      ]
+    },
+    "wechat_mp_article": {
+      "mapped": true,
+      "platform": "wechat_oa",
+      "action": "article_detail",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.005556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "title",
+        "url",
+        "content_text",
+        "content_html",
+        "author",
+        "account_name",
+        "account_ghid",
+        "digest",
+        "cover_image_url",
+        "images",
+        "hashtags",
+        "is_original",
+        "posted_at",
+        "ip_region",
+        "platform"
+      ]
+    },
+    "wechat_mp_comments": {
+      "mapped": true,
+      "platform": "wechat_oa",
+      "action": "article_comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.006764,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "author_name",
+        "author_avatar_url",
+        "like_count",
+        "posted_at",
+        "is_top",
+        "reply_count",
+        "country",
+        "province",
+        "platform"
+      ]
+    },
+    "wechat_mp_comment_replies": {
+      "mapped": true,
+      "platform": "wechat_oa",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.006764,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": [
+        "content_id"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "author_name",
+        "author_avatar_url",
+        "like_count",
+        "posted_at",
+        "country",
+        "province",
+        "city",
+        "platform"
+      ]
+    },
+    "wechat_channels_search": {
+      "mapped": true,
+      "platform": "wechat_channels",
+      "action": "search",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.06,
+      "required_params": [
+        "keyword"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "search_rank",
+        "title",
+        "cover_url",
+        "duration_sec",
+        "duration_seconds",
+        "posted_at",
+        "like_count",
+        "author_name",
+        "author_avatar_url",
+        "author_is_verified",
+        "platform"
+      ]
+    },
+    "wechat_channels_comments": {
+      "mapped": true,
+      "platform": "wechat_channels",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.008,
+      "required_params": [
+        "object_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "author_username",
+        "author_name",
+        "author_avatar_url",
+        "ip_location",
+        "next_page_token",
+        "platform"
+      ]
+    },
+    "kuaishou_comments": {
+      "mapped": true,
+      "platform": "kuaishou",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.001597,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "next_page_token",
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "author_id",
+        "author_name",
+        "author_avatar_url",
+        "author_gender",
+        "author_verified",
+        "ip_location",
+        "liked_by_author",
+        "platform"
+      ]
+    },
+    "douyin_comment_replies": {
+      "mapped": true,
+      "platform": "douyin",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "next_page_token",
+        "id",
+        "text",
+        "like_count",
+        "author_name",
+        "author_id",
+        "author_uid",
+        "author_avatar_url",
+        "ip_location",
+        "liked_by_author",
+        "is_reply",
+        "reply_to_id",
+        "reply_to_reply_id",
+        "reply_to_author_name",
+        "posted_at",
+        "video_id",
+        "images",
+        "mentioned_users",
+        "platform"
+      ]
+    },
+    "douyin_video": {
+      "mapped": true,
+      "platform": "douyin",
+      "action": "video",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "url",
+        "text",
+        "media_type",
+        "video_url",
+        "like_count",
+        "comment_count",
+        "share_count",
+        "collect_count",
+        "view_count",
+        "author_name",
+        "author_id",
+        "author_douyin_id",
+        "author_uid",
+        "author_bio",
+        "author_avatar_url",
+        "author_follower_count",
+        "cover_image_url",
+        "video_width",
+        "video_height",
+        "duration_seconds",
+        "region",
+        "hashtags",
+        "posted_at",
+        "platform",
+        "image_urls",
+        "duration_sec",
+        "hashtag_ids",
+        "search_rank",
+        "author_is_verified",
+        "author_following_count",
+        "author_like_count",
+        "author_video_count",
+        "author_ip_location",
+        "title",
+        "music",
+        "download_count",
+        "forward_count",
+        "is_pinned",
+        "is_ad",
+        "video_tags",
+        "video_resolution",
+        "animated_cover_url",
+        "city",
+        "city_code",
+        "location",
+        "text_language",
+        "video_bitrates",
+        "download_url",
+        "has_watermark",
+        "video_url_expires_at",
+        "permissions",
+        "author_gender",
+        "author_age",
+        "cart_products",
+        "is_deleted",
+        "is_private"
+      ]
+    },
+    "xiaohongshu_comments": {
+      "mapped": true,
+      "platform": "xiaohongshu",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.005556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "page_token",
+        "sort"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "ip_location",
+        "author_name",
+        "author_id",
+        "sub_comment_count",
+        "note_id",
+        "note_url",
+        "next_page_token",
+        "images",
+        "is_author",
+        "author_avatar_url",
+        "author_red_id",
+        "author_is_ai_agent",
+        "mentioned_users",
+        "comment_tags",
+        "sub_comments",
+        "platform"
+      ]
+    },
+    "xiaohongshu_sub_comments": {
+      "mapped": true,
+      "platform": "xiaohongshu",
+      "action": "sub_comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.005556,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "ip_location",
+        "author_name",
+        "author_id",
+        "reply_to_id",
+        "reply_to_author_name",
+        "reply_to_author_id",
+        "next_page_token",
+        "images",
+        "is_author",
+        "author_avatar_url",
+        "author_red_id",
+        "author_is_ai_agent",
+        "mentioned_users",
+        "comment_tags",
+        "platform"
+      ]
+    },
+    "zhihu_content_comments": {
+      "mapped": true,
+      "platform": "zhihu",
+      "action": "content_comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "reply_count",
+        "author_id",
+        "author_name",
+        "author_avatar_url",
+        "platform"
+      ]
+    },
+    "zhihu_comment_replies": {
+      "mapped": true,
+      "platform": "zhihu",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "reply_count",
+        "author_id",
+        "author_name",
+        "author_avatar_url",
+        "platform"
+      ]
+    },
+    "zhihu_salt_search": {
+      "mapped": true,
+      "platform": "zhihu",
+      "action": "salt_search",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000806,
+      "required_params": [
+        "keyword"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "type",
+        "url",
+        "title",
+        "text",
+        "column_title",
+        "cover_image_url",
+        "posted_at",
+        "like_count",
+        "comment_count",
+        "platform"
+      ]
+    },
+    "douban_group_topic": {
+      "mapped": true,
+      "platform": "douban",
+      "action": "group_topic",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.001389,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "max_replies"
+      ],
+      "response_fields": [
+        "id",
+        "url",
+        "title",
+        "text",
+        "group_id",
+        "group_name",
+        "group_url",
+        "author_name",
+        "author_url",
+        "reply_count",
+        "replies",
+        "posted_at",
+        "platform"
+      ]
+    },
+    "taobao_questions": {
+      "mapped": true,
+      "platform": "taobao",
+      "action": "questions",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.008,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "url",
+        "text",
+        "answer_count",
+        "posted_at",
+        "answers",
+        "platform"
+      ]
+    },
+    "taobao_reviews": {
+      "mapped": true,
+      "platform": "taobao",
+      "action": "reviews",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.005556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "page",
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "rating",
+        "rating_scale",
+        "posted_at",
+        "sku",
+        "buy_count",
+        "useful_count",
+        "author_name",
+        "author_avatar_url",
+        "images",
+        "review_append",
+        "platform",
+        "next_page_token",
+        "seller_reply"
+      ]
+    },
+    "jd_reviews": {
+      "mapped": true,
+      "platform": "jd",
+      "action": "reviews",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.008,
+      "required_params": [
+        "item_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "item_id",
+        "text",
+        "review_append",
+        "rating",
+        "rating_scale",
+        "posted_at",
+        "color",
+        "size",
+        "useful_count",
+        "images",
+        "author_name",
+        "author_avatar_url",
+        "author_is_plus",
+        "buy_count",
+        "platform",
+        "next_page_token"
+      ]
+    },
+    "xianyu_item_detail": {
+      "mapped": true,
+      "platform": "xianyu",
+      "action": "item_detail",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.005556,
+      "required_params": [
+        "urls"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "item_id",
+        "url",
+        "title",
+        "text",
+        "price",
+        "original_price",
+        "currency",
+        "shipping_fee",
+        "condition_level",
+        "status",
+        "quantity",
+        "want_count",
+        "view_count",
+        "collect_count",
+        "sold_count",
+        "province",
+        "city",
+        "category_id",
+        "image_url",
+        "images",
+        "posted_at",
+        "seller_id",
+        "seller_name",
+        "seller_url",
+        "seller_item_count",
+        "seller_sold_count",
+        "seller_good_review_rate",
+        "seller_reply_rate_24h",
+        "district",
+        "division_id",
+        "lat",
+        "lng",
+        "poi_name",
+        "poi_id",
+        "seller_avatar_url",
+        "seller_city",
+        "seller_bio",
+        "seller_joined_at",
+        "seller_last_seen",
+        "seller_zhima_verified",
+        "seller_zhima_level",
+        "seller_zhima_level_code",
+        "seller_credit_level",
+        "seller_identity_tags",
+        "seller_other_items",
+        "platform"
+      ]
+    },
+    "instagram_comments": {
+      "mapped": true,
+      "platform": "instagram",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000792,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "url",
+        "like_count",
+        "reply_count",
+        "author_username",
+        "author_name",
+        "is_verified",
+        "posted_at",
+        "post_url",
+        "platform",
+        "author_id",
+        "author_avatar_url",
+        "is_edited",
+        "is_pinned",
+        "liked_by_author"
+      ]
+    },
+    "instagram_comment_replies": {
+      "mapped": true,
+      "platform": "instagram",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000875,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "author_username",
+        "author_id",
+        "author_url",
+        "author_avatar_url",
+        "author_is_verified",
+        "reply_to_id",
+        "post_url",
+        "next_page_token",
+        "platform"
+      ]
+    },
+    "facebook_comments": {
+      "mapped": true,
+      "platform": "facebook",
+      "action": "comments",
+      "available": true,
+      "mode": "async",
+      "price_usd": 0.002778,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "author_name",
+        "author_username",
+        "depth",
+        "reply_to_id",
+        "comment_url",
+        "author_id",
+        "author_url",
+        "like_count",
+        "reply_count",
+        "posted_at",
+        "platform"
+      ]
+    },
+    "reddit_comments": {
+      "mapped": true,
+      "platform": "reddit",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000792,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "author_username",
+        "like_count",
+        "community",
+        "url",
+        "posted_at",
+        "platform"
+      ]
+    },
+    "reddit_comments_lookup": {
+      "mapped": true,
+      "platform": "reddit",
+      "action": "comments_lookup",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000792,
+      "required_params": [
+        "comment_urls"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "author_username",
+        "like_count",
+        "community",
+        "url",
+        "posted_at",
+        "platform",
+        "post_title",
+        "post_url",
+        "input"
+      ]
+    },
+    "tiktok_comment_replies": {
+      "mapped": true,
+      "platform": "tiktok",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url",
+        "comment_id"
+      ],
+      "optional_params": [
+        "page_token"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "author_username",
+        "author_name",
+        "author_id",
+        "author_url",
+        "author_avatar_url",
+        "liked_by_author",
+        "is_reply",
+        "reply_to_id",
+        "reply_to_reply_id",
+        "language",
+        "posted_at",
+        "video_id",
+        "next_page_token",
+        "platform"
+      ]
+    },
+    "youtube_comments": {
+      "mapped": true,
+      "platform": "youtube",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "since",
+        "sort"
+      ],
+      "response_fields": [
+        "id",
+        "text",
+        "author_name",
+        "like_count",
+        "reply_count",
+        "posted_at",
+        "is_reply",
+        "reply_to_id",
+        "platform"
+      ]
+    },
+    "bilibili_comments": {
+      "mapped": true,
+      "platform": "bilibili",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "reply_count",
+        "author_name",
+        "author_id",
+        "author_url",
+        "posted_at",
+        "video_id",
+        "platform"
+      ]
+    },
+    "bilibili_danmaku": {
+      "mapped": true,
+      "platform": "bilibili",
+      "action": "danmaku",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "video_id",
+        "video_time",
+        "video_time_seconds",
+        "mode",
+        "color",
+        "pool",
+        "sent_at",
+        "platform"
+      ]
+    },
+    "weibo_comment_replies": {
+      "mapped": true,
+      "platform": "weibo",
+      "action": "comment_replies",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000806,
+      "required_params": [
+        "comment_id"
+      ],
+      "optional_params": null,
+      "response_fields": [
+        "id",
+        "text",
+        "like_count",
+        "posted_at",
+        "root_comment_id",
+        "reply_to_comment_id",
+        "ip_location",
+        "author_id",
+        "author_name",
+        "author_avatar_url",
+        "platform"
+      ]
+    },
+    "x_comments": {
+      "mapped": true,
+      "platform": "twitter",
+      "action": "comments",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.000556,
+      "required_params": [
+        "id"
+      ],
+      "optional_params": [
+        "tweet_id"
+      ],
+      "response_fields": [
+        "id",
+        "url",
+        "text",
+        "like_count",
+        "retweet_count",
+        "reply_count",
+        "view_count",
+        "posted_at",
+        "author_username",
+        "author_name",
+        "author_url",
+        "author_follower_count",
+        "quote_count",
+        "bookmark_count",
+        "language",
+        "conversation_id",
+        "is_reply",
+        "is_quote",
+        "is_repost",
+        "is_pinned",
+        "reply_to_id",
+        "reply_to_user_id",
+        "reply_to",
+        "source",
+        "media",
+        "hashtags",
+        "mentions",
+        "links",
+        "author_id",
+        "author_avatar_url",
+        "author_bio",
+        "author_is_verified",
+        "author_following_count",
+        "author_post_count",
+        "author_media_count",
+        "author_created_at",
+        "author_banner_url",
+        "platform"
+      ]
+    },
+    "x_thread": {
+      "mapped": true,
+      "platform": "twitter",
+      "action": "thread",
+      "available": true,
+      "mode": "sync",
+      "price_usd": 0.002153,
+      "required_params": [
+        "url"
+      ],
+      "optional_params": [
+        "id"
+      ],
+      "response_fields": [
+        "id",
+        "url",
+        "text",
+        "like_count",
+        "retweet_count",
+        "reply_count",
+        "view_count",
+        "posted_at",
+        "author_username",
+        "author_name",
+        "author_url",
+        "author_follower_count",
+        "quote_count",
+        "bookmark_count",
+        "language",
+        "conversation_id",
+        "is_reply",
+        "reply_to_id",
+        "source",
+        "media",
+        "author_id",
+        "author_avatar_url",
+        "author_bio",
+        "author_is_verified",
+        "author_following_count",
+        "author_created_at",
+        "author_banner_url",
+        "platform"
+      ]
+    },
+    "x_following_timeline": {
+      "mapped": false,
+      "reason": "official catalog has no authenticated following-timeline action"
+    }
+  }
+}

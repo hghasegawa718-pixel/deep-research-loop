@@ -1,0 +1,56 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.21",
+  "generated_at": "2026-11-18T00:35:48.187122+00:00",
+  "all_samples_complete": false,
+  "platforms": {
+    "weibo": {
+      "status": "near-full",
+      "evidence": "weibo-deep-1000-1518",
+      "roots": 11013,
+      "replies": 848,
+      "children": 576,
+      "hint": 13646,
+      "pages": 572,
+      "yt_comments": 108
+    },
+    "youtube": {
+      "status": "bounded",
+      "evidence": "youtube-deep-1000-1518",
+      "comments": 108
+    },
+    "bilibili": {
+      "status": "bounded",
+      "evidence": "bilibili-union-child50-1518",
+      "nodes": "376/378"
+    },
+    "tiktok": {
+      "status": "bounded",
+      "comments": 883
+    },
+    "xiaohongshu": {
+      "status": "login_wall"
+    },
+    "instagram": {
+      "status": "login_wall"
+    },
+    "facebook": {
+      "status": "bounded_reply_login"
+    },
+    "reddit": {
+      "status": "archive_snapshot"
+    },
+    "douyin": {
+      "status": "bounded"
+    },
+    "x": {
+      "status": "public_only"
+    },
+    "tumblr": {
+      "status": "partial"
+    },
+    "tieba": {
+      "status": "partial"
+    }
+  }
+}

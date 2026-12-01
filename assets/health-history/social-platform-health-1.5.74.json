@@ -1,0 +1,413 @@
+{
+  "schema": "social-platform-health-1.5.74",
+  "generated": "2026-11-18",
+  "version": "1.5.74",
+  "constraints": {
+    "login": false,
+    "user_cookie": false,
+    "browser_profile": false,
+    "captcha_bypass": false,
+    "identity_rotation": false
+  },
+  "routes": {
+    "reddit_archive_union": {
+      "status": "available_bounded",
+      "live": {
+        "arctic_rows": 42,
+        "pullpush_rows": 44,
+        "union_unique": 42,
+        "hint": 42,
+        "redlib_subset": true
+      },
+      "complete": false
+    },
+    "reddit_redlib": {
+      "status": "available_bounded",
+      "live": {
+        "comments": 39,
+        "hint": 42
+      },
+      "complete": false
+    },
+    "nitter_new_instances": {
+      "status": "available_bounded",
+      "observed": "working_anonymous_html_and_rss_mirror_on_2026_11_18",
+      "adapter": "research_nitter_public.py",
+      "instances": {
+        "nitter.mie.foundation": {
+          "html_timeline_items": 20,
+          "html_search_page1_items": 29,
+          "html_search_5_page_unique_status_ids": 138,
+          "html_search_adapter_3_page_unique_status_ids": 78,
+          "html_status_page": "main_tweet_plus_bounded_replies",
+          "html_cursor_pagination": true,
+          "html_search_chinese_1_page_unique_status_ids": 26,
+          "html_status_unique_status_ids": 8,
+          "html_status_main_tweet_and_bounded_replies": true
+        },
+        "nitter.mizuki.st": {
+          "html": "bot_check",
+          "rss_timeline_items": 20
+        },
+        "nitter.jaydenha.uk": {
+          "rss_timeline_items": 20
+        },
+        "nitter.netbub.com": "http_403",
+        "nitter.pp.ua": "ssl_eof",
+        "nitter.kareem.one": "http_403_or_429",
+        "nitter.tiekoetter.com": "bot_check",
+        "xxcancel.com": "no_timeline_items"
+      },
+      "proxy_used_for_live_test": "http://127.0.0.1:7890",
+      "local_proxy_tls_interception": true,
+      "tls_flag_recorded_in_receipt": true,
+      "rate_limit_observed": "one timeline probe returned 429; adapter stops and records RATE_LIMITED",
+      "complete": false
+    },
+    "rednote_global": {
+      "status": "blocked",
+      "observed": "300031_note_unavailable_and_300011_account_abnormal"
+    },
+    "tiktok_region": {
+      "status": "region_blocked",
+      "observed": "redirect_to_in_about_without_and_with_local_proxy"
+    },
+    "tumblr_bare_post_oembed": {
+      "status": "dead_end",
+      "observed": "timeouts_and_no_index_hit"
+    },
+    "douyin_native_scroll": {
+      "status": "available_bounded",
+      "scroll_container": ".parent-route-container.route-scroll-container",
+      "reply_expand": "login_cover",
+      "complete": false
+    },
+    "douyin_reply_endpoint": {
+      "status": "unavailable_anonymous",
+      "endpoint": "https://www.douyin.com/aweme/v1/web/comment/list/reply/",
+      "required_params": [
+        "item_id",
+        "comment_id",
+        "cursor",
+        "count",
+        "item_type"
+      ],
+      "observed": [
+        "reply-expand click opened login overlay; no reply request was emitted",
+        "in-page fetch and XHR returned HTTP 200 with an empty body",
+        "site-signed URL replay also returned HTTP 200 with an empty body",
+        "iesdouyin legacy /web/api/v2/comment/list/reply/ returned status_code 1 Url doesn't match"
+      ],
+      "complete": false
+    },
+    "douyin_legacy_comments_v2": {
+      "status": "available_bounded",
+      "endpoint": "https://www.iesdouyin.com/web/api/v2/comment/list/",
+      "param": "aweme_id",
+      "live_videos_checked": 3,
+      "comments_per_video": 10,
+      "cursor_and_count_had_no_effect": true,
+      "complete": false
+    },
+    "facebook_mobile_replies": {
+      "status": "available_bounded",
+      "surface": "https://m.facebook.com/<page>/posts/<id>?comment_id=<root>",
+      "adapter": "research_facebook_mobile_replies.py",
+      "live": {
+        "single_root": {
+          "target_root_body": 1,
+          "replies": 3
+        },
+        "batch_5_roots": {
+          "target_roots": 5,
+          "replies": 6,
+          "other_visible": 3
+        },
+        "hint": 686,
+        "all_10_tier0_roots": {
+          "target_roots": 10,
+          "replies": 6,
+          "other_visible": 3
+        }
+      },
+      "desktop_permalink": "login_redirect",
+      "complete": false,
+      "batch_option": "repeat --comment-id or comma-separated values",
+      "nested_permalink": "reply id as comment_id resolves to parent thread; marked requested_id_is_reply",
+      "reply_expansion": {
+        "status": "available_bounded",
+        "adapter_option": "--expand-passes 2 (default); --no-expand disables",
+        "live_same_post": {
+          "without_expansion": {
+            "replies": 3,
+            "other_visible": 10
+          },
+          "with_expansion": {
+            "replies": 6,
+            "other_visible": 10,
+            "clicks": 18,
+            "passes": 3
+          }
+        },
+        "note": "Visible 'view/all N replies' controls are clicked in the anonymous rendered page; each element is marked so it cannot be collapsed by later passes.",
+        "complete": false
+      },
+      "mbasic_boundary": "mbasic.facebook.com redirects to login.php in the same proxy context; no anonymous lightweight page was obtained"
+    },
+    "tieba_deep_subcomments": {
+      "status": "available_bounded",
+      "adapter": "research_tieba_aiotieba.py",
+      "live": {
+        "roots": 193,
+        "subcomments": 54,
+        "subcomment_hint": 56,
+        "prior_subcomments": 36,
+        "floors_with_hint_gap": 2
+      },
+      "note": "comment-limit 200 returns full visible subcomment windows for tested floors despite aiotieba warning",
+      "complete": false
+    },
+    "x_guest_graphql": {
+      "status": "unavailable",
+      "guest_activation": "http_200_with_guest_token_via_local_proxy",
+      "search_timeline": "http_404_empty_body",
+      "logged_out_bundle_chunks_scanned": 69,
+      "user_tweets_operation_hits": 0,
+      "browser_via_proxy": "ERR_HTTP_RESPONSE_CODE_FAILURE",
+      "complete": false
+    },
+    "tumblr_oembed_via_proxy": {
+      "status": "unavailable",
+      "observed": "404_not_found_on_three_paths",
+      "complete": false
+    },
+    "weibo_mobile_detail_html": {
+      "status": "shell_without_comments",
+      "observed": "http_200_9606_bytes_no_comment_or_hotflow_markers",
+      "complete": false
+    },
+    "xhs_initial_state_cursor": {
+      "status": "cursor_without_anonymous_pagination",
+      "comments_in_state": 10,
+      "has_more": true,
+      "scroll_new_requests": 0,
+      "direct_api_status": 406,
+      "complete": false
+    },
+    "instagram_mobile_embed_surface": {
+      "status": "no_comment_bodies",
+      "mobile_html_bytes": 700362,
+      "embed_html_bytes": 539284,
+      "ssr_edges": 0,
+      "complete": false
+    },
+    "youtube_innertube_full": {
+      "status": "hint_matched",
+      "comment_hint": 804,
+      "unique_comments": 804,
+      "roots": 688,
+      "replies": 116,
+      "complete": false
+    },
+    "instagram_desktop_sjs": {
+      "status": "no_comment_payloads",
+      "data_sjs_payloads": 33,
+      "complete": false
+    },
+    "reddit_direct_anonymous": {
+      "status": "blocked",
+      "browser_403": true,
+      "rss_no_entries": true,
+      "complete": false
+    },
+    "instagram_loggedout_graphql": {
+      "status": "available_bounded",
+      "previous": "login_shell when anonymous request metadata was missing",
+      "adapter": "research_instagram_anon_comments.py",
+      "operation": "PolarisLoggedOutDesktopWWWPostCommentsPaginationQuery",
+      "doc_id": "29066632289630283",
+      "live": {
+        "shortcode": "DfajF1zvsbl",
+        "media_id": "4024683550010689253",
+        "pages": 141,
+        "unique_comments": 2462,
+        "nonempty_text": 2460,
+        "stop_reason": "CURSOR_EXHAUSTED",
+        "platform_hint": 14721,
+        "page_probe_20": 338
+      },
+      "metadata_source": "automatically generated by the fresh logged-out page, kept in memory only",
+      "no_user_login": true,
+      "no_cookie_file_read": true,
+      "no_token_persisted": true,
+      "complete": false,
+      "limits": "anonymous cursor window exhausted well below hint; hidden/deleted/login-only comments and nested reply tree outside scope"
+    },
+    "rsshub_public": {
+      "status": "blocked_403_or_404",
+      "complete": false
+    },
+    "tiktok_mirror_page_size": {
+      "status": "improved_bounded",
+      "page_size": 50,
+      "roots_returned": 4494,
+      "root_hint": 4900,
+      "complete": false
+    },
+    "weibo_deep_defaults": {
+      "status": "available_deep_bounded",
+      "comments_returned": 1996,
+      "total_hint": 13646,
+      "ajax_pages": 200,
+      "complete": false
+    },
+    "facebook_pasted_permalink": {
+      "status": "available_bounded",
+      "target_roots": 1,
+      "replies": 3,
+      "complete": false
+    },
+    "douyin_scroll_steps_cap": {
+      "status": "bounded_3_pages",
+      "steps_120_comments": 12,
+      "hint": 152,
+      "complete": false
+    },
+    "instagram_ytdlp_boundary": {
+      "status": "available_bounded",
+      "adapter": "research_video_ytdlp.py --mode comments",
+      "live": {
+        "comment_hint": 14721,
+        "comments_read": 10,
+        "nested_reply_tree": false
+      },
+      "observed": "yt-dlp anonymous metadata/comments succeeded through local proxy; SSR __a=1/__d=dis still login wall",
+      "complete": false
+    },
+    "reddit_anonymous_graphql_sentinel_first": {
+      "status": "available_bounded",
+      "adapter": "research_reddit_gql.py",
+      "cursor_strategy": "sentinel_first_branch_count_priority",
+      "live": {
+        "post": "1xtzyoo",
+        "pages": 40,
+        "unique_comments": 2165,
+        "comment_count_hint": 9045,
+        "sentinel_pages": 40,
+        "branch_pages": 0,
+        "cursors_pending": 324,
+        "old_queue_comparison_unique_comments": 1399,
+        "default_budget": {
+          "pages": 150,
+          "max_nodes": 20000,
+          "unique_comments": 6007,
+          "cursors_pending": 263
+        },
+        "deep_budget": {
+          "pages": 350,
+          "unique_comments": 7006,
+          "cursors_pending": 119
+        },
+        "priority_comparison": {
+          "pages": 150,
+          "unique_comments": 6941,
+          "previous_fifo_unique_comments": 6007
+        }
+      },
+      "complete": false
+    },
+    "reddit_shreddit_endpoint": {
+      "status": "dead_end",
+      "observed": "proxy_403_blocked_and_page_not_found_html_with_zero_shreddit_comments"
+    },
+    "tikwm_reply_count": {
+      "status": "available_bounded_cursor_paged",
+      "observed": "cursor_0_9_replies_cursor_9_13_more_hasMore_false_on_both_live_17_unique_after_dedupe_total_hint_20",
+      "live": {
+        "video": "7304809083817774382",
+        "comment": "7304877760886588191",
+        "unique_replies": 17,
+        "total_hint": 20,
+        "stop_reason": "EMPTY_BATCH",
+        "complete": false
+      }
+    },
+    "tumblr_v2_anonymous_api": {
+      "status": "dead_end",
+      "observed": "four_public_v2_paths_all_http_401"
+    },
+    "weibo_ajax_reply_cursor": {
+      "status": "available_bounded",
+      "adapter": "research_weibo_comments.py --include-replies --ajax-reply-pages",
+      "live": {
+        "root": "5352434353571174",
+        "pages": 4,
+        "new_unique_after_dedupe": 31,
+        "total_hint": 70,
+        "stop_reason": "CURSOR_EXHAUSTED",
+        "complete": false
+      },
+      "note": "last reply id is the usable cursor; response max_id returns empty page"
+    },
+    "x_public_deep_paging": {
+      "status": "available_bounded",
+      "adapter": "research_x_public.py --mode conversation|timeline --pages",
+      "live": {
+        "post": "2122750124543926515",
+        "replies_5_pages": 62,
+        "replies_20_pages": 110,
+        "replies_50_pages": 103,
+        "default_pages": 20
+      },
+      "complete": false
+    },
+    "tiktok_deep_default": {
+      "status": "available_bounded",
+      "adapter": "research_tiktok_comments.py --mirror-first",
+      "live": {
+        "video": "7304809083817774382",
+        "comments_old_default": 49,
+        "comments_new_default": 2418,
+        "hint": 2750,
+        "pages": 100,
+        "total_limit": 4000,
+        "complete": false
+      }
+    },
+    "nitter_deep_default": {
+      "status": "available_bounded",
+      "adapter": "research_nitter_public.py --mode search|timeline",
+      "live": {
+        "query": "OpenAI",
+        "unique_3_pages": 78,
+        "unique_10_pages": 244,
+        "unique_20_pages": 488,
+        "default_pages": 20,
+        "complete": false
+      }
+    },
+    "instagram_igwatcher_replies": {
+      "status": "available_bounded_throttled",
+      "adapter": "research_instagram_igwatcher_replies.py",
+      "live": {
+        "top_pages": 16,
+        "unique_top_comments": 229,
+        "child_reply_samples": [
+          {
+            "hint": 8,
+            "returned": 4
+          },
+          {
+            "hint": 4,
+            "returned": 1
+          }
+        ],
+        "later_http": 403
+      },
+      "no_login": true,
+      "no_captcha_bypass": true,
+      "turnstile_pass_requested": false,
+      "complete": false
+    }
+  }
+}

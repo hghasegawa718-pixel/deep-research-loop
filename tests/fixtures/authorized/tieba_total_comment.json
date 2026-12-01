@@ -1,0 +1,5 @@
+{"errno": 0, "errmsg": "success", "data": {"comment_list": {
+  "140001": {"comment_num": 2, "comment_list_num": 2, "comment_info": [
+    {"thread_id": "9000", "post_id": "140001", "comment_id": "150001", "username": "吧友甲", "user_id": 31, "now_time": 1716000000, "content": "楼中楼<img class=\"BDE_Smiley\" alt=\"[哈哈]\">"},
+    {"thread_id": "9000", "post_id": "140001", "comment_id": "150002", "username": "吧友乙", "user_id": 32, "now_time": 1716000100, "content": "回复 吧友甲 :对"}]}},
+  "user_list": {}}}

@@ -1,0 +1,113 @@
+{
+  "schema": "social-platform-health-1.4.9",
+  "updated_at": "2026-11-17T09:27:55.503836+00:00",
+  "version": "1.4.9",
+  "platforms": {
+    "x": {
+      "status": "public_partial",
+      "route": "FxTwitter v2 search/timeline/status/thread/conversation/users/trends; syndication single post with explicit proxy",
+      "visible": "public profile timeline, search, single post, bounded conversation replies",
+      "boundary": "X home timeline and private/protected posts require a logged-in account; Nitter public instances tested 451/403/captcha and are not a fallback",
+      "evidence": "ev_53ee1dc21008f603ddbca9df34022f3a502a1abcc5606f1a9b18444e981fbcf8"
+    },
+    "xiaohongshu": {
+      "status": "partial",
+      "route": "public note HTML with xsec_token; anonymous a1/webId API via xiaohongshu-cli. A licensed DataFlow service is a candidate route only; no adapter is bundled.",
+      "visible": "note body, visible comment sample",
+      "boundary": "comment and sub-comment API returns NeedVerifyError/captcha on both direct and Tokyo exits; full reply tree needs licensed provider or a user who logs in personally",
+      "evidence": "work/social-v150-probe/live-148/xhs-tokyo-retest/xhs-api-result.json; work/social-v150-probe/live-149/xhs-direct/xhs-api-result.json; deep-reverse-146/xhs-apiregen-model.json"
+    },
+    "instagram": {
+      "status": "partial",
+      "route": "yt-dlp metadata/bounded comments; public embed body. Licensed data services are candidate routes only; no adapter is bundled.",
+      "visible": "post body, author, metrics, bounded 12-comment sample",
+      "boundary": "i.instagram.com comments API returns status=fail; www API redirects to login; GraphQL code 1675002 when logged out; full tree needs login or licensed provider",
+      "evidence": "ev_67ff2ba3e318eaead60859b6da7659b29e49d3bc1b5f55dfb26a02287ff93aed; ev_9a9dfd4ee744c2a44c081b76d03508eded8c5e6ad0a031cad6313ae37bfebe8f"
+    },
+    "tiktok": {
+      "status": "available_bounded",
+      "route": "yt-dlp metadata via non-restricted proxy exit; anonymous public comment/reply JSON API",
+      "visible": "title, author, metrics, bounded comments and replies",
+      "boundary": "region/JS challenge depends on exit; India exit shows /in/about ban page; public total is not a complete tree",
+      "evidence": "work/social-v150-probe/live-148/tiktok-comments-adapter/tiktok-comments-result.json"
+    },
+    "weibo": {
+      "status": "partial_improved",
+      "route": "hotflow root comments + legacy /api/comments/show pages + hotFlowChild bounded child replies",
+      "visible": "35 real comments for tested PID 5352434046339577, bounded child replies",
+      "boundary": "next hotflow page and deeper pages return ok=-100 NEED_LOGIN; full tree needs login",
+      "evidence": "work/social-v150-probe/live-148/weibo/weibo-comments-result.json"
+    },
+    "tumblr": {
+      "status": "available",
+      "route": "first-party RSS plus SSR /<blog>/<post_id> initial-state JSON",
+      "visible": "full post body, note/like/reblog/reply counts, reblog trail, bounded visible replies",
+      "boundary": "/post/<id> may show human verification; use /<blog>/<post_id> form; private blogs and full reply trees remain out of scope",
+      "evidence": "ev_9721b0659ff230a03d64a1352b827cb11cfce0a48568ac181167dbe33ba87b31"
+    },
+    "youtube": {
+      "status": "available",
+      "route": "yt-dlp metadata/subtitles/comments with bounded reply expansion",
+      "boundary": "comment trees bounded by requested limits; login-gated content out of scope"
+    },
+    "bilibili": {
+      "status": "available",
+      "route": "public API + yt-dlp; bounded child replies"
+    },
+    "reddit": {
+      "status": "partial",
+      "route": "Agent Reach and public JSON",
+      "boundary": "network security challenge stops the route"
+    },
+    "facebook": {
+      "status": "partial",
+      "route": "Agent Reach public search",
+      "boundary": "full post/reply coverage not guaranteed"
+    },
+    "douyin": {
+      "status": "partial",
+      "route": "public browser",
+      "boundary": "yt-dlp needs fresh cookies; not used"
+    },
+    "tieba": {
+      "status": "partial",
+      "route": "aiotieba + host browser",
+      "boundary": "standalone browser triggers Baidu verification"
+    }
+  },
+  "reverse_engineering": {
+    "rea": "used for Tumblr SSR, XHS and Instagram boundary evidence; REA launch does not inherit proxy env, use research_rea_proxy_capture.py + connect mode",
+    "mitmproxy": "XHS HAR captured in deep-reverse-146; used to locate comment/page and cursor/sub_comment structure",
+    "apiregen": "work/social-v130/deep-reverse-146/xhs-apiregen-model.json; interface hypotheses only, not a credential source"
+  },
+  "search_addendum_1_4_8": {
+    "github_repos_reviewed": [
+      "p33mTheRealOne/social-pulse",
+      "Bilal140202/igagent",
+      "everyinfra/instagram-scraper-python",
+      "Smoaflie/rednote_interface",
+      "maoxiancat/xhs-discution-web-crawler",
+      "submato/apiserver-xhs-mcp",
+      "brightdata/instagram-scraper"
+    ],
+    "finding": "Free open-source tools cover media, metrics or bounded samples; XHS/Instagram full reply trees require either a logged-in account or a licensed third-party data provider. No free anonymous full-tree tool was verified this round."
+  },
+  "bundled_tools": [
+    "Agent Reach 1.6.1",
+    "aiotieba 4.8.4",
+    "OpenCLI 1.8.7",
+    "CloakBrowser",
+    "Node.js",
+    "Playwright",
+    "FFmpeg/ffprobe",
+    "yt-dlp",
+    "xiaohongshu-cli 0.6.4",
+    "xhshow 0.2.0",
+    "pycryptodome 4.5.0",
+    "REA proxy capture helper"
+  ],
+  "no_user_credentials": true,
+  "cookies_read": false,
+  "login_or_captcha_bypass": false,
+  "correction_1_4_9": "Earlier 1.4.8 health file described licensed-provider adapters as available. That was wrong: only the need for a user-owned licensed service was identified; no such adapter is packaged."
+}

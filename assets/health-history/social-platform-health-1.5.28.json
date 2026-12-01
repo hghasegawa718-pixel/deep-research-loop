@@ -1,0 +1,16 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.28",
+  "generated_at": "2026-11-18T02:50:04.885228+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "tiktok": "tikwm mirror window exhausted at cursor 4890 after checkpointed resume; 3672 unique roots, platform hint unstable 5712->4890, complete=false",
+    "reddit": "arctic shift wide tree + pullpush union reaches 42 comments against num_comments=40 hint; reddit .json still 403 blocked",
+    "instagram": "web/android anonymous comment endpoints return login page or status=fail; instaloader logged-out 429 via proxy",
+    "xhs": "native API NeedVerifyError 461/471; public xsec_token page bounded",
+    "weibo": "anonymous visitor session reaches 299 ajax roots; deeper pages ok=-100",
+    "facebook": "post/plugin embed renders no server-side comments; reply permalinks login page",
+    "tumblr": "canonical blog/post SSR and oEmbed work; bare /post/<id> 404 or verification",
+    "authentication": "anonymous only; no user cookies or login state"
+  }
+}

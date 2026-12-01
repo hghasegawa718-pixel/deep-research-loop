@@ -1,0 +1,14 @@
+{"data": {"threaded_conversation_with_injections_v2": {"instructions": [{"type": "TimelineAddEntries", "entries": [
+  {"entryId": "tweet-1800000000000000100", "content": {"entryType": "TimelineTimelineItem", "itemContent": {"tweet_results": {"result": {"__typename": "Tweet", "rest_id": "1800000000000000100",
+    "core": {"user_results": {"result": {"rest_id": "42", "legacy": {"screen_name": "author"}}}},
+    "legacy": {"id_str": "1800000000000000100", "full_text": "Focal post", "created_at": "Mon Jun 10 10:00:00 +0000 2024", "conversation_id_str": "1800000000000000100", "favorite_count": 100, "reply_count": 3, "user_id_str": "42"}}}}}},
+  {"entryId": "conversationthread-1", "content": {"entryType": "TimelineTimelineModule", "items": [
+    {"item": {"itemContent": {"tweet_results": {"result": {"__typename": "Tweet", "rest_id": "1800000000000000200",
+      "core": {"user_results": {"result": {"rest_id": "43", "core": {"screen_name": "replier1"}}}},
+      "legacy": {"id_str": "1800000000000000200", "full_text": "@author nice", "created_at": "Mon Jun 10 10:05:00 +0000 2024", "conversation_id_str": "1800000000000000100", "in_reply_to_status_id_str": "1800000000000000100", "favorite_count": 2, "reply_count": 1, "user_id_str": "43"}}}}}},
+    {"item": {"itemContent": {"tweet_results": {"result": {"__typename": "TweetWithVisibilityResults", "tweet": {"rest_id": "1800000000000000300",
+      "core": {"user_results": {"result": {"rest_id": "44", "legacy": {"screen_name": "replier2"}}}},
+      "legacy": {"id_str": "1800000000000000300", "full_text": "@replier1 thanks", "created_at": "Mon Jun 10 10:06:00 +0000 2024", "conversation_id_str": "1800000000000000100", "in_reply_to_status_id_str": "1800000000000000200", "favorite_count": 0, "reply_count": 0, "user_id_str": "44"},
+      "quoted_status_result": {"result": {"rest_id": "1700000000000000001", "legacy": {"id_str": "1700000000000000001", "full_text": "quoted elsewhere", "conversation_id_str": "1700000000000000001"}}}}}}}}}
+  ]}}
+ ]}]}}}

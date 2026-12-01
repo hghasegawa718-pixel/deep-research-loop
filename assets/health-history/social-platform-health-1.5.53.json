@@ -1,0 +1,123 @@
+{
+  "schema": "social-platform-health-1.5.53",
+  "generated": "2026-11-18",
+  "version": "1.5.53",
+  "constraints": {
+    "login": false,
+    "user_cookie": false,
+    "browser_profile": false,
+    "captcha_bypass": false,
+    "identity_rotation": false
+  },
+  "routes": {
+    "reddit_archive_union": {
+      "status": "available_bounded",
+      "live": {
+        "arctic_rows": 42,
+        "pullpush_rows": 44,
+        "union_unique": 42,
+        "hint": 42,
+        "redlib_subset": true
+      },
+      "complete": false
+    },
+    "reddit_redlib": {
+      "status": "available_bounded",
+      "live": {
+        "comments": 39,
+        "hint": 42
+      },
+      "complete": false
+    },
+    "nitter_new_instances": {
+      "status": "unavailable",
+      "observed": "anubis_or_cloudflare_or_rate_limited",
+      "instances_checked": 6,
+      "timeline_items": 0
+    },
+    "rednote_global": {
+      "status": "blocked",
+      "observed": "300031_note_unavailable_and_300011_account_abnormal"
+    },
+    "tiktok_region": {
+      "status": "region_blocked",
+      "observed": "redirect_to_in_about_without_and_with_local_proxy"
+    },
+    "tumblr_bare_post_oembed": {
+      "status": "dead_end",
+      "observed": "timeouts_and_no_index_hit"
+    },
+    "douyin_native_scroll": {
+      "status": "available_bounded",
+      "scroll_container": ".parent-route-container.route-scroll-container",
+      "reply_expand": "login_cover",
+      "complete": false
+    },
+    "douyin_reply_endpoint": {
+      "status": "unavailable_anonymous",
+      "endpoint": "https://www.douyin.com/aweme/v1/web/comment/list/reply/",
+      "required_params": [
+        "item_id",
+        "comment_id",
+        "cursor",
+        "count",
+        "item_type"
+      ],
+      "observed": [
+        "reply-expand click opened login overlay; no reply request was emitted",
+        "in-page fetch and XHR returned HTTP 200 with an empty body",
+        "site-signed URL replay also returned HTTP 200 with an empty body",
+        "iesdouyin legacy /web/api/v2/comment/list/reply/ returned status_code 1 Url doesn't match"
+      ],
+      "complete": false
+    },
+    "douyin_legacy_comments_v2": {
+      "status": "available_bounded",
+      "endpoint": "https://www.iesdouyin.com/web/api/v2/comment/list/",
+      "param": "aweme_id",
+      "live_videos_checked": 3,
+      "comments_per_video": 10,
+      "cursor_and_count_had_no_effect": true,
+      "complete": false
+    },
+    "facebook_mobile_replies": {
+      "status": "available_bounded",
+      "surface": "https://m.facebook.com/<page>/posts/<id>?comment_id=<root>",
+      "adapter": "research_facebook_mobile_replies.py",
+      "live": {
+        "single_root": {
+          "target_root_body": 1,
+          "replies": 3
+        },
+        "batch_5_roots": {
+          "target_roots": 5,
+          "replies": 6,
+          "other_visible": 3
+        },
+        "hint": 686,
+        "all_10_tier0_roots": {
+          "target_roots": 10,
+          "replies": 6,
+          "other_visible": 3
+        }
+      },
+      "desktop_permalink": "login_redirect",
+      "complete": false,
+      "batch_option": "repeat --comment-id or comma-separated values",
+      "nested_permalink": "reply id as comment_id resolves to parent thread; marked requested_id_is_reply"
+    },
+    "tieba_deep_subcomments": {
+      "status": "available_bounded",
+      "adapter": "research_tieba_aiotieba.py",
+      "live": {
+        "roots": 193,
+        "subcomments": 54,
+        "subcomment_hint": 56,
+        "prior_subcomments": 36,
+        "floors_with_hint_gap": 2
+      },
+      "note": "comment-limit 200 returns full visible subcomment windows for tested floors despite aiotieba warning",
+      "complete": false
+    }
+  }
+}

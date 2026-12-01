@@ -1,0 +1,147 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.4.6",
+  "observed_at": "2026-11-17T07:55:39Z",
+  "scope": "Public read-only acquisition observed on this machine. Login, verification, regional and anti-automation limits remain explicit.",
+  "bundled_toolchain": {
+    "agent_reach": "1.6.1",
+    "aiotieba": "4.8.4",
+    "opencli": "1.8.7",
+    "opencli_extension": "1.0.27",
+    "cloakbrowser": "146.0.7680.177.5",
+    "node": "26.9.0",
+    "playwright_bridge": "bundled",
+    "ffmpeg": "9.0.2-full_build",
+    "ffprobe": "9.0.2-full_build"
+  },
+  "platforms": [
+    {
+      "id": "weibo",
+      "observed": "post_body_hot_search_comments_and_child_replies_verified",
+      "working_route": "research_weibo_comments.py --include-replies --max-child-roots <n>; research_weibo_public.py; research_public_browser.py",
+      "breakthrough": "REA click scenario plus mitmproxy (99 flows) and APIReGen located public /comments/hotFlowChild; live run returned 20 root comments, 4 embedded replies and 5 child comments with 2 successful child requests and no user credentials.",
+      "remaining_obstacle": "Child reply fetch is bounded by --max-child-roots and --reply-limit; a complete subtree is not claimed. Visitor bootstrap stays anonymous and in memory."
+    },
+    {
+      "id": "x",
+      "observed": "search_timeline_thread_conversation_users_trends_verified_public_v2",
+      "working_route": "research_x_public.py --mode search|timeline|status|thread|conversation|users|trends",
+      "breakthrough": "REA ev_53ee1dc21008f603ddbca9df34022f3a502a1abcc5606f1a9b18444e981fbcf8, mitmproxy fx-public.flows and APIReGen confirm FxTwitter public anonymous v2 API; live run returned 10 search results, 19 timeline posts, 1 conversation reply, 30 users and 5 trends with code=200 and no credentials.",
+      "remaining_obstacle": "Third-party public mirror: best-effort search, bounded conversation cursor, no login-only content, no complete tree claim."
+    },
+    {
+      "observed": "note_body_and_visible_comments_verified_via_xsec_token",
+      "working_route": "research_xhs_notes.py --proxy http://host:port --limit N; research_public_browser.py (keeps xsec_token)",
+      "breakthrough": "Public feed links carry xsec_token; canonical_url now preserves it and research_xhs_notes.py discovers + reads real notes. E2E 3 discovered / 3 read with full body and comment sample.",
+      "remaining_obstacle": "API cursor/sub_comment structure identified via mitmproxy+APIReGen; page-signed requests return 406 outside the page; no cookie/token reuse, so complete reply tree remains unimplemented. First-screen root+sub comments retained.",
+      "id": "xiaohongshu"
+    },
+    {
+      "observed": "carousel_body_and_bounded_comments_verified",
+      "working_route": "research_video_ytdlp.py --url <instagram /p/|/reel/> --mode metadata|comments --proxy http://host:port",
+      "breakthrough": "yt-dlp read 620-char body and 12 real comments (author/id/text/time/likes); REA CDP-connect captured og:description body; no cookie or token export.",
+      "remaining_obstacle": "Comments are a bounded public sample (12 of 1121); nested reply tree and login-only content not read.",
+      "id": "instagram"
+    },
+    {
+      "observed": "yt_dlp_public_metadata_verified_via_proxy_login_wall_in_browser",
+      "working_route": "research_video_ytdlp.py --url <tiktok> --mode metadata --proxy http://host:port",
+      "breakthrough": "Explicit proxy exit moved off India. yt-dlp read full public metadata (title, description, uploader, upload_date, duration, view/like/comment counts) for a real video; sensitive info fields redacted.",
+      "remaining_obstacle": "Browser visible text still a login wall; full comment tree not in metadata.",
+      "id": "tiktok"
+    },
+    {
+      "id": "tumblr",
+      "observed": "first_party_rss_body_verified_via_explicit_proxy",
+      "working_route": "research_tumblr_public.py --proxy http://host:port; research_public_browser.py --proxy",
+      "breakthrough": "Explicit --proxy (urllib ProxyHandler + browser bridge) restored Tumblr: live run returned 20 real post bodies, HTTP 200, proxy_used=true; HTML /staff also 200 via proxy.",
+      "remaining_obstacle": "Proxy is user-supplied and audited via proxy_used; Tumblr notes/reblog graph not supplied by RSS; proxy exit region affects other platforms."
+    },
+    {
+      "id": "bilibili",
+      "observed": "metadata_comments_and_bounded_child_replies_verified",
+      "working_route": "research_bilibili_comments.py --expand-replies; research_video_ytdlp.py",
+      "breakthrough": "Unsigned /x/v2/reply/reply returned child replies and is bounded by --reply-limit.",
+      "remaining_obstacle": "Search may return 412 and nested coverage remains bounded."
+    },
+    {
+      "id": "youtube",
+      "observed": "metadata_media_captions_and_bounded_comment_replies_verified_offline",
+      "working_route": "research_video_ytdlp.py --mode comments --comment-replies-per-thread <n> --comment-reply-depth <n>",
+      "breakthrough": "Reply tuple and depth arguments follow yt-dlp max_comments and max_comment_depth; offline tests pass.",
+      "remaining_obstacle": "Live yt-dlp reply run was not confirmed this round; full reply tree never claimed."
+    },
+    {
+      "id": "facebook",
+      "observed": "public_search_and_post_comments_partial_verified",
+      "working_route": "research_agent_reach.py; research_public_browser.py",
+      "breakthrough": "Public post page exposed visible comments beside the total count.",
+      "remaining_obstacle": "Partial sample; reactions and complete reply tree not verified."
+    },
+    {
+      "id": "reddit",
+      "observed": "public_index_and_oembed_verified_full_tree_unverified",
+      "working_route": "research_agent_reach.py; research_public_index.py; research_public_metadata.py; research_reddit_public.py",
+      "breakthrough": "Exact topic search and oEmbed returned post identity and top-level comments.",
+      "remaining_obstacle": "Expanded reply tree not verified; network security challenge classified without bypass."
+    },
+    {
+      "id": "tieba",
+      "observed": "aiotieba_public_search_and_thread_verified",
+      "working_route": "research_tieba_aiotieba.py",
+      "breakthrough": "Public API route worked beside the Baidu HTML challenge.",
+      "remaining_obstacle": "Sample does not prove the complete server-side reply tree."
+    },
+    {
+      "id": "douyin",
+      "observed": "public_browser_and_public_index_partial_verified",
+      "working_route": "research_public_index.py; research_public_browser.py; research_video_ytdlp.py",
+      "breakthrough": "Public index returned video text and visible comments for a known video.",
+      "remaining_obstacle": "yt-dlp may require fresh cookies; complete comments unverified."
+    }
+  ],
+  "evidence": {
+    "rea_retained_scenarios": 2,
+    "rea_evidence_ids": [
+      "ev_70dff9ad4182528a83f861a097ffcbd35cefa72ae884d5a3d77abdf4e5e9485c",
+      "ev_878e337a69da1d225bac1a5160337e2769f40b7311493350d1585234eb5eae8a"
+    ],
+    "rea_evidence_bundle_bytes": 589326,
+    "mitmproxy_flows": 99,
+    "apiregen_sources": 519,
+    "apiregen_endpoint_clusters": 318,
+    "live_weibo_child_result": "work/social-v130/deep-reverse-142/live-weibo-child/weibo-comments-result.json",
+    "reference": "../references/social-platform-obstacles-1.4.2.md",
+    "x_public_v2": {
+      "rea_evidence_id": "ev_53ee1dc21008f603ddbca9df34022f3a502a1abcc5606f1a9b18444e981fbcf8",
+      "mitmproxy_flows": "fx-public.flows",
+      "apiregen": "fx-public-project/model-output.txt",
+      "live_dir": "live-x-public"
+    },
+    "proxy_144": {
+      "live_dir": "live-vpn",
+      "tumblr": "tumblr-rss (20 posts, proxy_used=true)",
+      "tiktok": "tiktok-browser (redirected_or_region_limited)"
+    },
+    "proxy_145": {
+      "live_dir": "work/social-v130/deep-reverse-142/live-v145",
+      "tiktok": "tiktok-metadata (title/desc/counts, redacted)",
+      "xiaohongshu": "xhs-notes-e2e (3 discovered / 3 read), xhs-note (full body + 4219 comments)",
+      "instagram": "ig-metadata3 (620-char body, redacted)",
+      "proxy_exit": "JP/US via 127.0.0.1:7890 observed this round"
+    },
+    "proxy_146": {
+      "rea_tiktok": "ev_b4a6c2be470fc31080572013c0e00c584b247c768403064ce5da6ea8caf09843",
+      "rea_instagram": "ev_2e730dc7ff9a23ed103d6cca3d33a9b1502ebe2881d6c5e9da95bfd857b31253",
+      "mitmproxy_flows": "work/social-v130/deep-reverse-146/xhs-comments.flows",
+      "apiregen_model": "work/social-v130/deep-reverse-146/xhs-apiregen-model.json",
+      "method": "CDP connect + environment.service_workers=allow; Edge launched with --proxy-server; no cookies read"
+    }
+  },
+  "offline_tests": {
+    "candidate_total": 82,
+    "prior_regressions": 55,
+    "new_146_tests": 0,
+    "note": "1.4.6 adds a helper script and comments-mode extension; behavior covered by existing tests plus live receipts"
+  }
+}

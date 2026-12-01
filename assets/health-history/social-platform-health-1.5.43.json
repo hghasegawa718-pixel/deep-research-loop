@@ -1,0 +1,21 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.43",
+  "generated_at": "2026-11-18T06:30:00+00:00",
+  "all_samples_complete": false,
+  "ceilings": {
+    "x": "anonTweet replies 173 unique; search 400 unique; syndication 20 full statuses; following feed login-gated",
+    "weibo": "40 roots + 24 embedded + 30 mobile child + 37 new AJAX replies in 1.5.43 live test; 13646 hint; remaining roots need login",
+    "tieba": "public bounded sample; independent browser captcha not bypassed",
+    "douyin": "browser API 5 roots against 6 hint on tested video; reply endpoint timeout; login-gated interaction",
+    "xhs": "public page 10 roots + 10 replies; native API NeedVerifyError and IP-risk boundary",
+    "tiktok": "Adlicio 497; TikWM 3672 window; 2750-hint tested post; region exit matters",
+    "reddit": "Adlicio comment search 200 matches observed then rate-limited; GraphQL 596/5579; no full tree",
+    "youtube": "multi-source union 876 unique against 804 hint; Innertube reply continuation 30 replies in new run",
+    "bilibili": "376/378 anonymous window; four sorts returned the same 172 roots",
+    "tumblr": "canonical blog/post SSR works; bare /post/<id> may show human verification",
+    "instagram": "Adlicio 95 comments including 29 replies; native API status=fail and login wall",
+    "facebook": "Adlicio 80 public comments; reactions and reply tree not complete",
+    "authentication": "anonymous only"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "qwen-native-local-config-v1",
+  "provider": "Qwen",
+  "route_dir": "REPLACE_WITH_ABSOLUTE_REVIEWED_ROUTE_DIR",
+  "model": "REPLACE_WITH_ACTUAL_MODEL_ID",
+  "mode": "REPLACE_WITH_ACTUAL_MODE",
+  "verified_at": null,
+  "credentials_or_endpoint": false,
+  "setup_note": "Template only. Complete a real current-browser or API request before recording verification."
+}

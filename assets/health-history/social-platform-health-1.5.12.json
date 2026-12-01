@@ -1,0 +1,44 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.12",
+  "generated_at": "2026-11-17",
+  "authentication_policy": "anonymous only; no user cookies, tokens, browser profile or CAPTCHA bypass",
+  "platforms": {
+    "douyin": {"status": "partial", "gap": "5 root comments, total hint 6; one embedded reply; deeper replies not full"},
+    "xiaohongshu": {"status": "partial", "gap": "10 root comments via public DOM; subcomment native API returns IP risk 300012 on both direct and proxy exits"},
+    "tieba": {"status": "partial", "gap": "public bounded window; standalone browser may see CAPTCHA"},
+    "bilibili": {"status": "partial_improved", "gap": "WBI signed public roots: 99 roots in 5 pages; hint 359; child replies 15; not complete"},
+    "weibo": {"status": "partial_improved", "gap": "677 roots, 79 replies, 35 AJAX pages; deeper comments NEED_LOGIN; hint 13646"},
+    "x": {"status": "partial", "gap": "Chinese search 20 results live; following timeline and protected posts need login"},
+    "youtube": {"status": "available_bounded", "gap": "27/27 comments in tested video with expanded yt-dlp budget"},
+    "tiktok": {"status": "partial_recovered", "gap": "Tikwm mirror 59 comments and 10 replies with proxy; native endpoint and region still variable"},
+    "tumblr": {"status": "partial_improved", "gap": "bare post resolved through public index to blog, then SSR body read; notes tree not complete"},
+    "instagram": {"status": "partial", "gap": "embed metadata and index previews; anonymous comments fail; full tree needs licensed service or login"},
+    "facebook": {"status": "partial_improved", "gap": "bundled fb tier 0 reads post body, 7 reaction types, 10 comments; hint 686; nested reply bodies not full"},
+    "reddit": {"status": "partial_improved", "gap": "Arctic Shift archive 42 comments depth 6 plus public web-read body; archive may lag"}
+  },
+  "new_routes": [
+    "reddit_arctic_shift_public_comment_tree",
+    "bilibili_public_wbi_signed_root_pagination",
+    "bundled_facebook_cli_tier0_post_comments_reactions",
+    "tikwm_public_mirror_comment_reply",
+    "tumblr_public_index_bare_post_resolution",
+    "youtube_expanded_yt_dlp_comment_budget"
+  ],
+  "bundled_tools": [
+    "assets/facebook-cli/fb.exe",
+    "assets/facebook-cli/LICENSE",
+    "assets/facebook-cli/README.md"
+  ],
+  "success_evidence": [
+    "work/social-platform-audit-20261117/retries/reddit-arctic-shift-live/reddit-archive-result.json",
+    "work/social-platform-audit-20261117/retries/bilibili-wbi-live/bilibili-wbi-result.json",
+    "work/social-platform-audit-20261117/retries/facebook-adapter-live/facebook-cli-result.json",
+    "work/social-platform-audit-20261117/retries/tiktok-replies-live/tiktok-comments-result.json",
+    "work/social-platform-audit-20261117/retries/youtube-deep-live/LF9sd-2jCoY.info.json",
+    "work/social-platform-audit-20261117/retries/weibo-max-live/weibo-comments-result.json",
+    "work/social-platform-audit-20261117/retries/tumblr-resolver-live2/tumblr-resolve-result.json",
+    "work/social-platform-audit-20261117/retries/x-chinese-live/x-public-result.json"
+  ],
+  "complete_tree_claim": false
+}

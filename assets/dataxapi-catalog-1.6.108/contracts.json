@@ -1,0 +1,1268 @@
+{
+  "wechat_mp.articles.comments.list": {
+    "type": "capability",
+    "id": "wechat_mp.articles.comments.list",
+    "url": "/apis/wechat_mp/articles/comments/list/",
+    "name": {
+      "zh": "微信公众号文章评论",
+      "en": "WeChat Official Account article comments"
+    },
+    "summary": {
+      "zh": "按文章链接取一页公众号文章的精选评论：正文、评论者、点赞数、回复数、发布时间、IP 属地、是否置顶。",
+      "en": "Get a page of the featured comments on a WeChat Official Account article by its link: text, commenter, likes, reply count, time posted, IP location, whether it is pinned."
+    },
+    "path": "/v1/wechat_mp/articles/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0.02",
+      "charge_when_not_found": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_mp/articles/comments/list",
+      "params": {
+        "url": "https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc"
+      }
+    }
+  },
+  "wechat_mp.articles.metrics": {
+    "type": "capability",
+    "id": "wechat_mp.articles.metrics",
+    "url": "/apis/wechat_mp/articles/metrics/",
+    "name": {
+      "zh": "微信公众号文章互动数据",
+      "en": "WeChat Official Account article stats"
+    },
+    "summary": {
+      "zh": "按文章长链接取这篇公众号文章此刻的数字：阅读、点赞、推荐、分享、收藏、评论。",
+      "en": "Get the current counts of a WeChat Official Account article by its long link: reads, likes, recommends, shares, saves, comments."
+    },
+    "path": "/v1/wechat_mp/articles/metrics",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0",
+      "charge_when_not_found": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_mp/articles/metrics",
+      "params": {
+        "url": "https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc"
+      }
+    }
+  },
+  "wechat_channels.videos.comments.list": {
+    "type": "capability",
+    "id": "wechat_channels.videos.comments.list",
+    "url": "/apis/wechat_channels/videos/comments/list/",
+    "name": {
+      "zh": "微信视频号作品评论",
+      "en": "WeChat Channels video comments"
+    },
+    "summary": {
+      "zh": "按作品编号取一页视频号作品的一级评论：正文、评论者、点赞数、发布时间、IP 属地。",
+      "en": "Get a page of top-level comments on a WeChat Channels video by its ID: text, commenter, likes, time posted, IP location."
+    },
+    "path": "/v1/wechat_channels/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0.02",
+      "charge_when_not_found": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_channels/videos/comments/list",
+      "params": {
+        "id": "14559898883113486609"
+      }
+    }
+  },
+  "kuaishou.comments.replies.list": {
+    "type": "capability",
+    "id": "kuaishou.comments.replies.list",
+    "url": "/apis/kuaishou/comments/replies/list/",
+    "name": {
+      "zh": "快手评论回复",
+      "en": "Kuaishou comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号和它所在的作品编号取一页这条评论下的回复：正文、回复者、点赞数、发布时间、IP 属地。",
+      "en": "Get a page of the replies under a Kuaishou comment, by the comment's ID and its video's ID: text, replier, likes, time posted, IP location."
+    },
+    "path": "/v1/kuaishou/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id",
+      "post_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/kuaishou/comments/replies/list",
+      "params": {
+        "id": "908850553827",
+        "post_id": "3xgarycnydawq3g"
+      }
+    }
+  },
+  "douyin.comments.replies.list": {
+    "type": "capability",
+    "id": "douyin.comments.replies.list",
+    "url": "/apis/douyin/comments/replies/list/",
+    "name": {
+      "zh": "抖音评论回复",
+      "en": "Douyin comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号和它所在的视频编号取一页这条评论下的回复：正文、回复者、点赞数、发布时间。",
+      "en": "Get a page of the replies under a Douyin comment, by the comment's ID and its video's ID: text, replier, likes, time posted."
+    },
+    "path": "/v1/douyin/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id",
+      "post_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/douyin/comments/replies/list",
+      "params": {
+        "id": "7655660369926603557",
+        "post_id": "7655283400210664719"
+      }
+    }
+  },
+  "douyin.videos.comments.list": {
+    "type": "capability",
+    "id": "douyin.videos.comments.list",
+    "url": "/apis/douyin/videos/comments/list/",
+    "name": {
+      "zh": "抖音视频评论",
+      "en": "Douyin video comments"
+    },
+    "summary": {
+      "zh": "按视频编号取一页抖音评论：正文、评论者、点赞数、回复数、发布时间。",
+      "en": "Get a page of comments on a Douyin video: text, commenter, likes, reply count, time posted."
+    },
+    "path": "/v1/douyin/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/douyin/videos/comments/list",
+      "params": {
+        "id": "7694940173372575014"
+      }
+    }
+  },
+  "zhihu.comments.replies.list": {
+    "type": "capability",
+    "id": "zhihu.comments.replies.list",
+    "url": "/apis/zhihu/comments/replies/list/",
+    "name": {
+      "zh": "知乎评论回复",
+      "en": "Zhihu comment replies"
+    },
+    "summary": {
+      "zh": "按一级评论的编号取一页它下面的回复：正文、回复者、点赞数、回复的是哪一条、IP 属地。",
+      "en": "Get a page of the replies under a top-level Zhihu comment: text, replier, likes, which comment each answers. Each reply also gives its IP location."
+    },
+    "path": "/v1/zhihu/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/zhihu/comments/replies/list",
+      "params": {
+        "id": "10114474814"
+      }
+    }
+  },
+  "zhihu.answers.comments.list": {
+    "type": "capability",
+    "id": "zhihu.answers.comments.list",
+    "url": "/apis/zhihu/answers/comments/list/",
+    "name": {
+      "zh": "知乎回答评论",
+      "en": "Zhihu answer comments"
+    },
+    "summary": {
+      "zh": "按回答编号取一页知乎评论：正文、评论者、点赞数、回复数、发布时间、IP 属地。",
+      "en": "Get a page of comments on a Zhihu answer: text, commenter, likes, reply count, time posted, IP location."
+    },
+    "path": "/v1/zhihu/answers/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/zhihu/answers/comments/list",
+      "params": {
+        "id": "2509154330"
+      }
+    }
+  },
+  "xiaohongshu.comments.replies.list": {
+    "type": "capability",
+    "id": "xiaohongshu.comments.replies.list",
+    "url": "/apis/xiaohongshu/comments/replies/list/",
+    "name": {
+      "zh": "小红书评论回复",
+      "en": "Xiaohongshu comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号和它所在的笔记编号取一页回复：正文、回复者、点赞数、发布时间、回复的是哪一条。",
+      "en": "Get a page of replies to a Xiaohongshu comment, by the comment's ID and its note's ID: text, replier, likes, time posted, which comment it answers."
+    },
+    "path": "/v1/xiaohongshu/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id",
+      "post_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/xiaohongshu/comments/replies/list",
+      "params": {
+        "id": "6a9c5c160000000015022a5c",
+        "post_id": "6a9c5884000000002b002d95"
+      }
+    }
+  },
+  "xiaohongshu.notes.comments.list": {
+    "type": "capability",
+    "id": "xiaohongshu.notes.comments.list",
+    "url": "/apis/xiaohongshu/notes/comments/list/",
+    "name": {
+      "zh": "小红书笔记评论",
+      "en": "Xiaohongshu note comments"
+    },
+    "summary": {
+      "zh": "按笔记编号或链接取一页小红书一级评论，按时间从新到旧，也可按最热：正文、评论者、点赞数、回复数、发布时间。",
+      "en": "Get a page of top-level comments on a Xiaohongshu note by ID or link, newest first or hottest first: text, commenter, likes, reply count, time posted."
+    },
+    "path": "/v1/xiaohongshu/notes/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/xiaohongshu/notes/comments/list",
+      "params": {
+        "id": "6a9c5884000000002b002d95"
+      }
+    }
+  },
+  "weibo.comments.replies.list": {
+    "type": "capability",
+    "id": "weibo.comments.replies.list",
+    "url": "/apis/weibo/comments/replies/list/",
+    "name": {
+      "zh": "微博评论回复",
+      "en": "Weibo comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号取一页回复：正文、回复者、点赞数、回复的是哪一条、发布时间、IP 属地。",
+      "en": "Get a page of replies to a Weibo comment by comment ID: text, replier, likes, what it answers, time posted, IP location."
+    },
+    "path": "/v1/weibo/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/weibo/comments/replies/list",
+      "params": {
+        "id": "5352434353571174"
+      }
+    }
+  },
+  "weibo.posts.comments.list": {
+    "type": "capability",
+    "id": "weibo.posts.comments.list",
+    "url": "/apis/weibo/posts/comments/list/",
+    "name": {
+      "zh": "微博评论",
+      "en": "Weibo post comments"
+    },
+    "summary": {
+      "zh": "按微博编号取一页评论：正文、评论者、点赞数、回复数、发布时间、IP 属地。",
+      "en": "Get a page of comments on a Weibo post by post ID: text, commenter, likes, reply count, time posted, IP location."
+    },
+    "path": "/v1/weibo/posts/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/weibo/posts/comments/list",
+      "params": {
+        "id": "5352434046339577"
+      }
+    }
+  },
+  "tiktok.comments.replies.list": {
+    "type": "capability",
+    "id": "tiktok.comments.replies.list",
+    "url": "/apis/tiktok/comments/replies/list/",
+    "name": {
+      "zh": "TikTok 评论回复",
+      "en": "TikTok comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号和它所在的视频编号取一页回复，每页 20 条：正文、回复者、点赞数、发布时间、回复的是哪一条。",
+      "en": "Get a page of the replies to a TikTok comment, by the comment's ID and its video's ID, 20 a page: text, replier, likes, time posted, which reply it answers."
+    },
+    "path": "/v1/tiktok/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id",
+      "post_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/tiktok/comments/replies/list",
+      "params": {
+        "id": "7666131725864813319",
+        "post_id": "7665840565958872333"
+      }
+    }
+  },
+  "tiktok.videos.comments.list": {
+    "type": "capability",
+    "id": "tiktok.videos.comments.list",
+    "url": "/apis/tiktok/videos/comments/list/",
+    "name": {
+      "zh": "TikTok 视频评论",
+      "en": "TikTok video comments"
+    },
+    "summary": {
+      "zh": "按视频编号或链接取一页 TikTok 评论，每页 50 条：正文、评论者和评论者账号的国家或地区、点赞数、回复数、发布时间。",
+      "en": "Get a page of comments on a TikTok video by ID or link, 50 a page: text, commenter, likes, reply count, time posted. Each comment also says the commenter account's country or region."
+    },
+    "path": "/v1/tiktok/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/tiktok/videos/comments/list",
+      "params": {
+        "id": "7665840565958872333"
+      }
+    }
+  },
+  "instagram.comments.replies.list": {
+    "type": "capability",
+    "id": "instagram.comments.replies.list",
+    "url": "/apis/instagram/comments/replies/list/",
+    "name": {
+      "zh": "Instagram 评论回复",
+      "en": "Instagram comment replies"
+    },
+    "summary": {
+      "zh": "按评论编号和它所在的帖子短码取一页回复：正文、回复者、发布时间。",
+      "en": "Get a page of the replies to an Instagram comment, by the comment's ID and its post's shortcode: text, replier, time posted."
+    },
+    "path": "/v1/instagram/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id",
+      "post_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/instagram/comments/replies/list",
+      "params": {
+        "id": "17968670751170878",
+        "post_id": "DeCPVhERA8e"
+      }
+    }
+  },
+  "facebook.posts.comments.list": {
+    "type": "capability",
+    "id": "facebook.posts.comments.list",
+    "url": "/apis/facebook/posts/comments/list/",
+    "name": {
+      "zh": "Facebook 帖子评论",
+      "en": "Facebook post comments"
+    },
+    "summary": {
+      "zh": "按帖子编号取一页 Facebook 帖子或 Reel 下的评论：正文、评论者、心情数、回复数、发布时间。",
+      "en": "Get a page of the comments on a Facebook post or reel by the post's ID: text, commenter, reactions, reply count, time posted."
+    },
+    "path": "/v1/facebook/posts/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/facebook/posts/comments/list",
+      "params": {
+        "id": "1650176549811048"
+      }
+    }
+  },
+  "facebook.pages.posts.list": {
+    "type": "capability",
+    "id": "facebook.pages.posts.list",
+    "url": "/apis/facebook/pages/posts/list/",
+    "name": {
+      "zh": "Facebook 主页帖子",
+      "en": "Facebook page posts"
+    },
+    "summary": {
+      "zh": "按主页的编号、账号名或链接取一页 Facebook 主页发的帖子：正文、发布时间、点赞（全部心情）数、评论数、图片；分享数和播放数用帖子详情取。一页 3 条，可往前翻。",
+      "en": "Get a page of the posts a Facebook page published, by page ID, handle or link: text, time, reaction count, comment count, images; shares and views come from the post capability. Three posts a page, with older pages behind a cursor."
+    },
+    "path": "/v1/facebook/pages/posts/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "username",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/facebook/pages/posts/list",
+      "params": {
+        "id": "100044561550831"
+      }
+    }
+  },
+  "facebook.posts.get": {
+    "type": "capability",
+    "id": "facebook.posts.get",
+    "url": "/apis/facebook/posts/get/",
+    "name": {
+      "zh": "Facebook 帖子详情",
+      "en": "Facebook post detail"
+    },
+    "summary": {
+      "zh": "按链接取一条 Facebook 帖子或 Reel：正文、作者、发布时间、点赞（全部心情）数、评论数、分享数、播放数、图片。",
+      "en": "Get one Facebook post or reel by its link: text, author, time, reaction count, comment count, shares, views, images."
+    },
+    "path": "/v1/facebook/posts/get",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/facebook/posts/get",
+      "params": {
+        "url": "https://www.facebook.com/reel/2166091230582141"
+      }
+    }
+  },
+  "reddit.posts.comments.list": {
+    "type": "capability",
+    "id": "reddit.posts.comments.list",
+    "url": "/apis/reddit/posts/comments/list/",
+    "name": {
+      "zh": "Reddit 帖子评论",
+      "en": "Reddit post comments"
+    },
+    "summary": {
+      "zh": "按帖子编号或链接取一页 Reddit 评论：正文、评论者、得分、回复数、发布时间，含前几层回复。",
+      "en": "Get a page of comments on a Reddit post by ID or link: text, commenter, score, reply count, time posted, with the first levels of replies."
+    },
+    "path": "/v1/reddit/posts/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/reddit/posts/comments/list",
+      "params": {
+        "id": "t3_1nnrvkr"
+      }
+    }
+  },
+  "reddit.posts.get": {
+    "type": "capability",
+    "id": "reddit.posts.get",
+    "url": "/apis/reddit/posts/get/",
+    "name": {
+      "zh": "Reddit 帖子详情",
+      "en": "Reddit post detail"
+    },
+    "summary": {
+      "zh": "按帖子编号或链接取一条 Reddit 帖子：标题、正文、作者、所在社区、得分、评论数。",
+      "en": "Get one Reddit post by ID or link: title, text, author, community, score, comment count."
+    },
+    "path": "/v1/reddit/posts/get",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/reddit/posts/get",
+      "params": {
+        "id": "t3_1nnrvkr"
+      }
+    }
+  },
+  "reddit.posts.trending": {
+    "type": "capability",
+    "id": "reddit.posts.trending",
+    "url": "/apis/reddit/posts/trending/",
+    "name": {
+      "zh": "Reddit 热门帖子",
+      "en": "Reddit popular posts"
+    },
+    "summary": {
+      "zh": "取一页 Reddit 全站热门帖子（Popular）：标题、正文、作者、所在社区、得分、评论数。",
+      "en": "Get a page of the posts on Reddit's Popular feed: title, text, author, community, score, comment count."
+    },
+    "path": "/v1/reddit/posts/trending",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/reddit/posts/trending",
+      "params": {}
+    }
+  },
+  "youtube.comments.replies.list": {
+    "type": "capability",
+    "id": "youtube.comments.replies.list",
+    "url": "/apis/youtube/comments/replies/list/",
+    "name": {
+      "zh": "YouTube 评论回复",
+      "en": "YouTube comment replies"
+    },
+    "summary": {
+      "zh": "用评论列表给的回复标识，取一页这条 YouTube 评论下的回复：正文、回复者、点赞数。",
+      "en": "Get a page of the replies to a YouTube comment, by the replies token the comment list gives: text, replier, likes."
+    },
+    "path": "/v1/youtube/comments/replies/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/youtube/comments/replies/list",
+      "params": {
+        "id": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd6Z2UzNDBkQmdCNzVoV0JtNTRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQABICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3pnZTM0MGRCZ0I3NWhXQm01NEFhQUJBZw%3D%3D"
+      }
+    }
+  },
+  "youtube.videos.comments.list": {
+    "type": "capability",
+    "id": "youtube.videos.comments.list",
+    "url": "/apis/youtube/videos/comments/list/",
+    "name": {
+      "zh": "YouTube 视频评论",
+      "en": "YouTube video comments"
+    },
+    "summary": {
+      "zh": "按视频编号或链接取一页 YouTube 评论，可按热门或最新排：正文、评论者、点赞数、回复数，以及取回复用的标识。",
+      "en": "Get a page of comments on a YouTube video by ID or link, top or newest first: text, commenter, likes, reply count, and the token that gets a comment's replies."
+    },
+    "path": "/v1/youtube/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/youtube/videos/comments/list",
+      "params": {
+        "id": "dQw4w9WgXcQ"
+      }
+    }
+  },
+  "bilibili.videos.comments.list": {
+    "type": "capability",
+    "id": "bilibili.videos.comments.list",
+    "url": "/apis/bilibili/videos/comments/list/",
+    "name": {
+      "zh": "B站视频评论",
+      "en": "Bilibili video comments"
+    },
+    "summary": {
+      "zh": "按 BV 号取一页 B 站视频评论，可按热门或最新排：正文、评论者和他的等级、点赞数、回复数、发布时间。",
+      "en": "Get a page of comments on a Bilibili video by BV number, top or newest first: text, commenter and their level, likes, reply count, time posted."
+    },
+    "path": "/v1/bilibili/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002",
+      "charge_when_not_found": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/bilibili/videos/comments/list",
+      "params": {
+        "id": "BV1ECeJ65EZS"
+      }
+    }
+  },
+  "bilibili.users.videos.list": {
+    "type": "capability",
+    "id": "bilibili.users.videos.list",
+    "url": "/apis/bilibili/users/videos/list/",
+    "name": {
+      "zh": "B站用户投稿",
+      "en": "Bilibili user videos"
+    },
+    "summary": {
+      "zh": "按用户编号取一页 B 站用户投稿的视频，新的在前：标题、简介、播放数、评论数、弹幕数、时长、发布时间。",
+      "en": "Get a page of the videos a Bilibili user uploaded, newest first: title, description, views, comments, danmaku count, length, time published."
+    },
+    "path": "/v1/bilibili/users/videos/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/bilibili/users/videos/list",
+      "params": {
+        "id": "8047632"
+      }
+    }
+  },
+  "bilibili.videos.search": {
+    "type": "capability",
+    "id": "bilibili.videos.search",
+    "url": "/apis/bilibili/videos/search/",
+    "name": {
+      "zh": "B站视频搜索",
+      "en": "Bilibili video search"
+    },
+    "summary": {
+      "zh": "按搜索词取一页 B 站视频，可按相关度、最新或播放最多排：标题、UP 主、播放、点赞、收藏、评论数、时长。",
+      "en": "Get a page of Bilibili videos for search terms, by relevance, newest or most played: title, uploader, views, likes, saves, comments, length."
+    },
+    "path": "/v1/bilibili/videos/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/bilibili/videos/search",
+      "params": {
+        "query": "机械键盘"
+      }
+    }
+  },
+  "bilibili.backup.users.videos.list": {
+    "type": "capability",
+    "id": "bilibili.backup.users.videos.list",
+    "url": "/apis/bilibili/backup/users/videos/list/",
+    "name": {
+      "zh": "B站用户投稿（备用版）",
+      "en": "Bilibili user videos (backup)"
+    },
+    "summary": {
+      "zh": "B站用户投稿的备用版，原接口取不到时改调：参数和返回相同（不含简介和评论数），价格更高。",
+      "en": "The backup of Bilibili user videos, to call when the original cannot serve: the same parameters and result (without the description and the comment count), at a higher price."
+    },
+    "backup": true,
+    "path": "/v1/bilibili/backup/users/videos/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.03",
+      "max_charge": "0.03",
+      "charge_when_empty": "0.03"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/bilibili/backup/users/videos/list",
+      "params": {
+        "id": "8047632"
+      }
+    }
+  },
+  "x.posts.search": {
+    "type": "capability",
+    "id": "x.posts.search",
+    "url": "/apis/x/posts/search/",
+    "name": {
+      "zh": "X 帖子搜索",
+      "en": "X post search"
+    },
+    "summary": {
+      "zh": "按搜索词找 X 帖子，可按热门或最新排；搜索词里可以用 X 自己的搜索语法，如 from:账号名。",
+      "en": "Find X posts by search terms, most popular or newest first; the terms may use X's own search operators, such as from:handle."
+    },
+    "path": "/v1/x/posts/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/x/posts/search",
+      "params": {
+        "query": "weather forecast"
+      }
+    }
+  },
+  "x.users.posts.list": {
+    "type": "capability",
+    "id": "x.users.posts.list",
+    "url": "/apis/x/users/posts/list/",
+    "name": {
+      "zh": "X 用户帖子列表",
+      "en": "X user posts"
+    },
+    "summary": {
+      "zh": "按账号名取一页该 X 用户主页上的帖子，从最新的开始；用 tab 选帖子、回复或媒体分栏。帖子分栏里有这个账号的转推，ext.is_retweet 标出来，并给原帖编号和原帖作者编号。",
+      "en": "Get a page of the posts on an X user's profile by handle, newest first; tab chooses the posts, replies or media tab. The posts tab holds the account's retweets: ext.is_retweet marks them, with the original post's ID and its author's ID."
+    },
+    "path": "/v1/x/users/posts/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "username"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/x/users/posts/list",
+      "params": {
+        "username": "NASA"
+      }
+    }
+  },
+  "x.users.search": {
+    "type": "capability",
+    "id": "x.users.search",
+    "url": "/apis/x/users/search/",
+    "name": {
+      "zh": "X 用户搜索",
+      "en": "X user search"
+    },
+    "summary": {
+      "zh": "按搜索词找 X 账号，每页约 20 个：账号名、显示名、简介、粉丝数、是否认证。",
+      "en": "Find X accounts by search terms, about 20 a page: handle, name, bio, follower count, verification."
+    },
+    "path": "/v1/x/users/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "item",
+      "price": "0.0004",
+      "minimum": "0.0004",
+      "max_charge": "0.008",
+      "charge_when_empty": "0.0004",
+      "charge_when_not_found": "0.0004"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/x/users/search",
+      "params": {
+        "query": "Smithsonian"
+      }
+    }
+  },
+  "wechat_mp.articles.get": {
+    "type": "capability",
+    "id": "wechat_mp.articles.get",
+    "url": "/apis/wechat_mp/articles/get/",
+    "name": {
+      "zh": "微信公众号文章详情",
+      "en": "WeChat Official Account article detail"
+    },
+    "summary": {
+      "zh": "按文章链接取一篇公众号文章：标题、正文、发布时间、公众号的名称和编号，以及头条还是次条、内容形态、封面、摘要、署名作者、阅读原文链接和发文 IP 属地。",
+      "en": "Get one WeChat Official Account article by its link: title, text, time published, the account's name and IDs. It also says whether it was the lead article or one below, its format, cover, digest, byline, \"read the original\" link and the IP location it was posted from."
+    },
+    "path": "/v1/wechat_mp/articles/get",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0",
+      "charge_when_not_found": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_mp/articles/get",
+      "params": {
+        "url": "https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc"
+      }
+    }
+  },
+  "wechat_channels.videos.search": {
+    "type": "capability",
+    "id": "wechat_channels.videos.search",
+    "url": "/apis/wechat_channels/videos/search/",
+    "name": {
+      "zh": "微信搜一搜视频号视频搜索",
+      "en": "WeChat Channels video search"
+    },
+    "summary": {
+      "zh": "按搜索词在微信搜一搜里取一页视频号视频，可按相关、最新或最热排、按发布时间筛：文案、发布账号的名称和头像、发布时间、点赞和收藏数、时长、封面。搜一搜不给账号编号，作品编号是 export/ 开头的加密编号：传给 wechat_channels.videos.get 的 export_id 可换出数字编号、视频文件地址和解密密钥，会过期，要尽快用。",
+      "en": "Get a page of WeChat Channels videos for search terms through WeChat Search, by relevance, newest or hottest, filtered by time posted: description, the account's name and avatar, time published, likes and saves, length, cover. WeChat Search gives no account ID, and a video's ID is an encrypted one starting with export/: given as export_id to wechat_channels.videos.get it yields the numeric ID, the video file's address and the key that decrypts it; it expires, so use it soon."
+    },
+    "path": "/v1/wechat_channels/videos/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_channels/videos/search",
+      "params": {
+        "query": "露营装备推荐"
+      }
+    }
+  },
+  "wechat_channels.videos.get": {
+    "type": "capability",
+    "id": "wechat_channels.videos.get",
+    "url": "/apis/wechat_channels/videos/get/",
+    "name": {
+      "zh": "微信视频号作品详情",
+      "en": "WeChat Channels video detail"
+    },
+    "summary": {
+      "zh": "按作品编号、搜索结果的 export/ 编号或分享链接取一条视频号作品：文案、作者、发布时间、点赞、评论、转发、收藏数，以及视频文件地址和解密密钥。",
+      "en": "Get one WeChat Channels video by its ID, a search result's export/ ID or its share link: description, author, time published, likes, comments, forwards, saves, and the video file's address with the key that decrypts it."
+    },
+    "path": "/v1/wechat_channels/videos/get",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url",
+      "export_id"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.02",
+      "max_charge": "0.02",
+      "charge_when_empty": "0",
+      "charge_when_not_found": "0.02"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_channels/videos/get",
+      "params": {
+        "id": "14559898883113486609"
+      }
+    }
+  },
+  "wechat_channels.backup.videos.search": {
+    "type": "capability",
+    "id": "wechat_channels.backup.videos.search",
+    "url": "/apis/wechat_channels/backup/videos/search/",
+    "name": {
+      "zh": "微信搜一搜视频号视频搜索（备用版）",
+      "en": "WeChat Channels video search (backup)"
+    },
+    "summary": {
+      "zh": "wechat_channels.videos.search 的备用版：参数和返回相同，另一来源，单独计价。不带收藏数。",
+      "en": "The backup of wechat_channels.videos.search: the same parameters and result, priced on its own. No saves."
+    },
+    "backup": true,
+    "path": "/v1/wechat_channels/backup/videos/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.1",
+      "max_charge": "0.1",
+      "charge_when_empty": "0.1"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/wechat_channels/backup/videos/search",
+      "params": {
+        "query": "露营装备推荐"
+      }
+    }
+  },
+  "kuaishou.videos.comments.list": {
+    "type": "capability",
+    "id": "kuaishou.videos.comments.list",
+    "url": "/apis/kuaishou/videos/comments/list/",
+    "name": {
+      "zh": "快手作品评论",
+      "en": "Kuaishou video comments"
+    },
+    "summary": {
+      "zh": "按作品编号取一页快手视频的一级评论：正文、评论者、点赞数、发布时间、IP 属地。",
+      "en": "Get a page of top-level comments on a Kuaishou video: text, commenter, likes, time posted, IP location."
+    },
+    "path": "/v1/kuaishou/videos/comments/list",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0.002"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/kuaishou/videos/comments/list",
+      "params": {
+        "id": "3x5pf8ia4zc76tc"
+      }
+    }
+  },
+  "linkedin.posts.get": {
+    "type": "capability",
+    "id": "linkedin.posts.get",
+    "url": "/apis/linkedin/posts/get/",
+    "name": {
+      "zh": "LinkedIn 帖子详情",
+      "en": "LinkedIn post detail"
+    },
+    "summary": {
+      "zh": "按帖子编号或链接取一条 LinkedIn 帖子：正文、作者、发布时间、点赞（全部心情）数、评论数、图片。",
+      "en": "Get one LinkedIn post by its activity ID or link: text, author, time, reaction count, comment count, images."
+    },
+    "path": "/v1/linkedin/posts/get",
+    "methods": [
+      "GET"
+    ],
+    "required": [],
+    "one_of": [
+      "id",
+      "url"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/linkedin/posts/get",
+      "params": {
+        "id": "7514400676702195712"
+      }
+    }
+  },
+  "linkedin.posts.search": {
+    "type": "capability",
+    "id": "linkedin.posts.search",
+    "url": "/apis/linkedin/posts/search/",
+    "name": {
+      "zh": "LinkedIn 帖子搜索",
+      "en": "LinkedIn post search"
+    },
+    "summary": {
+      "zh": "按搜索词找公开的 LinkedIn 帖子：正文、作者、发布时间、点赞（全部心情）数、评论数；可限定最近多久之内发布。结果来自网页搜索引擎对 LinkedIn 的收录，不是 LinkedIn 站内搜索，不保证全。",
+      "en": "Find public LinkedIn posts by search terms: text, author, time, reaction count, comment count; can be limited to a recent period. Results come from a web search engine's index of LinkedIn, not LinkedIn's own search, and are not complete."
+    },
+    "path": "/v1/linkedin/posts/search",
+    "methods": [
+      "GET"
+    ],
+    "required": [
+      "query"
+    ],
+    "pricing": {
+      "per": "call",
+      "price": "0.002",
+      "max_charge": "0.002",
+      "charge_when_empty": "0"
+    },
+    "example": {
+      "method": "GET",
+      "path": "/v1/linkedin/posts/search",
+      "params": {
+        "query": "ai agents"
+      }
+    }
+  }
+}

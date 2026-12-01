@@ -1,0 +1,45 @@
+# 1.6.52 16 类信息源终审
+
+## 新路线的联网搜索依据
+
+B站分段弹幕适配器依据公开的 [bilibili-api-collect / protobuf 弹幕文档](https://github.com/Jk969/bilibili-API-collect/blob/HEAD/docs/danmaku/danmaku_proto.md)：`x/v2/dm/web/seg.so` 以 6 分钟为一段返回 `DmSegMobileReply` protobuf，`segment_index` 从 1 开始，`content` 是 `DanmakuElem` 的字符串字段；认证是半匿名，部分视频在无 SESSDATA 时只返回部分弹幕。另一份 [DeepWiki 整理](https://deepwiki.com/afiuh/bilibili-api-collect/8.1-danmaku-retrieval-and-formats)同样记录每段上限 6000。该依据与线上读数一致，因此结果保留 `complete=false`。
+
+## 逐类最终判定
+
+| 类别 | 已得到的最佳范围 | 仍未得到的精确原因 |
+| --- | --- | --- |
+| 微信公众号+搜一搜 | 已知 `mp.weixin.qq.com/s/<id>` 正文 30711 字；搜狗索引每页 10 条标题/摘要/账号/时间 | 四个评论接口真实浏览器下均 `base_resp.ret=-3 no session`；签名链接落验证页 |
+| 微信视频号 | finder-preview 描述 176 字、作者、计数、封面和媒体元数据 | 评论交给 `WeixinJSBridge.openFinderView`，匿名网页无评论列表端点 |
+| 快手+评论区 | H5 作品元数据与媒体地址；公开页 DOM 评论 0–16 条 | `visionCommentList` 页内请求 400002 验证码；移动短链 404；子回复无匿名端点 |
+| B站动态 | 4 页 36 条动态；动态评论样本 3 根/43 子 | 页面自带评论请求 `is_end=true`，1192 只是提示；完整树不在匿名窗口 |
+| B站专栏 | 正文 1558 字、3 条回复 | 有界公开样本，隐藏/删除未证 |
+| B站弹幕 | 分段接口 6 个真实段 1824 条消息、1345 条唯一正文 | 半匿名接口只返回部分弹幕；BAS/互动弹幕不在该端点 |
+| 知乎 | 答案正文 2148 字、回答评论 6/6；文章正文 | 问题/文章评论 403 或 200 空数据；圈子、盐选需登录 |
+| 豆瓣小组 | 公开话题正文、337 条回复等有界样本 | 裸 topic 403；私密小组与超大回复树未证 |
+| QQ频道 | feed 10 条、正文 637 字、13 根+12 条内嵌回复 | 第二页空批、四种 rankingType 同集；totalNum 不是完整评论数 |
+| 大众点评/美团 | 携程美食 9 条点评作为替代路线 | 大众点评 PC 验证壳、移动扫码登录；原始评论不可读 |
+| 高德地图 | 无原始评论；百度地图 28/28 作为同类替代 | `/place/<POI>` 302 到 SSR 外壳并请求 `service/checklogin` |
+| 闲鱼 | MTOP 商品标题、描述、价格、9 图 | 聊天会话是交易双方私信，匿名不可读 |
+| 淘宝/京东 | 商品元数据与页面占位 | 淘宝 MTOP 旧 API 下线、新 API RGV587；京东 601/403/444 |
+| 什么值得买 | 835/835 根评、68/68 回复 | 隐藏/删除评论和完整服务端父子树未证 |
+| 携程/马蜂窝 | 携程问答 20 askId、2/2 回答、10 景点点评、9 美食点评；马蜂窝短笔记正文与可见评论 | 马蜂窝 POI 评论页 WAF；完整游记评论树未证 |
+| 飞猪 | 1.6.52 匿名读到公开商品详情：可选套餐、行程、费用包含/不含、退改规则；评价提示 203、20 个评论节点中读到真实正文与 2 条商家回复，页面显示 11 页分页 | 重复访问同一详情页出现「验证码拦截」；未自动翻完 11 页，完整评论树、隐藏/删除评论不在匿名窗口；complete=false |
+
+所有条目均 `complete=false`。全程未登录，未读取或索要 Cookie、令牌、浏览器 profile，未绕验证码或轮换身份；站点自签匿名参数仅在内存使用。失败项保留接口级回执和 SHA-256，成功项保留原始响应与 SHA-256。
+
+
+## 1.6.53 新增匿名接口级证据（2026-11-20）
+
+本轮重新联网搜索并实测四个此前只有旧结论的类别。所有回执原件及 SHA-256 见 `assets/probe-receipts-1.6.53/`；没有登录、没有读取 Cookie 或令牌、没有绕验证码。
+
+| 类别 | 本轮新请求 | 回执事实 | 判定 |
+| --- | --- | --- | --- |
+| 淘宝/天猫 | `rate.taobao.com/feedRateList.htm`、`detailRateList.htm` | HTTP 200，5203/5209 字节，正文是 `x5referer`、`login.taobao.com/member/login.jhtml`、`_____tmd_____/page/login_jump` 登录跳转壳，无评价正文 | 匿名评价仍不可读 |
+| 淘宝/天猫 | 匿名浏览器打开 `h5.m.taobao.com/awp/core/detail.htm?id=653634624381`、`item.taobao.com/item.htm?id=...` | H5 标题仅「商品详情页」、正文 19 字；PC 直接跳「登录」；网络捕获中无评价响应 | 匿名浏览器路线未给出评价 |
+| 京东 | `api.m.jd.com/client.action` 的 `getLegoWareDetailComment`、`getCommentList`（appid `item-v3`/`jdmall`） | `item-v3` 403；其余 HTTP 200、31 字节、`{"code":"1","echo":"no access"}` | 匿名评论接口仍拒绝 |
+| 京东 | 匿名浏览器打开 `item.m.jd.com/product/100012043978.html` 并滚到「商品评价」，以及 `item.jd.com/...` | 移动页可读标题、价格、问答「暂无提问信息」，滚到评价后仍无评论响应；PC 页标题为「PC频控页 -京东商城」 | 匿名页面路线未给出评论 |
+| 高德地图 | `ditu.amap.com/service/poiInfo?query_type=TQUERY...` | HTTP 200，84921 字节，返回 `punish`/`qrcode.min.js` 处罚页外壳而非 POI JSON | 与 `/place/<POI>` 302 到 `checklogin` 的结论一致 |
+| 大众点评 | `dianping.com/search/keyword/2/0_火锅`、`/review/402375939`、`m.dianping.com/review/447860154` | 搜索页只有扫码登录文案；PC 评论跳 `verify.meituan.com/v2/app/general_page`；移动评论跳 `account.dianping.com/pclogin` | 原始点评仍不可读 |
+| 飞猪 | 匿名浏览器再次打开 `traveldetail.fliggy.com/item.htm?id=19913996656` | 标题「验证码拦截」，正文 97 字；此前一次成功详情和 20 条评论仍保留，未自动重试或绕验证 | 成功回执有效，重复访问受验证码限制 |
+
+联网搜索依据：Bing 检索京东评论接口时，结果指向京东开放平台的 `jingdong.ware.comment.get`/联盟 `jd.union.open.goods.comment.query`，均要求开放平台资质与应用权限；这解释了匿名 `api.m.jd.com` 的 `no access`，也不能替代真实匿名回执。其余类别的新判定完全来自本轮实际请求。

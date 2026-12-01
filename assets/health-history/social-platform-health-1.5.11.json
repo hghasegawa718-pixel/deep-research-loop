@@ -1,0 +1,32 @@
+{
+  "schema": "social-platform-health-v1",
+  "version": "1.5.11",
+  "generated_at": "2026-11-17",
+  "authentication_policy": "anonymous only; no user cookies, tokens, browser profile or CAPTCHA bypass",
+  "platforms": {
+    "douyin": {"status": "partial", "gap": "5 root comments, total hint 6; subreply timeout"},
+    "xiaohongshu": {"status": "partial", "gap": "captcha/IP risk on native API; browser DOM bounded sample"},
+    "tieba": {"status": "partial", "gap": "public bounded window; standalone browser may see CAPTCHA"},
+    "bilibili": {"status": "partial", "gap": "359 total hint; 3 roots and 2 reply previews read"},
+    "weibo": {"status": "partial", "gap": "large anonymous window; deeper comments require login"},
+    "x": {"status": "partial", "gap": "public search index misses classified; following timeline requires login"},
+    "youtube": {"status": "partial", "gap": "bounded comment sample"},
+    "tiktok": {"status": "partial", "gap": "Tikwm mirror restores bounded comments and post metadata when native endpoint fails; region depends on proxy"},
+    "tumblr": {"status": "partial", "gap": "SSR body works; bare /post/<id> can fail; no full notes tree"},
+    "instagram": {"status": "partial", "gap": "public embed metadata fallback; comments absent; native session needs login"},
+    "facebook": {"status": "partial", "gap": "public search/preview only"},
+    "reddit": {"status": "partial", "gap": "public web-read fallback; complete tree unverified"}
+  },
+  "new_routes": [
+    "tiktok_tikwm_public_mirror",
+    "instagram_public_embed_metadata",
+    "reddit_agent_reach_public_web_fallback",
+    "x_fxtwitter_index_miss_classification"
+  ],
+  "success_evidence": [
+    "work/social-platform-audit-20261117/retries/tiktok-tikwm-live/tiktok-comments-result.json",
+    "work/social-platform-audit-20261117/retries/instagram-embed-adapter-live3/instagram-embed-result.json",
+    "work/social-platform-audit-20261117/retries/reddit-fallback-adapter2/reddit-read-result.json"
+  ],
+  "complete_tree_claim": false
+}

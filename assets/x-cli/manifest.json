@@ -1,0 +1,29 @@
+{
+  "schema": "bundled-x-cli-v1",
+  "name": "x-cli",
+  "version": "0.5.0",
+  "commit": "ff9aa9e",
+  "built": "2026-07-29T02:41:51Z",
+  "platform": "windows/amd64",
+  "license": "AGPL-3.0",
+  "upstream": "https://github.com/tamnd/x-cli",
+  "release_zip": "x_0.5.0_windows_amd64.zip",
+  "release_zip_sha256": "97d249f4e690ba96a00b125c3d8a1bc13d3aba8c6928f3842d256291e4ef7834",
+  "binary": "x.exe",
+  "binary_sha256": "d2de422a7d7efd169d07fcdc59e2060392190874b81bb55db5d5881a2c61bb92",
+  "sbom_sha256": "f3fa347d22275bd2e018f285d553aaa980db2e378339baac984c4322140f884b",
+  "anonymous_capabilities": [
+    "tier0 syndication/oembed read",
+    "tier1 guest GraphQL timeline/tweet/user/tree walk with --guest"
+  ],
+  "excluded_capabilities": [
+    "session cookies",
+    "search",
+    "home timeline",
+    "followers/following",
+    "bookmarks",
+    "any write command"
+  ],
+  "source_archive": "x-cli-0.5.0-source.tar.gz",
+  "source_archive_sha256": "a546ad90f5b9788ba52cc7ebeada6d79e68cd5228ee5daae55b8d93e6f20be8c"
+}

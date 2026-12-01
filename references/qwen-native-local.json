@@ -1,0 +1,10 @@
+{
+  "schema": "qwen-native-local-config-v1",
+  "provider": "Qwen",
+  "route_dir": "REPLACE_WITH_LOCAL_QWEN_NATIVE_ROUTE_DIR",
+  "model": "qwen3.7-plus",
+  "mode": "Fast",
+  "verified_at": null,
+  "scope": "Configure QWEN_NATIVE_ROUTE_CONFIG or edit route_dir to point at your reviewed local Qwen native route directory.",
+  "credentials_or_endpoint": false
+}
