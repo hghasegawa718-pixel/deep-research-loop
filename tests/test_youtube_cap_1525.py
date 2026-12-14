@@ -3,7 +3,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
-P=Path(__file__).resolve().parents[1]/"scripts"/"research_video_ytdlp.py"
+P=_paths.find_script(Path(__file__).resolve().parents[1] / "scripts", "research_video_ytdlp.py")
 class YouTubeCap(unittest.TestCase):
     def test_cap_raised(self):
         src=P.read_text(encoding="utf-8")

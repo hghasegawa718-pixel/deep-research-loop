@@ -27,7 +27,7 @@ class Release1143QQReplyTests(unittest.TestCase):
         self.assertEqual(len(merged),2)
         self.assertEqual([r['id'] for r in merged[0]['replies']],['r1','r2'])
     def test_default_reply_list_num(self):
-        src=(ROOT/'scripts/research_qq_channel_comments.py').read_text(encoding='utf-8')
+        src=(_paths.find_script(ROOT, "scripts/research_qq_channel_comments.py")).read_text(encoding='utf-8')
         self.assertIn('"--reply-list-num", type=int, default=20',src)
         self.assertIn('"replyListNum": args.reply_list_num',src)
 

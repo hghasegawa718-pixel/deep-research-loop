@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-spec = importlib.util.spec_from_file_location("research_youtube_comments_api", SCRIPTS / "research_youtube_comments_api.py")
+spec = importlib.util.spec_from_file_location("research_youtube_comments_api", _paths.find_script(SCRIPTS, "research_youtube_comments_api.py"))
 mod = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)

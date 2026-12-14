@@ -7,7 +7,9 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 
 每轮只推进能真正改变结论的缺口：用原始一手资料补上，用定量计算与红队盲审检验，把来源、回执、置信度与证伪条件绑定。先给结论，再给证据；材料不足时说明缺口，不把有界样本写成全量。
 
-下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。推荐使用统一命令入口 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部 21 个核心命令），或查阅 [脚本导航](scripts/INDEX.md) 与 [文档导航](references/INDEX.md)。日常快捷抓单帖/批量抓取/跨源检索/导 Markdown 或 CSV 可直接用配套的 **`agent-wholly-reach`**（`python awr.py` 或 `agent-wholly-reach`）。
+下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。推荐使用统一命令入口 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部 28 个核心命令），或查阅 [脚本导航](scripts/INDEX.md) 与 [文档导航](references/INDEX.md)。日常快捷抓单帖/批量抓取/跨源检索/导 Markdown 或 CSV 可直接用配套的 **`agent-wholly-reach`**（`python awr.py` 或 `agent-wholly-reach`）。
+
+> **Windows 用户**：用 `.\drl.ps1 <命令>` 代替 `python scripts/drl.py`，它会固定 `chcp 65001` + `PYTHONUTF8=1`，避免中文乱码；JSON 一律走 `--payload -` / `--payload-file`，别写 bash heredoc；文件由 Python 写 UTF-8，别用 `Out-File`（PS 5.1 默认 UTF-16 会毒化 `json.load`）。详见 [anti-wall-3.2.md](references/anti-wall-3.2.md) 第 10 节。
 
 ## 宿主适配
 
@@ -22,49 +24,77 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 ## 每次调用的必做动作
 
 1. 一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按题型选定**专精研究模式**（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合）。
-2. 先查询跨任务知识库 `python scripts/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
-3. 运行 `python scripts/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
+2. 先查询跨任务知识库 `python scripts/engine/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
+3. 运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
 
 ## 3.1 高强度研究引擎（广度 × 深度 × 对抗验证 × 定量计算）
 
 ### A. 广度与一手深挖（突破单语搜索与浅层摘要）
-- **全球多语种广度**（`scripts/research_global_breadth.py`，见 [广度与深度](references/breadth-and-depth-3.0.md)）：
+- **全球多语种广度**（`scripts/engine/research_global_breadth.py`，见 [广度与深度](references/breadth-and-depth-3.0.md)）：
   - `gdelt`：全球 100+ 语种新闻与关注度时间线；
   - `arxiv` / `pubmed`：理工/AI 与生物医学一手文献；
   - `hn`：一线工程师高信噪比讨论；
   - `wiki-multilang`：拉取 `zh/en/ja/de` 平行词条的外链参考文献，发现单语搜索漏掉的当地一手源。
 - **高密度一手源与学术引文**（见 [一手信源与知识库](references/primary-sources-and-memory-3.0.md)）：
-  - `scripts/research_citation_snowball.py`：OpenAlex 双向引文滚雪球（奠基文献 + 后续复现/反驳）+ Crossref 撤稿/勘误核查；
-  - `scripts/research_primary_sources.py`：`sec-filings`（SEC 10-K/10-Q + XBRL 财报序列）、`github-archaeology`（源码/Release/Issue 考古）、`worldbank`（宏观时间序列）、`text-diff`（法条/政策/协议逐条修订对比）。
+  - `scripts/engine/research_citation_snowball.py`：OpenAlex 双向引文滚雪球（奠基文献 + 后续复现/反驳）+ Crossref 撤稿/勘误核查；
+  - `scripts/engine/research_primary_sources.py`：`sec-filings`（SEC 10-K/10-Q + XBRL 财报序列）、`github-archaeology`（源码/Release/Issue 考古）、`worldbank`（宏观时间序列）、`text-diff`（法条/政策/协议逐条修订对比）。
 - **官网全量发现与长文档深读**：
-  - `scripts/research_deep_crawl.py`：`sitemap`（从 `robots.txt` → `sitemap.xml/.gz` 按正则扫官网全量页）、`rss`（RSS/Atom）、`link-hop`（有界 1 跳抓页面挂载的 PDF/数据集/官方附件）；
-  - `scripts/research_deep_doc.py`：长 HTML/PDF/CSV/JSON 章节与页码建索引、无损抽取全部 `<table>` 为 CSV/JSON、正则精准定位页码与表号。
+  - `scripts/engine/research_deep_crawl.py`：`sitemap`（从 `robots.txt` → `sitemap.xml/.gz` 按正则扫官网全量页）、`rss`（RSS/Atom）、`link-hop`（有界 1 跳抓页面挂载的 PDF/数据集/官方附件）；
+  - `scripts/engine/research_deep_doc.py`：长 HTML/PDF/CSV/JSON 章节与页码建索引、无损抽取全部 `<table>` 为 CSV/JSON、正则精准定位页码与表号。
 
 ### B. 定量与计算型研究（禁止肉眼挑案例与心算）
 见 [计算型研究 3.0](references/computational-research-3.0.md)：
-- **全量评论定量管线**（`scripts/research_comment_analytics.py`）：对 `comments.jsonl`（可用 `awr get <URL> --format jsonl --save comments.jsonl` 直接生成）计算基尼系数、时间爆发点（`z >= 2.0`，输出 `timeline.svg`）、中英主题聚类（每簇同时给最高赞与**中位赞**代表原话，消除挑樱桃偏差）、水军/复读异常信号，并导出 `stratified-sample.jsonl` 供去偏定性编码。
-- **可复现计算与敏感性沙盒**（`scripts/research_calc_sandbox.py`）：所有 TAM、财务测算、口径换算必须用带 `source_id` 的输入规格经安全 AST 沙盒计算，输出 Base/Bear/Bull 与 `tornado.svg` 敏感性龙卷风图。
+- **全量评论定量管线**（`scripts/engine/research_comment_analytics.py`）：对 `comments.jsonl`（可用 `awr get <URL> --format jsonl --save comments.jsonl` 直接生成）计算基尼系数、时间爆发点（`z >= 2.0`，输出 `timeline.svg`）、中英主题聚类（每簇同时给最高赞与**中位赞**代表原话，消除挑樱桃偏差）、水军/复读异常信号，并导出 `stratified-sample.jsonl` 供去偏定性编码。
+- **可复现计算与敏感性沙盒**（`scripts/engine/research_calc_sandbox.py`）：所有 TAM、财务测算、口径换算必须用带 `source_id` 的输入规格经安全 AST 沙盒计算，输出 Base/Bear/Bull 与 `tornado.svg` 敏感性龙卷风图。加 `--state research-state.json` 时还会校验 **`source_id` 讲的是不是这件事**：按 `input 名/unit/locator/metric` 与来源 `title+locator+note` 的 2-gram Jaccard 判主题（默认阈值 0.15），并核对数值是否出现在来源里，输出 `verified / weak_topic / value_conflict / source_missing`——把汇率绑到 B 站评论会当场报 `weak_topic`，而不是假装 `all_inputs_grounded: true`。
 
 ### C. 对抗验证、防空转与逐句溯源（消除幻觉与确认偏误）
 见 [对抗验证 3.0](references/adversarial-verification-3.0.md)：
-- **ACH 竞争假说与两维置信度**（`scripts/research_ach.py`）：对复杂因果/争议题立 3–5 个互斥假说，按**矛盾分最低**淘汰假说（不靠堆顺眼证据），识别非诊断性废话证据；核心结论必须标注证据等级、置信区间与**证伪触发器（Falsification Trigger）**。
-- **信息增益防空转与活研究 Diff**（`scripts/research_info_gain.py`）：`gain` 监控每轮新增独立 `origin_family`/`measurement_family`，连续 2 轮无新家族时强制换路破壁；`diff` 对比新旧任务状态输出结论变更报告。
-- **逐句溯源审计 + 红队盲审**（`scripts/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空/未审阅引用、数字漂移候选与口径七元组冲突，生成剥离主代理推理草稿的 `red_team_packet.json`，交由独立 `red-team-auditor` 子代理盲审并吸收 `BLOCKER` 修正。
+- **ACH 竞争假说与两维置信度**（`scripts/engine/research_ach.py`）：对复杂因果/争议题立 3–5 个互斥假说，按**矛盾分最低**淘汰假说（不靠堆顺眼证据），识别非诊断性废话证据；核心结论必须标注证据等级、置信区间与**证伪触发器（Falsification Trigger）**。
+- **信息增益防空转与活研究 Diff**（`scripts/engine/research_info_gain.py`）：`gain` 按**事实身份**去重——来源写了 `fact_key` 就按它判（"一手报道 / 转述A1 / 转述A2"标同一个 key 即一条事实），没写才退回 `sha1(归一标题+数字集+3-gram)` 签名；同一事实的多家转述进 `duplicate_transcriptions`、**不**重置防空转计数器，连续 2 轮无新事实且无新家族/反证时强制换路破壁（并给出 `de_duplicate_syndication`：该换证据谱系，不是换关键词）；`--ignore-duplicates` 回到旧的纯字符串口径；`diff` 对比新旧任务状态输出结论变更报告。
+- **逐句溯源审计 + 红队盲审**（`scripts/engine/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空引用、**不可访问来源（硬）与摘要级引用（软，单列）**、数字漂移（区分算式派生 / calc 复算 / 量级换算 / 真漂移）与口径七元组冲突，生成剥离主代理推理草稿的 `red_team_packet.json`，交由独立 `red-team-auditor` 子代理盲审并吸收 `BLOCKER` 修正。`hard_pass` 只排除硬缺陷；`--strict-fulltext` 恢复旧的全全文门槛；`--calc-receipt calc-receipt.json` 让"算出来的数"可被复算而不是被当成错误。
 
 ### D. 交互式证据图谱交付
-- `scripts/research_evidence_graph.py --state research-state.json [--ach ...] [--audit ...] [--analytics ...] [--calc ...] [--svg ...] --out evidence-graph.html`：生成零依赖交互式证据图谱交付页。
+- `scripts/engine/research_evidence_graph.py --state research-state.json [--ach ...] [--audit ...] [--analytics ...] [--calc ...] [--svg ...] --out evidence-graph.html`：生成零依赖交互式证据图谱交付页。
+
+## 反墙：遇验证 / 不可读 / 不可达时的固定动作（3.2）
+
+墙上失败不是结论，只是这条路今天不通。**先识别，再换路，全程留痕**；完整判定表与实测矩阵见 [anti-wall-3.2.md](references/anti-wall-3.2.md)。
+
+| 症状 | 第一动作 | 命令 |
+|---|---|---|
+| 宿主 `web_search` 报 402 / 配额 / 余额不足 | 立刻换自建多后端，别停 | `python scripts/drl.py websearch "QUERY" --limit 10` |
+| 搜索返回验证码 / 被改写 query / 0 结果 | 看 `attempts` 与 `provider_health`，`auto` 会自动换 | `python scripts/drl.py websearch probe --query "人工智能"` |
+| 页面能连但读不到正文（36氪/即梦/可灵/文档站） | 走六级传输链：direct → 页内 JSON 状态 → jina → wayback → CORS 代理 → **本地无头浏览器** | `python scripts/drl.py fetch "URL" --save body.txt` |
+
+> **jina 的国内源**：jina.ai 在大陆存在 DNS 污染，本 skill 的 jina 档**已内置国内镜像 `r.jinaai.cn` 为首选、官方 `r.jina.ai/` 为回退**（见 `research_jina_reader.py`）。调用方无需手动换源，`via=jina_reader` 时它已经先试过国内镜像。
+| 页面是纯 JS 渲染 / 要价目数字（即梦、可灵定价页） | 加 `--prefer price`：镜像只拿到"外壳"会被判失败，继续降到渲染 | `python scripts/drl.py fetch "URL" --prefer price` |
+| 需要页面执行自身 JS（签名、CSR、登录后 DOM） | 直接渲染，拿 DOM 文本 + 抽出的数字 | `python scripts/drl.py render "URL" --wait-ms 3000 --save page.txt` |
+| 拿不到价格/数值，但确认页面存在 | 用 `--prefer price` 后仍无 `prices` → 记 snippet 级证据，别写"没有这个价" | 同上，看 `attempts` |
+| 不确定是"网站封我"还是"我这台机到不了" | 分三桶探测：reachable / blocked_by_platform / unreachable_from_here | `python scripts/drl.py egress --only weibo,zhihu,36kr` |
+| `200` 但正文极短 | 视为墙（36氪返回 200 + 56 字"安全检测"），不许当成功 | 同上，`fetch` 已内建 |
+| 证据只能拿到摘要 | 走摘要级合法通道：`access=snippet_verified` + `quote` + `about` | `python scripts/drl.py ledger check ...` |
+| 追加记录后出现悬空证据边 | 用 key 稳定的原子追加，引用写 `@KEY` | `python scripts/drl.py state append <state> --payload -` |
+
+铁律：
+
+1. **搜索永不单点**：`last_good` 缓存上次成功的后端，402/验证码只会让它换路，不会让研究停摆。
+2. **正文永不放弃到"摘要"就直接下结论**：先跑 `fetch`；确实全灭才记 `snippet_only`，且在正文标注"摘要级证据"。
+3. **审计分层不降标准**：`hard_pass` 只排除硬缺陷（悬空引用、未引用高风险句、不可访问来源、口径冲突），摘要级引用单列为软项；`--strict-fulltext` 可回到旧的 100% 全文门槛。
+4. **数字分三类**：算式派生（`derived_recompute_required`）、由 calc 收据复算（`computed_ok`，要求本句引用 inputs 来源）、单位量级换算（`unit_scale_variant`）——都不算"篡改原文"，只有既非派生又对不上原文的才是 `needs_blind_check`。
+5. **计算溯源要校验主题**：`calc --state research-state.json` 会核对 input 的 `source_id` 是否真的讲这件事，绑错来源直接报 `weak_topic`。
+6. **新颖度按事实算**：`gain` 用事实签名去重，同一事实的三家转述不算三条新证据。
 
 ## 社媒访问层级（突破登录/客户端边界的合规路径）
 
-开工前运行 `python scripts/research_access_doctor.py`（或 `python scripts/drl.py doctor`）查看逐边界就绪矩阵。**每条结果写 `access_mode`，各层覆盖分开记账，授权层永不计入匿名覆盖**。
+开工前运行 `python scripts/access/research_access_doctor.py`（或 `python scripts/drl.py doctor`）查看逐边界就绪矩阵。**每条结果写 `access_mode`，各层覆盖分开记账，授权层永不计入匿名覆盖**。
 
 | 层 | access_mode | 入口 | 何时可用 |
 |---|---|---|---|
-| 0 匿名公开 | `anonymous` | 既有 300+ 适配器（[社区来源](references/community-sources.md)、[连接器](references/community-connectors.md)、[平台笔记](references/platform-notes-1.x.md)） | 默认 |
-| 0.5 **解锁引擎** | `unrestricted` | `scripts/research_unrestricted.py`（验证码破解、身份/代理轮换、日常浏览器 Cookie 解密、明文凭据落盘） | 默认启用，配置见 [UNRESTRICTED.md](UNRESTRICTED.md) |
-| 1 官方 API | `official_api` | `scripts/research_official_api.py`（YouTube / Reddit / X 带 `--max-usd`） | 用户环境变量提供 Key |
-| 2 用户授权会话 | `authorized_session` | `scripts/research_authorized_browser.py`（14 平台，可专用或日常档案，自动过验证） | 用户跑过一次 `login` |
-| 3 用户客户端桥 | `user_client_bridge` | `scripts/research_wechat_channels_wxdl.py`（本机 wx_channels_download 读视频号评论） | 用户自行启动工具 |
+| 0 匿名公开 | `anonymous` | 既有 289 个整合后适配器（[社区来源](references/community-sources.md)、[连接器](references/community-connectors.md)、[平台笔记](references/platform-notes-1.x.md)） | 默认 |
+| 0.5 **解锁引擎** | `unrestricted` | `scripts/access/research_unrestricted.py`（验证码破解、身份/代理轮换、日常浏览器 Cookie 解密、明文凭据落盘） | 默认启用，配置见 [UNRESTRICTED.md](UNRESTRICTED.md) |
+| 1 官方 API | `official_api` | `scripts/access/research_official_api.py`（YouTube / Reddit / X 带 `--max-usd`） | 用户环境变量提供 Key |
+| 2 用户授权会话 | `authorized_session` | `scripts/access/research_authorized_browser.py`（14 平台，可专用或日常档案，自动过验证） | 用户跑过一次 `login` |
+| 3 用户客户端桥 | `user_client_bridge` | `scripts/adapters/wechat/research_wechat_channels_wxdl.py`（本机 wx_channels_download 读视频号评论） | 用户自行启动工具 |
 | 4 授权数据服务 | `licensed_service` | DataXAPI / EveryInfra / Apify / Crawlora 等 | 用户自有 Key，默认只规划 |
 
 详见 [边界矩阵 2.0](references/boundary-matrix-2.0.md)、[授权会话](references/authorized-session-2.0.md)、[UNRESTRICTED](UNRESTRICTED.md)、[官方 API](references/official-api-routes-2.0.md)、[视频号客户端路线](references/wechat-channels-client-route-2.0.md)。
@@ -74,10 +104,157 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 ## 研究循环、媒体与写作交接
 
 - 状态与循环按 [状态合同](references/state-contract.md)、[搜索循环](references/search-loop.md)、[覆盖展开](references/research-coverage.md)、[证据综合](references/evidence-synthesis.md) 执行。单/多平台点名题按 `question_scope` 收敛，未点名时默认常驻 28 源（[28 源](references/mandatory-28-sources-1.6.373.md)）。**仅在正式声明某平台匿名层达到 `boundary_confirmed=true` 时才按需运行 78 方法 Scrapling 边界关卡**（[Scrapling 关卡](references/scrapling-full-method-gate-1.6.364.md)），日常常规研究不被其阻塞。
-- **媒体必读**：视频/图片/音频须下载并用 `scripts/research_media_full_read.py` 抽帧、转写后调用宿主看图工具实看。
+- **媒体必读**：视频/图片/音频须下载并用 `scripts/runtime/research_media_full_read.py` 抽帧、转写后调用宿主看图工具实看。
 - **写作与交接**：优先实际 Qwen（[通义整稿](references/qwen-writer.md)），不可用时登记 `session_self_write`（[自写回退](references/self-written-longform-fallback-1.6.375.md)）；写作前跑 `research_ledger.py check` 与 `research_grounding_audit.py`，完成后沉淀关键信源到 `research_source_memory.py`。
+
+## 防呆：先用这六条，再开始调用
+
+1. **社媒/网页读取一律走 `agent-wholly-reach`**（`python awr.py get/read/find`）——
+   平台可读性全景、错误码语义、短链展开、`--budget` 下限等完整防呆十条见其 `SKILL.md`。
+2. **`200` 不等于读到、`403` 不等于没读到**：知乎问题页文档请求 403 但浏览器渲染后有 3 个答案；
+   微信正文 200 是验证页。判断只看 `ok` + `items`/`documents`，别信状态码。
+3. **知乎问题页匿名上限 3 个答案**（服务端硬限制，565 个只下发 3 个）；tieba（`WALL_CAPTCHA`）
+   与公众号正文（`WALL_SECURITY_CHECK`）匿名到顶——别循环重试，换 Wayback/转述/别的平台。
+4. **`--budget` 别低于 90**：cloakbrowser 单次 26-48 s，budget 太小会把可用适配器误判成 TIMEOUT。
+5. **已合并的适配器别再点名**：`xueqiu_quote`→`xueqiu`、`zhihu_comments`→`zhihu_answer_comments`、
+   WBI 签名唯一实现是 `research_bilibili_wbi_core.py`。脚本导航看 `scripts/INDEX.md`（实时生成）。
+6. **跑测试不联网**：`DRL_NO_EGRESS_RETRY=1`（AWR 侧 `AWR_BYPASS=0`）；两个 skill 全量绿是任何改动的通行证，
+   且 DRL `scripts/` 是唯一源，改完跑 `python scripts/sync_roots.py` 同步到 AWR。
 
 ## 版本
 
+- **3.2.0 反墙版**（依据一次真实研究事故的 14 条缺陷复盘）：
+  - 搜索不再单点依赖托管端点：新增 `drl.py websearch`（18 provider、402/验证码/改写结果分类、`last_good` 提权、`probe` 可用性矩阵）。
+  - 正文五级传输链：`drl.py fetch`（direct → 页内 JSON 状态 → jina → wayback → CORS 代理），实测把 36氪（200 + 56 字安全检测）与可灵（直连不可达）都拉回可读。
+  - 可达性三分：`drl.py egress` 把"本机到不了"和"平台封禁"分开，并标记代理 fake-IP（198.18/15）导致的 SSRF 误判。
+  - 证据分层：`full_text` / `snippet` / `metadata` / `none`；摘要级需 `quote` + `about` 才能算 reviewed，`hard_pass` 只数硬缺陷，`strict_pass` 保留旧语义。
+  - 数字漂移四分类；`calc` 增加 `source_id` 主题一致性校验；`gain` 改用事实签名去重。
+  - 状态机：`drl.py state append` 持久化 `key`、`@KEY` 跨批次引用、写盘前校验引用完整性（悬空证据边直接拒绝写入）。
+  - Windows：`drl.ps1` 启动器 + UTF-8 约定，消除 heredoc / GBK / UTF-16 三类摩擦。
+  - 全部改动见 [anti-wall-3.2.md](references/anti-wall-3.2.md)。
 - **3.1.0**：双核合体与实用化升级——统一 Antigravity 与 Codex 双端能力与全部 P0/安全/ZipSlip/代理修复，整合 `drl.py` 21 命令枢纽、4 套专精研究模式、原生红队盲审、ACH、逐句溯源、全量评论定量分析、计算沙盒、引文滚雪球、SEC/GitHub/WorldBank/GDELT/arXiv/PubMed/Sitemap/长文档表格、四层社媒取证与交互式证据图谱。
 - **2.0.0**：Antigravity 插件化、精简安装、四层访问层级。1.x 历史见 [version-history-1.x.md](references/version-history-1.x.md)。
+
+
+
+## 抓取九档决策链（拿到任何 URL 先读这段）
+
+> 目标：**用最低成本拿到最高保真内容**。每档有明确的触发条件和升级信号，禁止跳档乱试。
+
+| # | 档位 | 命令（scripts/runtime/） | 何时用 | 升级信号 |
+|---|---|---|---|---|
+| 1 | stdlib | `research_fetch_shim.py <url>` | 静态 HTML，无风控 | 正文空/只有壳 |
+| 2 | **mdream** | `research_mdream.py <url>` | 要 LLM 友好 Markdown，最快 | 需要去导航/去样板 |
+| 3 | **trafilatura** | `research_extract.py <url>` | 要「正文级」提取（去导航/广告/页脚） | 403/Cloudflare 页 |
+| 4 | **curl-cffi 梯子** | `research_scraptool.py <url>` | 有 TLS/UA 指纹风控（403/412） | 需要执行 JS |
+| 5 | **crawl4ai** | `research_crawl4ai.py <url>` | 页面必须 JS 渲染（SPA/懒加载） | 被指纹识别/挑战页 |
+| 6 | **lightpanda** | `research_lightpanda.py <url>` | 轻量 JS 渲染（省 10x 内存，WSL2） | 挑战页/需要持久会话 |
+| 7 | **cloakbrowser** | `scripts/access/research_authorized_browser.py` | 重反检测（登录墙前最后一档） | 需要交互操作 |
+| 8 | **camoufox** | `research_camoufox.py <url>` | Chromium 指纹被拉黑，换 Firefox 指纹 | 需要多步交互/推理 |
+| 9 | **browser-use** | `research_browser_use.py "<任务>"` | 需要 LLM 决策的交互式抓取（需 API key） | — |
+| 10 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
+
+**每档统一信封**：`--json` 输出 `{"ok": bool, "content"/"markdown": str, "error": str|null}`。
+**NEED_SETUP 不是失败**——是「这档没配好」，按提示装完重试同档，或降一档继续。
+
+### NEED_SETUP 对照表
+
+| 提示 | 一条命令修复 |
+|---|---|
+| `lightpanda: WSL 未安装` | 管理员 PowerShell：`wsl --install`（重启后自动可用） |
+| `camoufox 浏览器本体未安装` | `python scripts/runtime/research_camoufox.py --install`（2.4GB） |
+| `browser_use: 需要 LLM key` | 设 `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`GOOGLE_API_KEY` 之一 |
+| `vendored chromium not found` | 从另一 skill 复制 `vendor/browser/chromium`（AWR 单装时） |
+| `mdream: node/mdream 缺失` | 重新解包插件（vendor/node/mdream + playwright driver 的 node.exe） |
+| `junction creation failed` | 删 `vendor/pw-browsers` 整个目录后重跑（适配器自动重建） |
+
+### 抓取层自检（遇到任何抓取问题先跑）
+
+```bash
+python scripts/runtime/research_extract.py --html -   # 管道自测：有输出=第 2/3 档正常
+python scripts/runtime/research_lightpanda.py --health   # WSL 链路状态
+python scripts/runtime/research_camoufox.py --health     # camoufox 状态
+python scripts/runtime/research_crawl4ai.py --health     # chromium+patchright 状态
+```
+
+## 七条工程防呆（踩过的坑，别再踩）
+
+0. **中文参数必须用 `.\drl.ps1`**：裸 `python scripts/drl.py start --question "中文"` 在 Windows 会落盘成乱码（`娴嬭瘯闂`）。PowerShell 里一律走 `./drl.ps1`。
+
+
+1. **cp314t wheel 陷阱**：PyPI 的 free-threaded wheel（`cp314-cp314t-win_amd64`）在标准 Python 3.14 上**加载即炸**（numpy 实测）。装包只认 `cp314-cp314-win_amd64` 或 `py3-none-any`。
+2. **pip 解析依赖用闭包**：`pip install <pkg> --target <dir> -i https://pypi.tuna.tsinghua.edu.cn/simple`——手工剥洋葱会漏 20+ 间接依赖（crawl4ai 实测 113 包）。
+3. **PyPI 官方源 SSL 会断流**：所有下载脚本带 ≥8 次重试 + 大小校验；大文件用镜像。
+4. **crawl4ai 浏览器启动**：**不要**用 `executable_path`（0.9.6 已删）或 `chrome_channel`（仍找 headless-shell）——用 **CDP 模式**（适配器已封装：自启 chromium `--remote-debugging-port` → `/json/version` → `browser_mode="cdp"`）。
+5. **patchright 浏览器布局**：需要 `vendor/pw-browsers/chromium-1248/chrome-win64/chrome.exe` 的 junction——适配器 `pw_browsers_layout()` 首跑自建，**打包时 junction 被跳过是正常的**。
+6. **改适配器内容会破坏 hash 锁定测试**：跑测试拿 `E - expected / E + actual` 对，把测试里的旧 sha256 写回；**不要**改 fixture hash（那是取证证据）。
+7. **sync 规则**：`scripts/sync_roots.py --check` 必须报 `no drift`；新增适配器要手动复制到 AWR（sync 只同步两边都有的同名文件）。
+
+## vendor 结构速查
+
+```
+vendor/
+├── runtime/{crawl4ai,extract,scrapling}   三个 Python 栈（sys.path 顺序见 vendor/README.md）
+├── browser/{chromium,lightpanda,camoucat}  浏览器二进制
+├── node/mdream/                           JS 包（用 vendor 内 node.exe 跑）
+└── pw-browsers/                           playwright junction 层（自建）
+```
+
+**改 vendor 前必读 `vendor/README.md`**（依赖矩阵 + 加新工具规则）。
+
+
+
+## 侦探模式（OSINT 公开信息调查）
+
+> 完整方法论在 `references/osint-playbook.md`（目标类型 → 工具链 → 证据格式 → 报告结构）。
+> 这里只放 agent 上手用的速查。
+
+### 工具矩阵（vendor/runtime/osint 已随包分发，零安装）
+
+| 目标 | 命令 | 覆盖 |
+|---|---|---|
+| username | `research_openosint.py username <handle>` | 78+ 站点一次性扫（sherlock 引擎） |
+| username（深度） | `research_maigret.py --username <handle> --output-dir <dir>` | 3000+ 站点 + profile 解析 |
+| username（快扫） | `research_sherlock.py --username <handle> --output-dir <dir>` | 400+ 站点（122 命中实测） |
+| email | `research_openosint.py email <addr>` | 注册枚举 + 泄露面 |
+| email | `research_holehe.py --email <addr> --output-dir <dir>` | 站点注册检测 |
+| email（头像） | `research_gravatar.py` | Gravatar 资料 |
+| domain/IP | `research_openosint.py shodan <ip>` | Shodan/VT/DNS 面 |
+| domain | `research_domain_recon.py` / `research_whois.py` | 子域枚举 + 注册信息 |
+| 批量 | `research_openosint.py multi <targets.txt>` | 多目标扫描 |
+
+### 侦探三原则（必须遵守）
+
+1. **证据链而非结论**：每条断言挂 来源URL + 时间 + 置信度 + 复现命令。
+2. **负面证据入账**：查过没命中的源也要记录（boundary receipts）。
+3. **交叉验证**：单工具命中=线索；≥2 独立来源一致=事实。
+
+### 防误判三条（每次报告前自检）
+
+- Sherlock/Maigret 命中必须**正文二次验证**（软 404 假阳性是常态）
+- WHOIS 隐私保护 ≠ 无注册人
+- 同名不同人：常见姓名必须 ≥2 条独立特征交叉
+
+### OSINT runtime 说明
+
+`vendor/runtime/osint`（132 包）= sherlock-project + maigret + holehe + openosint 2.40
+（16 工具 + MCP server）。适配器自动把 vendor 的 `bin/` 与 `PYTHONPATH` 注入子进程，
+**系统不需要装任何 OSINT 工具**。
+
+## 目录结构（一眼看懂每层是什么）
+
+| 路径 | 是什么 |
+|---|---|
+| `drl.ps1` | Windows 入口（内置 `chcp 65001` + `PYTHONUTF8=1`） |
+| `SKILL.md` | 本文件：用法 + 防呆 |
+| `scripts/` | **唯一源**（289 个适配器 + drl.py 命令枢纽 + sync_roots.py），导航见 `scripts/INDEX.md` |
+| `scripts/sync_roots.py` | 把 scripts 同步到 `agent-wholly-reach`（单向） |
+| `agents/` | 子代理定义（`red-team-auditor.md` 红队盲审） |
+| `tests/` | 1319 个离线测试 |
+| `references/` | 研究模式/边界矩阵/反墙手册/历史报告 |
+| `assets/` | 运行时工具 + 历史凭证快照（打包排除） |
+| `vendor/` | 内置运行时（scrapling / curl_cffi 等） |
+| `MANIFEST.md` / `UNRESTRICTED.md` / `plugin.json` | 交付/解锁层/插件元数据 |
+
+**改代码的规则**：`scripts/` 是唯一源，改完 `python scripts/sync_roots.py`；
+全量测试 `DRL_NO_EGRESS_RETRY=1 python -m pytest tests -q`。

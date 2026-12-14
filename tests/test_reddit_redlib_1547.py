@@ -1,7 +1,7 @@
 import argparse, importlib.util, json, sys, tempfile, unittest
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
-spec=importlib.util.spec_from_file_location("research_reddit_redlib",S/"research_reddit_redlib.py")
+spec=importlib.util.spec_from_file_location("research_reddit_redlib",_paths.find_script(S, "research_reddit_redlib.py"))
 m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
 
 class RedditRedlibTests(unittest.TestCase):

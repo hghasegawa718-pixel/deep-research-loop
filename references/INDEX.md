@@ -2,6 +2,9 @@
 
 活跃文档共 63 篇；其余 512 篇 1.x 历史回执文档已归档至 `references/archive/`。
 
+## 3.2 反墙（验证 / 不可读 / 不可达）
+- [anti-wall-3.2.md](./anti-wall-3.2.md) — 墙的识别信号、搜索多后端回退、正文五级传输链、平台降级表、证据分层、实测矩阵
+
 ## 3.0 极高强度研究引擎
 - [adversarial-verification-3.0.md](./adversarial-verification-3.0.md)
 - [breadth-and-depth-3.0.md](./breadth-and-depth-3.0.md)

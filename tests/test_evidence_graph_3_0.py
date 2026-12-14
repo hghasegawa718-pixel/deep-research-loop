@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "research_evidence_graph.py"
+SCRIPT = _paths.find_script(ROOT / "scripts", "research_evidence_graph.py")
 
 
 def test_evidence_graph_generates_self_contained_html(tmp_path):

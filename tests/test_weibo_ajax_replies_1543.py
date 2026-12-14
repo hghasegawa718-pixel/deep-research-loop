@@ -8,7 +8,7 @@ import research_weibo_comments as W
 
 class WeiboAjaxReplyTests(unittest.TestCase):
     def test_help_advertises_ajax_reply_roots(self):
-        out = subprocess.run([sys.executable, str(SCRIPTS / "research_weibo_comments.py"), "--help"],
+        out = subprocess.run([sys.executable, str(_paths.find_script(SCRIPTS, "research_weibo_comments.py")), "--help"],
                              capture_output=True, text=True).stdout
         self.assertIn("--ajax-reply-roots", out)
         self.assertIn("--ajax-reply-pages", out)

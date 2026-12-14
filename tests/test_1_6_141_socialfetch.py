@@ -25,7 +25,7 @@ class Release1141Tests(unittest.TestCase):
         self.assertIn('text',post['payload']['data'])
 
     def test_adapter_encoding_and_proxy(self):
-        src=(ROOT/'scripts/research_socialfetch.py').read_text(encoding='utf-8')
+        src=(_paths.find_script(ROOT, "scripts/research_socialfetch.py")).read_text(encoding='utf-8')
         self.assertIn('PYTHONIOENCODING',src)
         self.assertIn('utf-8',src)
         self.assertIn('"--proxy"',src)

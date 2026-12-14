@@ -30,7 +30,25 @@ description: "独立盲审与红队反证代理：在不看主研究代理推理
 
 ## 输出格式
 
+**先把完整报告写入文件，再回短消息。**
+
+```bash
+# 完整报告（JSON）写到被审任务目录下：
+<task_dir>/red-team-audit-r<N>.json
+```
+
+实测教训：两次红队代理在"把 18 条 findings 拼成一条超长消息"时崩掉，没留任何 closing message——但产出其实已经完整写在文件里，主代理是靠翻目录才找回来的。所以：
+
+1. 先 `write` 完整 JSON 到 `<task_dir>/red-team-audit-r<N>.json`（文件名带轮次，避免覆盖）
+2. 然后把 closing message 压到 **≤200 字**：verdict + 每条 BLOCKER 一句话 + 文件路径
+3. 绝不把完整 JSON 塞进 closing message
+
+这样即使消息通道出问题，报告也不会丢。
+
+## 报告结构
+
 输出结构化审查报告（JSON 或 Markdown 表格均可），包含：
 - `verdict`: `pass` | `revise_required` | `major_rework`
 - `findings`: 每条包含 `target_id`（`C001` 或句号）、`severity`（`BLOCKER`/`MODERATE`/`VERIFIED`）、`category`（`counter_evidence`/`citation_drift`/`caliber_mismatch`/`synthesis_overreach`）、`evidence_found`（附真实 URL 或本地路径）、`recommended_fix`。
 - `missing_crucial_tests`: 指出哪一项尚未执行的检索/计算最有可能推翻当前主结论。
+- `new_sources_recorded`: 如果你在审计过程中把新证据记进了账本，列出新分配的 source id（这条极有用：主代理不必重抓）。

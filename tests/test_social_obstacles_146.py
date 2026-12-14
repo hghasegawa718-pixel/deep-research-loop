@@ -47,9 +47,11 @@ class InstagramCommentsTests(unittest.TestCase):
     def test_comments_mode_accepts_instagram(self):
         # The guard now names both platforms; a wrong platform is rejected.
         with mock.patch.object(ytdlp,"bounded_command",return_value={"returncode":2,"stderr":"x"}):
+            # Absolute temp dir: a relative "x" left an empty folder in the skill root and
+            # made test_hygiene_3_1::test_no_stray_junk_at_skill_root fail on reruns.
             code=ytdlp.main(["--mode","comments","--platform","tiktok",
                              "--url","https://www.tiktok.com/@tiktok/video/6718335390845095173",
-                             "--output-dir","x"])
+                             "--output-dir",tempfile.mkdtemp()])
         self.assertEqual(code,2)
 
     def test_platform_detection(self):

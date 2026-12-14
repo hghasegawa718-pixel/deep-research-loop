@@ -8,9 +8,9 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
-ACH_SCRIPT = SCRIPTS_DIR / "research_ach.py"
-AUDIT_SCRIPT = SCRIPTS_DIR / "research_grounding_audit.py"
-GAIN_SCRIPT = SCRIPTS_DIR / "research_info_gain.py"
+ACH_SCRIPT = _paths.find_script(SCRIPTS_DIR, "research_ach.py")
+AUDIT_SCRIPT = _paths.find_script(SCRIPTS_DIR, "research_grounding_audit.py")
+GAIN_SCRIPT = _paths.find_script(SCRIPTS_DIR, "research_info_gain.py")
 
 
 def _run(script: Path, *args: str) -> tuple[int, dict]:
@@ -364,9 +364,12 @@ def test_info_gain_and_stagnation(tmp_path: Path) -> None:
         "task": {"question": "测试信息增益", "as_of": "2026-01-01", "phase": "researching"},
         "questions": [],
         "sources": [
-            {"id": "S001", "title": "一手A", "url": "https://a.example", "access": "opened", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1"},
-            {"id": "S002", "title": "转述A1", "url": "https://a1.example", "access": "snippet_only", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1"},
-            {"id": "S003", "title": "转述A2", "url": "https://a2.example", "access": "opened", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1"},
+            # fact_key marks these three as one fact seen three ways. Without it the
+            # fact-signature heuristic sees three different titles and (correctly)
+            # refuses to call them duplicates — the semantic judgement is the ledger's job.
+            {"id": "S001", "title": "一手A", "url": "https://a.example", "access": "opened", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1", "fact_key": "fact_a"},
+            {"id": "S002", "title": "转述A1", "url": "https://a1.example", "access": "snippet_only", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1", "fact_key": "fact_a"},
+            {"id": "S003", "title": "转述A2", "url": "https://a2.example", "access": "opened", "content": "valid", "origin_family": "fam_a", "measurement_family": "meas_1", "fact_key": "fact_a"},
         ],
         "claims": [
             {"id": "C001", "kind": "fact", "decision": "supported", "text": "某事实", "evidence": [{"source_id": "S001", "relation": "supports", "reviewed": True}]}

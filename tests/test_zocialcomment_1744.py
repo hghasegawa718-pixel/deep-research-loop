@@ -1,7 +1,7 @@
 import argparse, importlib.util, json, sys, tempfile, unittest
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
-spec=importlib.util.spec_from_file_location("research_zocialcomment_comments",S/"research_zocialcomment_comments.py")
+spec=importlib.util.spec_from_file_location("research_zocialcomment_comments",_paths.find_script(S, "research_zocialcomment_comments.py"))
 z=importlib.util.module_from_spec(spec);sys.modules[spec.name]=z;spec.loader.exec_module(z)
 
 def args(**kw):

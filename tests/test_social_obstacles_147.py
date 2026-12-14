@@ -31,7 +31,7 @@ class XhsApiTests(unittest.TestCase):
         self.assertEqual(xapi.classify_error(Exception("no login -101")), ("session_required", "platform_login_boundary"))
 
     def test_no_user_cookie_claims(self):
-        s = (SCRIPTS / "research_xhs_api.py").read_text(encoding="utf-8")
+        s = (_paths.find_script(SCRIPTS, "research_xhs_api.py")).read_text(encoding="utf-8")
         self.assertIn("generate_a1", s)
         self.assertIn("login_activate", s)
         self.assertIn("get_note_by_id", s)
@@ -61,7 +61,7 @@ class XhsApiTests(unittest.TestCase):
 
 class InstagramArgTests(unittest.TestCase):
     def test_no_instagram_comments_arg(self):
-        s = (SCRIPTS / "research_video_ytdlp.py").read_text(encoding="utf-8")
+        s = (_paths.find_script(SCRIPTS, "research_video_ytdlp.py")).read_text(encoding="utf-8")
         self.assertNotIn("f\"instagram:comments={args.comment_limit}\"", s)
         self.assertIn("1675002", s)
         self.assertIn("app_id", s)

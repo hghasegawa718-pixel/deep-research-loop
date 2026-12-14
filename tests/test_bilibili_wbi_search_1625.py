@@ -3,7 +3,7 @@ from pathlib import Path
 # Redirect the stale historical work-copy path to the shipped scripts dir.
 BASE = (Path(__file__).resolve().parents[1] / 'scripts').resolve()
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, BASE / (name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, _paths.find_script(BASE, name + '.py'))
     mod = importlib.util.module_from_spec(spec); sys.modules[spec.name] = mod
     spec.loader.exec_module(mod); return mod
 m = load('research_bilibili_wbi_search')

@@ -308,7 +308,7 @@ def test_cli_entrypoints_emit_valid_json(tmp_path: Path):
         encoding="utf-8",
     )
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS_DIR / "research_calc_sandbox.py"), "--spec", str(spec_path), "--output-dir", str(tmp_path / "o")],
+        [sys.executable, str(_paths.find_script(SCRIPTS_DIR, "research_calc_sandbox.py")), "--spec", str(spec_path), "--output-dir", str(tmp_path / "o")],
         capture_output=True,
         text=True,
         encoding="utf-8",

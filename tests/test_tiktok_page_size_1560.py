@@ -1,7 +1,7 @@
 from pathlib import Path
 import importlib.util, unittest
 SCRIPTS=Path(__file__).resolve().parents[1]/'scripts'
-spec=importlib.util.spec_from_file_location('research_tiktok_comments_1560',SCRIPTS/'research_tiktok_comments.py')
+spec=importlib.util.spec_from_file_location('research_tiktok_comments_1560',_paths.find_script(SCRIPTS, "research_tiktok_comments.py"))
 mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 class TestTiktokPageSize(unittest.TestCase):
  def test_default_and_validation_allow_upstream_50(self):

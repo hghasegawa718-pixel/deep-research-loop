@@ -151,7 +151,7 @@ def test_drl_start_and_workbench_hint():
     with tempfile.TemporaryDirectory() as tmp:
         missing = Path(tmp) / "missing.sqlite"
         proc_wb = subprocess.run(
-            [sys.executable, str(SCRIPTS / "research_workbench.py"), "ensure", "--db", str(missing)],
+            [sys.executable, str(_paths.find_script(SCRIPTS, "research_workbench.py")), "ensure", "--db", str(missing)],
             capture_output=True, text=True, encoding="utf-8",
         )
         assert proc_wb.returncode == 2
@@ -226,7 +226,7 @@ def test_ledger_check_accepts_both_positional_and_flag_state():
         state_file = task_dir / "research-state.json"
         for argv in ([str(state_file)], ["--state", str(state_file)]):
             proc = subprocess.run(
-                [sys.executable, str(SCRIPTS / "research_ledger.py"), "check", *argv],
+                [sys.executable, str(_paths.find_script(SCRIPTS, "research_ledger.py")), "check", *argv],
                 capture_output=True, text=True, encoding="utf-8", check=True,
             )
             j = json.loads(proc.stdout)

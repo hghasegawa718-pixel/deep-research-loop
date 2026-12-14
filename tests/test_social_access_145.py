@@ -1,5 +1,6 @@
 """Offline checks for 1.4.5 social access fixes."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -54,8 +55,10 @@ class InstagramYtdlpTests(unittest.TestCase):
         )
 
     def test_instagram_search_rejected(self):
+        # Absolute temp dir: a relative "x" leaked an empty folder into the skill root
+        # and made test_hygiene_3_1::test_no_stray_junk_at_skill_root fail on reruns.
         code = ytdlp.main(["--search-query", "cats", "--platform", "instagram",
-                           "--output-dir", "x"])
+                           "--output-dir", tempfile.mkdtemp()])
         self.assertEqual(code, 2)
 
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 SKILL = Path(__file__).resolve().parents[1]
-SCRIPT = SKILL / "scripts" / "research_douyin_abogus.py"
+SCRIPT = _paths.find_script(SKILL / "scripts", "research_douyin_abogus.py")
 SIGNER = SKILL / "assets" / "douyin-abogus-1.6.125"
 
 

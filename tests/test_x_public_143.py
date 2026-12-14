@@ -191,7 +191,7 @@ class XPublicTests(unittest.TestCase):
 
 
     def test_default_page_budget_is_20(self):
-        out = subprocess.run([sys.executable, str(SCRIPTS / "research_x_public.py"), "--help"],
+        out = subprocess.run([sys.executable, str(_paths.find_script(SCRIPTS, "research_x_public.py")), "--help"],
                              capture_output=True, text=True).stdout
         self.assertIn("--pages", out)
         self.assertIn("timeline/conversation", out)

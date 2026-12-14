@@ -35,7 +35,8 @@ class AgentReachJina1669(unittest.TestCase):
         self.assertIn(f"{digest}  wheels/agent_reach-1.6.1-py3-none-any.whl", sums)
 
     def test_installer_checks_patch(self):
-        source = (HERE.parent / "scripts/research_agent_reach_setup.py").read_text(encoding="utf-8")
+        source = (_paths.find_script(Path(__file__).resolve().parents[1] / "scripts",
+                          "research_agent_reach_setup.py")).read_text(encoding="utf-8")
         self.assertIn("def installed_agent_reach_patch", source)
         self.assertIn("jina_patch_reinstall_failed", source)
 

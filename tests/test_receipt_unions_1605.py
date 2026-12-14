@@ -5,7 +5,7 @@ from pathlib import Path
 BASE = (Path(__file__).resolve().parents[1] / 'scripts').resolve()
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, BASE / (name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, _paths.find_script(BASE, name + '.py'))
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)

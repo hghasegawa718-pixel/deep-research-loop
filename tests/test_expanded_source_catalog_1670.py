@@ -21,7 +21,7 @@ class ExpandedSourceCatalog1670(unittest.TestCase):
         for row in data["categories"]:
             self.assertFalse(row["complete"])
             for adapter in row["adapters"]:
-                self.assertTrue((SCRIPTS / adapter).is_file(), adapter)
+                self.assertTrue(_paths.find_script(SCRIPTS, adapter).is_file(), adapter)
 
     def test_social_routes_links_expanded_catalog(self):
         data = json.loads((HERE.parent / "assets/social-routes.json").read_text(encoding="utf-8"))

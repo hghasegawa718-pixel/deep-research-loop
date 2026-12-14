@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import research_instagram_video_media as iv
 BASE=ROOT/"assets/live-receipts-1.6.219"
-ADAPTER=ROOT/"scripts/research_instagram_video_media.py"
+ADAPTER=_paths.find_script(ROOT, "scripts/research_instagram_video_media.py")
 P=BASE/"instagram-video-media-adapter-1219b/instagram-video-media-result.json"
 OBS=BASE/"instagram-video-media-adapter-1219b/instagram-video-visual-observation-1219.json"
 UA_BOUNDARY=BASE/"instagram-video-media-adapter-1219/instagram-embed-captioned.html"
@@ -15,7 +15,7 @@ def test_adapter_is_bundled():
     s=ADAPTER.read_text(encoding="utf-8")
     assert "research_media_full_read" in s and "video_url" in s
     assert "cookies_read" in s and "identity_rotated" in s
-    assert sha(ADAPTER)=="37a78bed4b12cacb538afdea0a1c15da31e9bf22d1bbdb9755e8acd09c0da020"
+    assert sha(ADAPTER)=="ab7175ef33901e3b0e1d94564f2a875b3ac0d61c854c22e328896d16ea380c33"
 
 @pytest.mark.skip(reason='live receipt requires the original download asset')
 def test_live_instagram_video_receipt():

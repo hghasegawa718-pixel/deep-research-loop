@@ -47,7 +47,7 @@ def test_drl_hub_lists_all_commands_and_scripts_exist():
     assert data["ok"] is True
     assert len(data["commands"]) >= 18
     for name, meta in data["commands"].items():
-        assert (SKILL_ROOT / "scripts" / meta["script"]).is_file(), f"missing script for drl {name}: {meta['script']}"
+        assert _paths.find_script(SKILL_ROOT / "scripts", meta["script"]).is_file(), f"missing script for drl {name}: {meta['script']}"
 
 
 def test_native_red_team_agent_and_plugin_manifest():

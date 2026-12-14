@@ -5,7 +5,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 NAME = "research_youtube_invidious_direct_tree"
-spec = importlib.util.spec_from_file_location(NAME, SCRIPTS / f"{NAME}.py")
+spec = importlib.util.spec_from_file_location(NAME, _paths.find_script(SCRIPTS, f"{NAME}.py"))
 m = importlib.util.module_from_spec(spec)
 sys.modules[NAME] = m
 spec.loader.exec_module(m)

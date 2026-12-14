@@ -3,7 +3,7 @@ from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
 
 def load(name):
- spec=importlib.util.spec_from_file_location(name,S/(name+".py"));m=importlib.util.module_from_spec(spec);sys.modules[name]=m;spec.loader.exec_module(m);return m
+ spec=importlib.util.spec_from_file_location(name,_paths.find_script(S, name + ".py"));m=importlib.util.module_from_spec(spec);sys.modules[name]=m;spec.loader.exec_module(m);return m
 
 ad=load("research_adlicio_comments")
 an=load("research_anon_tweet")

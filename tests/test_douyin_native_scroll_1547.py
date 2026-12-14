@@ -1,7 +1,7 @@
 import argparse, importlib.util, json, sys, tempfile, unittest
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
-spec=importlib.util.spec_from_file_location("research_douyin_native_scroll",S/"research_douyin_native_scroll.py")
+spec=importlib.util.spec_from_file_location("research_douyin_native_scroll",_paths.find_script(S, "research_douyin_native_scroll.py"))
 m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
 
 class NativeScrollTests(unittest.TestCase):

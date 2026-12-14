@@ -1,7 +1,7 @@
 import importlib.util,json,sys
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
-spec=importlib.util.spec_from_file_location("research_anon_tweet",S/"research_anon_tweet.py")
+spec=importlib.util.spec_from_file_location("research_anon_tweet",_paths.find_script(S, "research_anon_tweet.py"))
 m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
 import unittest
 

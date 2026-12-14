@@ -1,6 +1,6 @@
 import importlib.util, sys, tempfile, unittest
 from pathlib import Path
-SCRIPT = (Path(__file__).resolve().parents[1] / "scripts" / "research_reddit_gql.py").resolve()
+SCRIPT = (_paths.find_script(Path(__file__).resolve().parents[1] / "scripts", "research_reddit_gql.py")).resolve()
 spec = importlib.util.spec_from_file_location("research_reddit_gql_sort_union", SCRIPT)
 mod = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = mod

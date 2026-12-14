@@ -71,7 +71,7 @@ class MandatorySourcesTests(unittest.TestCase):
 
     def test_qwen_guest_clear_cookie_adapter_is_packaged(self):
         scripts = ROOT / "scripts"
-        self.assertTrue((scripts / "research_qwen_web_guest.py").is_file())
+        self.assertTrue(_paths.find_script(scripts, "research_qwen_web_guest.py").is_file())
         node = scripts / "research_qwen_web_guest.mjs"
         self.assertTrue(node.is_file())
         code = node.read_text(encoding="utf-8")

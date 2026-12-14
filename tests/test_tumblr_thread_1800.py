@@ -1,7 +1,7 @@
 import argparse, importlib.util, json, sys, tempfile, unittest
 from pathlib import Path
 S=Path(__file__).resolve().parents[1]/"scripts"
-spec=importlib.util.spec_from_file_location("research_tumblr_thread",S/"research_tumblr_thread.py")
+spec=importlib.util.spec_from_file_location("research_tumblr_thread",_paths.find_script(S, "research_tumblr_thread.py"))
 t=importlib.util.module_from_spec(spec);sys.modules[spec.name]=t;spec.loader.exec_module(t)
 
 def args(d): return argparse.Namespace(post="https://www.tumblr.com/demo/123456789012",output_dir=d,pages=3,max_depth=2,max_nodes=50,timeout=60)
