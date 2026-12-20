@@ -53,7 +53,7 @@ def _find(name: str):
     hits = list(SCRIPTS.rglob(name))
     return hits[0] if hits else direct
 
-__version__ = "3.1.0"
+__version__ = "3.2.0"
 SCRIPTS = Path(__file__).resolve().parent
 
 COMMANDS: dict[str, tuple[str, tuple[str, ...], str]] = {
@@ -97,6 +97,8 @@ COMMANDS: dict[str, tuple[str, tuple[str, ...], str]] = {
     # Key-stable state appends (no dangling evidence edges)
     "state": ("research_state.py", (), "Atomic state append with persisted keys and reference validation"),
     "record": ("research_record.py", (), "Fetch a URL and record it as a ledger source (quote + full body in one step)"),
+    # Internet detective / lost-media provenance (inspect, compare, wayback, add, report)
+    "detective": ("research_provenance_trace.py", (), "Artifact forensics, image compare, Wayback archaeology & case dossier"),
 }
 
 

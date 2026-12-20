@@ -12,6 +12,9 @@
 - [primary-sources-and-memory-3.0.md](./primary-sources-and-memory-3.0.md)
 - [research-modes-3.0.md](./research-modes-3.0.md)
 
+## 互联网侦探（失传媒体与物证溯源）
+- [internet-detective-playbook.md](./internet-detective-playbook.md) — 蒸馏自《互联网大冒险》7 期：七步循环、六路取证、九条纪律、`detective` 子命令（inspect / compare / wayback / add / report）
+
 ## 2.0 四层访问与边界突破
 - [authorized-session-2.0.md](./authorized-session-2.0.md)
 - [boundary-matrix-2.0.md](./boundary-matrix-2.0.md)

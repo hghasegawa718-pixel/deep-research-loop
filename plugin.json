@@ -1,7 +1,7 @@
 {
   "name": "deep-research-loop",
   "displayName": "Deep Research Loop",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "极高强度证据驱动深度研究引擎：多角色红队盲审、ACH 竞争假说、逐句溯源与口径审计、全量评论定量分析、可复现计算沙盒、学术引文滚雪球、SEC/GitHub/WorldBank/GDELT/arXiv/PubMed 广度深挖、跨任务信源知识库、30+ 社媒四层取证与交互式证据图谱。",
   "author": { "name": "deep-research-loop contributors" },
   "suggestedPrompts": [
