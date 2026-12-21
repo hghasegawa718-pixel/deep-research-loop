@@ -5,9 +5,15 @@ to one copy is invisible to the other, which is exactly the failure `test_script
 exists to catch -- and it caught it three times in one session because "remember to copy
 the file" is not a mechanism.
 
-    python scripts/sync_roots.py --check     # list divergent files, exit 1 if any
-    python scripts/sync_roots.py             # copy DRL -> AWR for every shared file
+    python scripts/sync_roots.py --check     # list divergent files + AWR-only scripts missing in DRL; exit 1 if any
+    python scripts/sync_roots.py             # shared drift: DRL -> AWR; missing AWR-only platform scripts: AWR -> DRL
     python scripts/sync_roots.py --only research_egress_probe.py,research_fetch_shim.py
+
+Architecture (2026-12-21): AWR is the platform-acquisition subset and DRL is the
+research superset. Every AWR script must exist in DRL (the missing ones are
+backfilled AWR -> DRL automatically). Shared files stay DRL-authoritative. Scripts
+that are DRL-only research/writing tools stay in DRL; new platform-acquisition
+scripts added only to DRL must be backfilled to AWR explicitly.
 
 The AWR root is discovered from `AWR_SKILL_DIR`, else the sibling directory, else
 `~/.codex/skills/agent-wholly-reach`.
@@ -68,6 +74,13 @@ def divergent(drl: Path, awr: Path) -> list[str]:
     return [rel for rel in shared if digest(drl_files[rel]) != digest(awr_files[rel])]
 
 
+def awr_only_missing(drl: Path, awr: Path) -> list[str]:
+    """AWR is the acquisition subset: any AWR-only script is missing from DRL."""
+    drl_files = {p.relative_to(drl).as_posix() for p in _all_scripts(drl)}
+    awr_files = {p.relative_to(awr).as_posix() for p in _all_scripts(awr)}
+    return sorted(awr_files - drl_files)
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         try:
@@ -88,18 +101,25 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     names = divergent(DRL_SCRIPTS, awr)
+    subset_missing = awr_only_missing(DRL_SCRIPTS, awr)
     if args.only:
         wanted = {n.strip() for n in args.only.split(",") if n.strip()}
         names = [n for n in names if n in wanted]
+        subset_missing = [n for n in subset_missing if n in wanted]
 
-    if not names:
-        print(f"in sync: {len(list(DRL_SCRIPTS.rglob('*.py')))} shared adapters, no drift")
+    if not names and not subset_missing:
+        print(f"in sync: {len(list(DRL_SCRIPTS.rglob('*.py')))} shared adapters, no drift; AWR subset satisfied")
         return 0
 
     if args.check:
-        print(f"DRIFT ({len(names)}):")
-        for name in names:
-            print(f"  {name}")
+        if names:
+            print(f"DRIFT ({len(names)}):")
+            for name in names:
+                print(f"  {name}")
+        if subset_missing:
+            print(f"AWR-only scripts missing in DRL ({len(subset_missing)}):")
+            for name in subset_missing:
+                print(f"  {name}")
         print("\nfix: python scripts/sync_roots.py")
         return 1
 
@@ -131,6 +151,14 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(source, target)
         print(f"synced {name}")
     print(f"\n{len(names) - len(skipped)} file(s) copied to {awr}")
+    for name in subset_missing:
+        source = awr / name
+        target = DRL_SCRIPTS / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        print(f"backfilled AWR -> DRL: {name}")
+    if subset_missing:
+        print(f"{len(subset_missing)} AWR-only file(s) backfilled into DRL")
     if skipped:
         print(f"{len(skipped)} skipped (AWR newer): {', '.join(skipped)}")
         return 1

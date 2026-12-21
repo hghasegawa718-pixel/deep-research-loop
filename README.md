@@ -14,6 +14,31 @@
 
 `deep-research-loop` 是面向复杂综述、商业尽调、学术技术深潜、事实核查与舆情定量分析的**证据驱动研究循环技能（Agent Skill）**。每轮研究只推进能真正改变结论的证据缺口：用原始一手资料补齐、用可复现计算沙盒测算、用 ACH 竞争假说与独立红队盲审反证，最终输出绑定回执与证伪触发器的深度报告及零依赖交互式证据图谱 HTML。
 
+> **架构定位（2026-12-21）**：`agent-wholly-reach`（AWR）是**平台获取层**；`deep-research-loop`（DRL）内置同一套完整平台获取层（`awr.py` / `awr.ps1` / `agent_wholly_reach/` / 全平台适配器 / `assets/wmn-data.json`），再叠加 ACH、审计、计算、证据图谱、侦探与写作等研究能力。只取数时两套等效；DRL 可直接 `python awr.py get ...`，无需另装 AWR。AWR 是 DRL 获取层的子集，不包含 DRL-only 的研究/写作工具。
+
+## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
+
+**任何任务开始前（先于初始化、检索、取数、抽帧、写报告），Agent 必须先向用户问一句并等待选择：**
+
+> “这次要用 DRL 的哪种研究模式：`forensic` 法证/事实核查、`academic-tech` 学术/技术深潜、`due-diligence` 商业/投研尽调、`opinion-quant` 舆情/社媒定量（可单选或组合）？如果这是公开信息调查/失传媒体溯源，也可加/改走 `detective` 侦探工作线。你希望选哪种？”
+
+- 用户明确选定前不按默认模式开工；若用户本次请求里已经明确指定了模式，可复述确认，不必重复追问。
+- 确认后写下：本轮模式（或组合）、选择理由、启用的工具链与交付门槛；再进入初始化/研究。
+- **换线前先报告并让用户决定**：任务推进中出现新证据、题型变化、当前工具链不适用、需要增加组合或风险/口径改变时，不要静默切换。先向用户说明：①当前模式与已完成工作；②触发换线的事实/证据；③建议换/加哪条模式及原因、将启用哪些工具/提高哪些门槛、哪些既有结论需重核；④其他可选路线与代价；然后问“下一步你决定换哪条模式？”。
+- 用户确认前保留当前模式，并在回复/案卷记 `模式变更待确认`；未经确认不得把旧模式产出按新模式门槛结案。
+- 所有模式都可叠加上述“B站视频逐帧+音频转写”硬规则；模式决定的是研究工具链/证据门槛，不是跳过取证的理由。
+
+## B站视频取证：逐帧细看画面 + 独立转写音频（DRL/AWR 同一硬规则）
+
+> 只要任务涉及B站视频（BV/av/短链/下载文件/录屏/转载/合集），**必须同时做两路取证**：①下载可读视频后**逐帧/高频抽帧截图并逐张看图**；②从同一文件提取音轨做带时间码的转写。只拿到标题、简介、字幕、评论、ASR文本或几张代表帧，都不算读完视频。音乐/无旁白/纯字幕视频也要抽帧细看，并对音轨做静音/环境声/音乐检查。
+
+1. **先保存元数据与可得字幕**：`python awr.py get "<B站URL>" --format json --full --save meta.json`（或WBI/评论适配器）记下 BV/UP/标题/发布时间/分P/时长/字幕状态；这些只是索引，不替代原画面与原声。
+2. **画面通道（逐帧截图细看）**：下载公开视频后，用 `ffmpeg` 抽取每个时间点的原始截图（常规至少 **1 fps**；字幕切换、道具、手部动作、快速剪辑、疑点区间用 **2–5 fps 或逐帧**），保留 `frames/<timestamp>_<index>.jpg` 与帧号；先看 contact sheet 定位事件，再用宿主看图工具逐张读原帧。**禁止只看封面/少量代表帧/OCR文本**；OCR、自动字幕只是辅助，需与实际画面核对。
+3. **音频通道（独立转写）**：从同一视频提取音轨（如 `ffmpeg -i video -vn -ac 1 -ar 16000 audio.wav`），用ASR生成带时间码的逐字稿；关键台词、专名、数字、年份用更高精度模型、人耳或原始字幕复核。`faster-whisper tiny`只作初稿；无旁白也要确认静音/音乐/音效情况。
+4. **对齐与留证**：每条重要发现写成 `时间码/帧文件名 + 画面实际所见 + 口播/音轨转写 + 两者是否一致 + 置信度`。口播与字幕冲突、广告/植入、二创错配、删帧/拼接都要记录。禁止只凭转写写“视频讲了什么”，也禁止只凭截图猜声音和语境。
+5. **推荐工具链**：`scripts/runtime/research_media_full_read.py` 可做初始抽帧/联系表/音轨草稿；默认代表帧不够时，必须用 `ffmpeg` 加密抽帧并**逐张人工看图**，同时独立转写音轨。不要用OCR结果冒充“看过画面”。
+6. **入库**：把帧图路径、音频转写文件、时间码对照表写入案卷/报告；结论只引实际逐帧看过、实际听过/转写核对过的片段。
+
 ## 先读：互联网侦探 AI Agent 防呆（《互联网大冒险》蒸馏）
 
 > 这一节写给执行侦探任务的 AI Agent。侦探能力的核心不是“能打开多少网站”，而是原作者黑八即幽默的取证顺序：**把口碑降级为假说，把平台标签降级为线索，用物证锚定时间与载体，用档案补全谱系，用独立的现实资料交叉验证，最后明确结案**。`detective sources` 的资源地图只是“可以去哪查”的记忆，不是结论本身。
@@ -92,7 +117,7 @@ R7 纠错：新证据到来时复核并修改，不护旧结论
 ### 6. 工具怎么叫（两边入口不同，功能同源）
 
 ```bash
-# DRL（scripts 是唯一源；Windows 可用 .\drl.ps1 detective ...）
+# DRL（平台获取+研究超集；Windows 可用 .\drl.ps1 detective ...）
 python scripts/drl.py detective version
 python scripts/drl.py detective inspect SAMPLE [SAMPLE2 ...]
 python scripts/drl.py detective compare MASTER CANDIDATE
@@ -103,7 +128,7 @@ python scripts/drl.py detective report --evidence case/evidence.jsonl --out case
 python scripts/drl.py detective sources --query wayback
 python scripts/drl.py detective sources --category audio_id_api
 
-# AWR（同一脚本的同步副本）
+# AWR（平台获取子集；该入口/脚本已内置于 DRL，同一套参数）
 python awr.py run detective <同上子命令>
 ```
 
@@ -166,6 +191,12 @@ python awr.py run detective <同上子命令>
 | 旧搜狐rVideo/旧播单边界 | 先读 `references/lostmedia-bilibili-fieldnotes.md` §一 | 页码参数是`number`；旧播单`videos=[]`；v4 `10501` 对一批旧视频普遍相同→只能写“接口不服务这批旧UGC”，**不能当删除/不存在证据** |
 | B站案例/失传媒体方案 | 读 `references/lostmedia-bilibili-fieldnotes.md` | 先分忘名/真失传/废稿/假失传/粉丝重建/未证实；再按载体重放；完整报告在`bili-detective/` |
 | B站视频取元数据/评论/转写 | 既有WBI/评论适配器；`yt-dlp`、`ffmpeg`、`faster-whisper`见`references/offline-asr-1.6.195.md`等 | 先取元数据/评论；字幕空则音频转写或抽帧联系表。tiny转写专名/年份会错，必须用标题/简介/评论/原片互证；广告段不入结论 |
+
+#### 分层与同步规则（2026-12-21 对齐）
+- **AWR = 平台获取子集**：只保留获取层（`awr.py`/`awr.ps1`、`agent_wholly_reach/`、平台适配器与必要资产）；不包含 DRL-only 的研究/写作/证据综合工具。
+- **DRL = 平台获取全套 + 研究能力**：原 AWR-only 的23个平台脚本、核心包、启动器、`assets/wmn-data.json` 已纳入 DRL；原先只在 DRL 的25个获取类文件（社交MCP、public metadata/text、visible Tieba/YouTube、YouTube transcript、logged browser、CrawlFeed等）已回填 AWR，并补齐 Ctrip 公共归档数据 `assets/public-archives/ctrip-comments-126481-source.json`；两边共用脚本逐字节一致。
+- **查漂移**：明确需要平台获取/回填时先 `python scripts/sync_roots.py --check`（从 DRL 运行）；共享脚本不一致会列出，AWR 多出的脚本也会提示。纯研究脚本（ACH/grounding/ledger/manuscript/证据图谱等）只留 DRL。
+- **选择**：`awr.py get/find/--export`/平台适配器负责拿数据；`scripts/drl.py ...`/`detective`/engine负责核验、分析、入账与出稿。两层结果分开记录，不把获取层成功当成研究结论。
 
 #### Agent 最小作战循环（侦探/失传媒体）
 1. **定题**：是找名字、找原件、找作者、找某次修改/版本，还是求证“不存在”？写成1–3个可证伪问题。
@@ -251,7 +282,7 @@ git clone https://github.com/hghasegawa718-pixel/deep-research-loop.git ~/.agent
 git clone https://github.com/hghasegawa718-pixel/deep-research-loop.git ~/.gemini/config/skills/deep-research-loop
 ```
 
-> **配套快捷取证 CLI（推荐同时安装）**：[`agent-wholly-reach`](https://github.com/hghasegawa718-pixel/agent-wholly-reach)（3.1.0+）提供统一单命令抓取与导出接口，可直接生成喂给本技能定量管线的 `comments.jsonl`。
+> **平台获取层已内置**：DRL 已包含 AWR 全套平台获取工具（`awr.py`、`agent_wholly_reach/`、全部平台适配器与 `wmn-data.json`），可直接 `python awr.py get <URL>` 并把导出喂给定量管线。独立仓库 [`agent-wholly-reach`](https://github.com/hghasegawa718-pixel/agent-wholly-reach) 仍可作为轻量获取层单独安装；DRL 是获取+研究超集。
 
 ### 2. Python 环境初始化（可选，核心枢纽支持标准库直跑）
 

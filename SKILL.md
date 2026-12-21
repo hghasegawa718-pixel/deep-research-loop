@@ -11,6 +11,23 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 
 > **Windows 用户**：用 `.\drl.ps1 <命令>` 代替 `python scripts/drl.py`，它会固定 `chcp 65001` + `PYTHONUTF8=1`，避免中文乱码；JSON 一律走 `--payload -` / `--payload-file`，别写 bash heredoc；文件由 Python 写 UTF-8，别用 `Out-File`（PS 5.1 默认 UTF-16 会毒化 `json.load`）。详见 [anti-wall-3.2.md](references/anti-wall-3.2.md) 第 10 节。
 
+## 开工前第一动作：先问用户选模式（DRL 强制）
+
+**在任何初始化、检索、取数、抽帧或写报告之前，先向用户问一句并等待回答：**
+
+> “这次要用 DRL 的哪种研究模式：`forensic` 法证/事实核查、`academic-tech` 学术/技术深潜、`due-diligence` 商业/投研尽调、`opinion-quant` 舆情/社媒定量（可单选或组合）？如为公开信息调查/失传媒体溯源，也可加/改走 `detective` 侦探工作线；你希望选哪种？”
+
+- 用户未明确选定前不按默认模式开工；若用户已在本条请求中明确写模式，可复述确认。
+- **换线必须再次向用户确认**：出现新证据、题型变化、工具链不匹配、需要组合模式或风险口径改变时，先暂停并报告“当前模式/已做工作、换线触发事实、建议切换或新增哪条模式及原因、将用哪些工具和门槛、哪些旧结论需重核、其他选项”；请用户决定下一步换哪条模式。未确认前保持当前模式并记录“模式变更待确认”，不得静默切换或按新模式结案。
+- 选定后才进入下方“每次调用的必做动作”；具体模式门槛见 [研究模式 3.0](references/research-modes-3.0.md)。
+
+## B站视频双通道硬规则：逐帧截图细看 + 独立转写音频（必须都做）
+
+- **画面通道**：下载可读视频，用 `ffmpeg` 至少1 fps抽帧（字幕/动作/疑点段2–5 fps或逐帧），每帧带时间码/序号，先看联系表定位，再用宿主看图工具**逐张看原帧**；禁止只看封面/3–5张代表帧/OCR。
+- **音频通道**：独立提取音轨→带时间码ASR逐字稿；关键台词/专名/年份用高精度模型/人耳/原字幕复核；tiny只作初稿，无旁白也要确认静音/音乐/音效。
+- **对齐留证**：每条写 `时间码/帧文件 + 画面所见 + 听到/转写 + 不一致处 + 置信度`；广告植入、二创错配、口播字幕冲突都要记。只靠转写或只靠截图都不算读完B站视频。
+- `scripts/runtime/research_media_full_read.py` 可作初始抽帧/联系表/音轨草稿；默认representative frames不足时用ffmpeg加密抽帧并人工逐张看，音轨另行转写核对。详见 [README](README.md) 同名硬规则。
+
 ## 宿主适配
 
 | 动作 | Antigravity | Codex |
@@ -23,7 +40,7 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 
 ## 每次调用的必做动作
 
-1. 一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按题型选定**专精研究模式**（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合）。
+1. **仅在用户已按上方“开工前第一动作”确认研究模式（或明确授权选择）后**，一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按**用户确认的模式**配置工具链（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合；公开信息调查/失传媒体另走 detective）。
 2. 先查询跨任务知识库 `python scripts/engine/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
 3. 运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
 
@@ -104,7 +121,7 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 ## 研究循环、媒体与写作交接
 
 - 状态与循环按 [状态合同](references/state-contract.md)、[搜索循环](references/search-loop.md)、[覆盖展开](references/research-coverage.md)、[证据综合](references/evidence-synthesis.md) 执行。单/多平台点名题按 `question_scope` 收敛，未点名时默认常驻 28 源（[28 源](references/mandatory-28-sources-1.6.373.md)）。**仅在正式声明某平台匿名层达到 `boundary_confirmed=true` 时才按需运行 78 方法 Scrapling 边界关卡**（[Scrapling 关卡](references/scrapling-full-method-gate-1.6.364.md)），日常常规研究不被其阻塞。
-- **媒体必读**：视频/图片/音频须下载并用 `scripts/runtime/research_media_full_read.py` 抽帧、转写后调用宿主看图工具实看。
+- **媒体必读**：视频/图片/音频须下载并用 `scripts/runtime/research_media_full_read.py` 抽帧、转写后调用宿主看图工具实看。**B站视频一律按上方“双通道硬规则”**：逐帧/高频抽帧逐张看图 + 独立音轨转写，缺一不算读完。
 - **写作与交接**：优先实际 Qwen（[通义整稿](references/qwen-writer.md)），不可用时登记 `session_self_write`（[自写回退](references/self-written-longform-fallback-1.6.375.md)）；写作前跑 `research_ledger.py check` 与 `research_grounding_audit.py`，完成后沉淀关键信源到 `research_source_memory.py`。
 
 ## 防呆：先用这六条，再开始调用
