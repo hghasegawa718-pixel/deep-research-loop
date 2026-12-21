@@ -1,9 +1,24 @@
-# scripts 索引（deep-research-loop，自动生成）
+# scripts 索引（deep-research-loop / agent-wholly-reach 同步）
 
-生成时间：2026-12-14 · 文件总数：**314**（.py/.mjs/.cjs）
+生成时间：2026-12-21 · 文件总数：**319**（.py/.mjs/.cjs；不含缓存/虚拟环境）
+
+> 两份 skill 的 `scripts/` 为同步副本。先看下面“侦探/失传媒体重点入口”，完整清单见后文；新脚本不要只加文件，记得同步到另一份包并更新本索引。
+
+## 侦探/失传媒体重点入口（2026-12-20~21 新增/增强）
+
+| 脚本 | 角色 | 用法/备注 |
+|---|---|---|
+| `scripts/drl.py` | 统一研究枢纽；`detective` 组路由到 provenance 工具 | `python scripts/drl.py detective <version / sources / inspect / compare / wayback / add / report> ...`（AWR：`python awr.py run detective ...`） |
+| `scripts/engine/research_provenance_trace.py` | 失传媒体/物证溯源工具箱（约96KB；stdlib-first） | `inspect`物品固定/`compare`母本比对/`wayback`CDX考古/`sources`资源地图/`add`入案/`report`出稿；测试`tests/test_provenance_trace_detective.py`；边界见README 0–6.4 |
+| `scripts/adapters/baidu/research_tieba_aiotieba.py` | 贴吧只读适配器（aiotieba 4.8.4） | `--action threads --forum <吧> --page 1 --limit 20 --output-dir DIR`；`--action search --input <词> [--forum <吧>]`；`--action thread --input <tid或/p/链接> --pages N --comment-limit 200`；输出`tieba-aiotieba-result.json`，边界见README 6.1；测试`tests/test_tieba_aiotieba.py` |
+| `scripts/adapters/sohu/research_sohu_author_feed.py` | 搜狐公开作者页XHR feed捕获（CloakBrowser） | `--uid <uid> --output-dir DIR --max-pages N --num 10 --wait-ms 12000 --attempts 1`；成功`sohu-author-feed-result.json`；滑块返回`WALL_SLIDER`；只覆盖公开作者feed，旧rVideo/旧播单边界见`references/lostmedia-bilibili-fieldnotes.md`与README 6.2/6.4 |
+
+**维护规则**：脚本新增/改名后同步两份skill、更新本索引与README 6.4；领域案例放`references/lostmedia-bilibili-fieldnotes.md`，不要把研究日志追加到README。
+
+## 分组统计
 
 | 分组 | 数量 |
-|---|---|
+|---|---:|
 | access | 12 |
 | adapters/amap | 2 |
 | adapters/baidu | 4 |
@@ -23,6 +38,7 @@
 | adapters/qq | 3 |
 | adapters/reddit | 13 |
 | adapters/smzdm | 2 |
+| adapters/sohu | 1 |
 | adapters/tiktok | 7 |
 | adapters/tumblr | 12 |
 | adapters/v2ex | 1 |
@@ -34,10 +50,10 @@
 | adapters/xueqiu | 1 |
 | adapters/youtube | 8 |
 | adapters/zhihu | 9 |
-| engine | 14 |
+| engine | 15 |
 | runtime | 34 |
 | tools | 12 |
-| （根） | 10 |
+| （根） | 13 |
 
 ## access（12）
 
@@ -255,6 +271,10 @@
 - `scripts/adapters/smzdm/research_smzdm_article.py`
 - `scripts/adapters/smzdm/research_smzdm_comments.py`
 
+## adapters/sohu（1）
+
+- `scripts/adapters/sohu/research_sohu_author_feed.py`
+
 ## adapters/tiktok（7）
 
 - `scripts/adapters/tiktok/research_tiktok_adlicio.py`
@@ -373,7 +393,7 @@
 - `scripts/adapters/zhihu/research_zhihu_salt_market.py`
 - `scripts/adapters/zhihu/research_zhihu_tardis.py`
 
-## engine（14）
+## engine（15）
 
 - `scripts/engine/research_ach.py`
 - `scripts/engine/research_calc_sandbox.py`
@@ -388,6 +408,7 @@
 - `scripts/engine/research_grounding_audit.py`
 - `scripts/engine/research_info_gain.py`
 - `scripts/engine/research_primary_sources.py`
+- `scripts/engine/research_provenance_trace.py`
 - `scripts/engine/research_source_memory.py`
 
 ## runtime（34）
@@ -442,15 +463,18 @@
 - `scripts/tools/research_state.py`
 - `scripts/tools/research_workbench.py`
 
-## （根）（10）
+## （根）（13）
 
 - `scripts/_paths.py`
 - `scripts/capture_fliggy_reviews_1774.mjs`
 - `scripts/drl.py`
+- `scripts/instagram_anon_pagination.mjs`
 - `scripts/research_cooperative_host.cjs`
 - `scripts/research_host_bridge.cjs`
 - `scripts/research_qwen_native_writer.mjs`
 - `scripts/research_qwen_web_guest.mjs`
 - `scripts/research_result_store.cjs`
 - `scripts/research_weibo_sdk_replies.mjs`
+- `scripts/research_xianyu_recommend.mjs`
+- `scripts/research_zhihu_question_hot_comments.mjs`
 - `scripts/sync_roots.py`

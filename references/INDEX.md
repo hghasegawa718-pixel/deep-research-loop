@@ -14,6 +14,7 @@
 
 ## 互联网侦探（失传媒体与物证溯源）
 - [internet-detective-playbook.md](./internet-detective-playbook.md) — 蒸馏自《互联网大冒险》7 期：七步循环、六路取证、九条纪律、`detective` 子命令（inspect / compare / wayback / add / report）
+- [lostmedia-bilibili-fieldnotes.md](./lostmedia-bilibili-fieldnotes.md) — 2026-12-21 新增：侦探平台接口边界 + B站第二至第五辑（27条案例）蒸馏、R0–R9、反伪找回；完整报告在 workspace `bili-detective/`
 
 ## 2.0 四层访问与边界突破
 - [authorized-session-2.0.md](./authorized-session-2.0.md)
