@@ -28,6 +28,28 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 - **对齐留证**：每条写 `时间码/帧文件 + 画面所见 + 听到/转写 + 不一致处 + 置信度`；广告植入、二创错配、口播字幕冲突都要记。只靠转写或只靠截图都不算读完B站视频。
 - `scripts/runtime/research_media_full_read.py` 可作初始抽帧/联系表/音轨草稿；默认representative frames不足时用ffmpeg加密抽帧并人工逐张看，音轨另行转写核对。详见 [README](README.md) 同名硬规则。
 
+## 红队闭环闸门（DRL强制）：证据够了才准开红队；红队→再调查→再红队，直到无可挑剔
+
+> 红队不是用来问“下一步查什么”的头脑风暴，也不是给初稿做礼貌润色。**只有取证足够、准备对外交付的初稿，才准生成 `red-team-packet.json` 并派独立红队。** 红队报告是下一轮调查的输入，不是结案。
+
+### 1. 开红队前：数据充分性闸门（未过闸不准叫红队）
+必须全部满足并把回执打包进 packet：
+- [ ] **原件已固定**：原始图片/包/网页/API/PDF等已下载或截取，记录 URL、时间、大小、SHA-256/行号或可复核路径；不能只有二手转述或摘要。
+- [ ] **主张可溯源**：每条核心主张已绑定来源与证据等级，高风险数字/日期/主体判断有逐句引用；未确认处已写 unknown，不把 medium 写成实锤。
+- [ ] **该拿的一手材料已拿**：官方包/原站存档/发行页/原始API/原文/权利要求等能拿到的优先拿；拿不到要有失败回执、访问边界和已试通道，不能把“还没查”当 negative。
+- [ ] **竞争假说已展开**：至少列3个互斥假说（含最顺耳的假说能否被反证），写清证伪条件、替代解释（同名/易主/多笔名/版本差异/时间混淆）。
+- [ ] **反证已主动找过**：做过独立来源/原始记录/后续更正/撤稿/反例检索；负面的检索范围、条件、命中数写明。
+- [ ] **机械质检已跑**：`research_grounding_audit.py` / `research_ledger.py check --delivery --process`（或其等价审计）已运行并留回执；只有真正的现实未知，不是漏查/漏证。
+- [ ] **packet完整且盲审隔离**：`red-team-packet.json` 含问题、当前修订号、核心主张、高风险句、来源、原始文件路径、需要攻击的关键假设；不塞主代理未经验证的推理。
+> 任一不满足：继续调查或补回执，不能派红队当免费研究员。若误派，红队可判 `not_ready_for_redteam`，主代理回到取证阶段。
+
+### 2. 红队后的强制循环（不是“改完直接结案”）
+1. **消化本轮审计**：BLOCKER/MODERATE/NIT 是硬待办。主代理不能“我觉得没问题”压掉；必须先核对原文、补证据或撤回/降级主张，并把每项处理写进新报告。
+2. **开启新一轮调查 R+1（必须）**：不是只润色措辞。按红队指出的事实缺口/替代解释回到来源：补下载原包、查存档、核直接API、做对照/计算/反向检索、取相反来源；新增/修订原始回执、哈希、证据卡。若某质疑经核实不成立，写出真实反证与核验记录，供下一轮红队裁决。
+3. **生成新修订与全新红队轮次**：报告升版 rN+1、更新 packet（保留旧版和旧审计）、写成新的 `red-team-audit-r{N+1}.json`（不覆盖上一轮）。优先换一个未经上一轮锚定的新红队实例；至少必须只给新修订版 packet 并重新独立核验，不能只要求原红队“快速通过”。
+4. **直到红队无可挑剔**：继续“调查→修订→再红队”，直到最终红队给出 **`verdict: pass` 且没有未解决的 BLOCKER/MODERATE/NIT**（只有 VERIFIED/已确认修复）。有任一硬伤就仍是 `revise_required`/`major_rework`，不能称最终通过。
+5. **结案闸门**：正式交付/标任务完成前，最后一份红队审计必须是 `pass`，且附审计文件路径、修订号、轮次数。没有红队可用/额度失败/待补证：状态写 `red_team_pending` 或 `blocked`，绝不能自签“通过”，也不能称达最终证实。
+
 ## 宿主适配
 
 | 动作 | Antigravity | Codex |
@@ -43,6 +65,7 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 1. **仅在用户已按上方“开工前第一动作”确认研究模式（或明确授权选择）后**，一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按**用户确认的模式**配置工具链（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合；公开信息调查/失传媒体另走 detective）。
 2. 先查询跨任务知识库 `python scripts/engine/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
 3. 运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
+4. **正式结案走红队闭环**：先过“红队闭环闸门”的证据充分性检查，再派独立 `red-team-auditor`；审计后必须进入新一轮调查并再次派红队，直到最终 `pass` 且无未解决 BLOCKER/MODERATE/NIT，才可正式交付/标完成。
 
 ## 3.1 高强度研究引擎（广度 × 深度 × 对抗验证 × 定量计算）
 
@@ -68,7 +91,7 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 见 [对抗验证 3.0](references/adversarial-verification-3.0.md)：
 - **ACH 竞争假说与两维置信度**（`scripts/engine/research_ach.py`）：对复杂因果/争议题立 3–5 个互斥假说，按**矛盾分最低**淘汰假说（不靠堆顺眼证据），识别非诊断性废话证据；核心结论必须标注证据等级、置信区间与**证伪触发器（Falsification Trigger）**。
 - **信息增益防空转与活研究 Diff**（`scripts/engine/research_info_gain.py`）：`gain` 按**事实身份**去重——来源写了 `fact_key` 就按它判（"一手报道 / 转述A1 / 转述A2"标同一个 key 即一条事实），没写才退回 `sha1(归一标题+数字集+3-gram)` 签名；同一事实的多家转述进 `duplicate_transcriptions`、**不**重置防空转计数器，连续 2 轮无新事实且无新家族/反证时强制换路破壁（并给出 `de_duplicate_syndication`：该换证据谱系，不是换关键词）；`--ignore-duplicates` 回到旧的纯字符串口径；`diff` 对比新旧任务状态输出结论变更报告。
-- **逐句溯源审计 + 红队盲审**（`scripts/engine/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空引用、**不可访问来源（硬）与摘要级引用（软，单列）**、数字漂移（区分算式派生 / calc 复算 / 量级换算 / 真漂移）与口径七元组冲突，生成剥离主代理推理草稿的 `red_team_packet.json`，交由独立 `red-team-auditor` 子代理盲审并吸收 `BLOCKER` 修正。`hard_pass` 只排除硬缺陷；`--strict-fulltext` 恢复旧的全全文门槛；`--calc-receipt calc-receipt.json` 让"算出来的数"可被复算而不是被当成错误。
+- **逐句溯源审计 + 红队盲审**（`scripts/engine/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空引用、**不可访问来源（硬）与摘要级引用（软，单列）**、数字漂移（区分算式派生 / calc 复算 / 量级换算 / 真漂移）与口径七元组冲突，生成剥离主代理推理草稿的 `red_team_packet.json`。**只有过 README「红队闭环闸门」的数据充分性检查才交给独立 `red-team-auditor`；审计后必须开启新一轮调查、升版并重开新红队轮次，直到最终 `pass` 且无未解决 BLOCKER/MODERATE/NIT，不能只吸收 BLOCKER 就结案。**`hard_pass` 只排除硬缺陷；`--strict-fulltext` 恢复旧的全全文门槛；`--calc-receipt calc-receipt.json` 让"算出来的数"可被复算而不是被当成错误。
 
 ### D. 交互式证据图谱交付
 - `scripts/engine/research_evidence_graph.py --state research-state.json [--ach ...] [--audit ...] [--analytics ...] [--calc ...] [--svg ...] --out evidence-graph.html`：生成零依赖交互式证据图谱交付页。

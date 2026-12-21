@@ -11,7 +11,7 @@
   2. **逐小时/逐日时间线**：明确区分事件发生时间、首次发布时间、官方回应时间、更正/删帖时间。
   3. **多媒体硬取证**：所有关键截图、照片、视频必须下载原件并用 `research_media_full_read.py` 抽帧、看图、转写音轨；核对画面细节与文字宣称是否一致。
   4. **竞争假说（ACH）**：用 `research_ach.py` 列出“属实 / 夸大 / 断章取义 / 伪造”等假说，专门寻找能一票否决的硬证据。
-- **交付硬门槛**：所有高风险句通过 `research_grounding_audit.py`，完成一次 `red-team-auditor` 盲审，标注每条核心判断的置信区间与证伪触发器。
+- **交付硬门槛**：所有高风险句通过 `research_grounding_audit.py`；**先过 README「红队闭环闸门」的数据充分性取证门槛，再派 `red-team-auditor`**；红队后必须开启新一轮调查/修订并再开新红队，直到最终 `pass` 且无未解决 BLOCKER/MODERATE/NIT；标注每条核心判断的置信区间与证伪触发器。
 
 ## 2. 学术 / 技术深潜模式（`academic-tech`）
 
@@ -33,7 +33,7 @@
   2. **强制计算沙盒 + 敏感性分析**：所有 TAM、增速、估值、口径换算必须通过 `research_calc_sandbox.py` 从带 `source_id` 的输入计算，输出 Bear/Base/Bull 与 Tornado 敏感性图，禁止心算或直接照抄二手研报数字。
   3. **口径七元组审计**：对相异的市场规模/份额数字，填报 `calibers.json` 跑 `research_grounding_audit.py`，拆分定义与分母差异。
   4. **产业链与真实口碑交叉**：用社媒定量管线补充终端用户真实反馈，对照管理层口径。
-- **交付硬门槛**：所有关键财务/规模数字有 `calc-receipt.json` 哈希回执；通过红队盲审（重点查乐观偏差与幸存者偏差）。
+- **交付硬门槛**：所有关键财务/规模数字有 `calc-receipt.json` 哈希回执；先满足 README「红队闭环闸门」数据充分性门槛，再通过红队盲审（重点查乐观偏差与幸存者偏差）；每轮红队后新调查、再新红队，直到最终 pass 无可挑剔。
 
 ## 4. 舆情 / 社媒深度模式（`opinion-quant`）
 
@@ -48,9 +48,12 @@
 
 ## 通用收束流程（3.0 强制）
 
-任何模式在交付前都应执行：
+任何模式在交付前都应执行 **“充分取证 → 独立红队 → 新一轮调查 → 新独立红队 → … → 无可挑剔 pass”强制闭环**：
 1. `python scripts/research_info_gain.py gain --state research-state.json`（确认未陷入低增益死循环）
-2. `python scripts/research_grounding_audit.py audit --manuscript report.md --state research-state.json --red-team-packet red_team_packet.json`
-3. 派生 `red-team-auditor` 对 `red_team_packet.json` 做独立盲审并吸收 `BLOCKER` 修正
-4. `python scripts/research_evidence_graph.py --state research-state.json [--ach ach.json] [--audit audit.json] [--analytics analytics.json] [--calc calc-receipt.json] --out evidence-graph.html` 生成可钻取证据图谱交付页
-5. 沉淀高价值信源与术语到 `research_source_memory.py`，实现跨任务复利。
+2. **数据充分性闸门**：核对 README「红队闭环闸门」清单（原件/哈希、关键主张逐句可溯、一手源已查、≥3竞争假说与证伪条件、反证/范围受限negative、机械审计回执、packet完整）。未过闸继续调查，**不得靠叫红队来补研究**。
+3. `python scripts/research_grounding_audit.py audit --manuscript report.md --state research-state.json --red-team-packet red_team_packet.json`
+4. 派生独立 `red-team-auditor` 盲审；`pass` 要求零未解决 BLOCKER/MODERATE/NIT，任何一项 open 都是 `revise_required`/`major_rework`，`not_ready_for_redteam` 则补取证。
+5. **每轮红队后开启新一轮调查 r+1**：回原 URL/存档/API/包/计算核验，补原件/改结论/升版报告并更新 packet；然后派新的红队轮次 `red-team-audit-r(N+1).json`。不是改文字直接结案，也不允许只让原红队快速追认。
+6. 重复 4–5，直至最终红队 `pass` 且无未解决项；没有红队/等待补证时只能标 `red_team_pending`/`blocked`，主代理不能自签通过。
+7. 通过后 `python scripts/research_evidence_graph.py --state research-state.json [--ach ach.json] [--audit audit.json] [--analytics analytics.json] [--calc calc-receipt.json] --out evidence-graph.html` 生成交付页；终稿附轮次数、最终审计文件与修订号。
+8. 沉淀高价值信源与术语到 `research_source_memory.py`，实现跨任务复利。
