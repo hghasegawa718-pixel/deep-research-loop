@@ -1,6 +1,6 @@
 ---
 name: deep-research-loop
-description: "极高强度证据驱动深度研究：4 套专精研究模式、红队盲审与 ACH 竞争假说、逐句溯源审计、全量评论定量分析、可复现计算沙盒、学术引文滚雪球与全球一手广度深挖（GDELT/SEC/arXiv/PubMed/GitHub/WorldBank/Sitemap/长文档表格）、30+ 社媒四层取证、跨任务信源知识库与交互式证据图谱。用于深度研究、综述、尽调、事实核查、舆情定量与长篇报告。"
+description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
 ---
 
 # 证据驱动研究循环（3.1）
@@ -11,7 +11,7 @@ description: "极高强度证据驱动深度研究：4 套专精研究模式、�
 
 > **Windows 用户**：用 `.\drl.ps1 <命令>` 代替 `python scripts/drl.py`，它会固定 `chcp 65001` + `PYTHONUTF8=1`，避免中文乱码；JSON 一律走 `--payload -` / `--payload-file`，别写 bash heredoc；文件由 Python 写 UTF-8，别用 `Out-File`（PS 5.1 默认 UTF-16 会毒化 `json.load`）。详见 [anti-wall-3.2.md](references/anti-wall-3.2.md) 第 10 节。
 
-## 开工前第一动作：先问用户选模式（DRL 强制）
+## 🚫 开工前第一动作：先问用户选模式（DRL 强制；先于调用任何脚本、搜索、抓取或回答研究内容）
 
 **在任何初始化、检索、取数、抽帧或写报告之前，先向用户问一句并等待回答：**
 

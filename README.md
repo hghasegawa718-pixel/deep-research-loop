@@ -14,6 +14,9 @@
 
 `deep-research-loop` 是面向复杂综述、商业尽调、学术技术深潜、事实核查与舆情定量分析的**证据驱动研究循环技能（Agent Skill）**。每轮研究只推进能真正改变结论的证据缺口：用原始一手资料补齐、用可复现计算沙盒测算、用 ACH 竞争假说与独立红队盲审反证，最终输出绑定回执与证伪触发器的深度报告及零依赖交互式证据图谱 HTML。
 
+> **⚠️ 给新会话与路由器的高优先级提示（2026-12-22 事故补丁）**<br>
+> Agent 在未调用 `skill` 工具前，通常只能看到技能的 `name` 与 frontmatter `description`，看不到本 README 或 SKILL 正文。因此强制启动门已同时写入 `SKILL.md` 的 `description` 与 `plugin.json` 的 `description`：**只要任务匹配深度研究、事实核查、溯源、尽调、综述、舆情分析，先把“调用 skill 后第一件事是问用户选模式”作为入口规则；未得到模式选择，不得搜索、抓取、初始化、抽帧或输出研究结论。** `detective` 可用于公开信息调查/失传媒体溯源，也可与 `forensic` 组合。正文与 README 都有规则仍被漏掉，属于主代理执行失败，不是用户没选或规则未写；新会话更必须在首条回复就补上这个问题。
+
 > **架构定位（2026-12-21）**：`agent-wholly-reach`（AWR）是**平台获取层**；`deep-research-loop`（DRL）内置同一套完整平台获取层（`awr.py` / `awr.ps1` / `agent_wholly_reach/` / 全平台适配器 / `assets/wmn-data.json`），再叠加 ACH、审计、计算、证据图谱、侦探与写作等研究能力。只取数时两套等效；DRL 可直接 `python awr.py get ...`，无需另装 AWR。AWR 是 DRL 获取层的子集，不包含 DRL-only 的研究/写作工具。
 
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
