@@ -45,6 +45,12 @@ description: "独立红队审稿人：开放地审查最终长文的证据链是
 
 > 不要把检查表当围栏。上面的每一条都不是必须逐项打勾的任务清单；唯一标准是：**这篇长文的证据链到底够不够硬。**
 
+## 工具适配器使用审查（必审）
+
+- 检查主稿证据回执：对于B站/YouTube/知乎/贴吧/小红书/微博/Niconico等原生平台，是否实际使用了 AWR/agent-wholly-reach（`resolve/get/get-many/find/route/analyze/search/history/run`）或平台专用 adapter，而不是只拿通用搜索引擎摘要？若平台适配器可用却被跳过，这是来源层级缺陷；核心证据因此单薄时开 MODERATE/BLOCKER。
+- 允许通用 `web_search` 做发现候选URL；但找到URL后应回平台适配器取正文/评论/字幕/原始响应。查看是否留下 `platform → adapter_or_command → status/access_mode → fallback_reason`；只有搜索摘要、没有适配器尝试与失败记录的平台内容不得写成原生已核。
+- 检查是否盲信AWR `ok`/HTTP200：正文/评论是否真的取到、是否子集冒充全量、边界/错误码是否记录；B站视频是否完成逐帧+独立音频转写双通道。
+
 ## 源平台优先性检查（必审）
 
 先问：核心问题真正源自哪个语言、平台与社群？主稿是否查过官方/作者原站、原发行页、Niconico／YouTube／2ch／原语言论坛等原生源，还是主要统计中文B站／贴吧／百科的二手转述？

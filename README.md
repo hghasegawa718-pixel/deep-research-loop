@@ -19,6 +19,9 @@
 
 > **架构定位（2026-12-21）**：`agent-wholly-reach`（AWR）是**平台获取层**；`deep-research-loop`（DRL）内置同一套完整平台获取层（`awr.py` / `awr.ps1` / `agent_wholly_reach/` / 全平台适配器 / `assets/wmn-data.json`），再叠加 ACH、审计、计算、证据图谱、侦探与写作等研究能力。只取数时两套等效；DRL 可直接 `python awr.py get ...`，无需另装 AWR。AWR 是 DRL 获取层的子集，不包含 DRL-only 的研究/写作工具。
 
+> **🚦 工具使用事故补丁（2026-12-23）：模式选对之后，仍要善用适配器。**<br>
+> 主代理常见退化是“模式问对了，但一上来全靠通用 `web_search`/搜索引擎读数”。本仓强制：**已选模式后先判来源平台 → `awr route/resolve/boundaries` → `awr get/find/analyze/search/history/run` 或平台专用 adapter 取原生正文/评论/字幕 → 通用搜索仅用于发现候选 URL，或 AWR/适配器已失败后的补位，并写 fallback_reason。** 直接依赖搜索摘要而跳过一个可用平台适配器，视为来源层级缺陷，红队可判 MODERATE/BLOCKER。可复制速查表见 SKILL.md「工具路由硬闸门」。
+
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
 
 **任何任务开始前（先于初始化、检索、取数、抽帧、写报告），Agent 必须先向用户问一句并等待选择：**

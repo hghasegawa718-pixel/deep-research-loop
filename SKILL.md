@@ -1,6 +1,6 @@
 ---
 name: deep-research-loop
-description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
+description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后必须先把任务按来源平台路由到 agent-wholly-reach（AWR）适配器/命令（get/read/get-many/find/route/analyze/search/history/run 等），不得习惯性先用通用网页搜索代替平台取数；通用搜索只做发现或适配器失败后的兜底并记录原因。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
 ---
 
 # 证据驱动研究循环（3.1）
@@ -20,6 +20,35 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - 用户未明确选定前不按默认模式开工；若用户已在本条请求中明确写模式，可复述确认。
 - **换线必须再次向用户确认**：出现新证据、题型变化、工具链不匹配、需要组合模式或风险口径改变时，先暂停并报告“当前模式/已做工作、换线触发事实、建议切换或新增哪条模式及原因、将用哪些工具和门槛、哪些旧结论需重核、其他选项”；请用户决定下一步换哪条模式。未确认前保持当前模式并记录“模式变更待确认”，不得静默切换或按新模式结案。
 - 选定后才进入下方“每次调用的必做动作”；具体模式门槛见 [研究模式 3.0](references/research-modes-3.0.md)。
+
+## 🚦 工具路由硬闸门：先判平台 → 先用 AWR 适配器 → 通用搜索只做发现/兜底（DRL 强制）
+
+> **用户已选模式后的下一件事不是 `web_search`，而是判断“这是哪个平台的内容、该平台有没有适配器”。** 一般性搜索只返回链接/摘要；找到链接后必须用平台适配器取原始页面、正文、评论、字幕、作者与时间回执。只拿搜索结果摘要当核心证据，或用通用浏览器硬爬本可由 AWR 读取的平台，都是取证降级。
+
+### 1. 路由决策（每类任务先选这一类）
+| 你看到的东西 | 首先调用 | 备注 |
+|---|---|---|
+| 任意已给 URL（B站/YouTube/知乎/贴吧/小红书/微信/微博/抖音/豆瓣/Reddit/X/GitHub…） | `python awr.py resolve <URL>` 看路由，再 `python awr.py get/read <URL> --full --save out.json` | 不要先 `web_search` 搜标题；`--budget`≥90，检查信封`status/ok/content_counts/stop_reason`。 |
+| 明确平台＋要找内容/评论 | `python awr.py route --platform <平台> --need <comments|profile|video|...>`；`platforms`、`boundaries`、`walls` 看可用层 | 按返回的升级阶梯选 AWR 或专用 adapter；平台未知先 `resolve`。 |
+| 跨平台关键词/热点检索 | `python awr.py find "关键词" --platforms bilibili,zhihu,weibo,xiaohongshu,youtube,reddit,github --format json --save hits.json` | 让 AWR 去命中平台搜索适配器；不要只拿 Bing/Google 十条蓝色链接当全平台结果。 |
+| 评论区定量/找最早评论 | `python awr.py analyze <URL|comments.jsonl> --out out` 或 AWR `comments`/专用适配器（如B站WBI多页、贴吧aiotieba、Nico原始API） | 抓不到时保留服务端计数、错误码、边界，不把已取回子集冒充全量。 |
+| 学术/一手数据/GitHub/新闻/财报/引文 | `python awr.py search ...` / `python awr.py run <路线> ...`（如 sec_filings、citation_snowball、gdelt_global_news、github_archaeology） | 先走领域适配器，别用普通口碑文章代替原始库。 |
+| 老网页/原站已删 | `python awr.py history <URL>` / `python awr.py get <URL>` 内置Wayback链，或 `python drl.py detective wayback ...` | 追旧域名/重定向/多快照；原站404不等于原帖不存在。 |
+| 只有平台账号/用户主页/feed | AWR `get`、专用adapter、`feed`/`whois`/`domain`等 | 先取原生简介、投稿、评论，再看二手搬运。 |
+
+### 2. AWR 使用纪律
+- **先探测再断言**：读输出信封 `status`（ok/empty/error/blocked/need_auth…）、`ok`、`items`、`content_counts`、`stop_reason`；`200`、`ok`、有摘要文本都不等于拿到完整内容。正文/评论/字幕必须取到原始记录并保存。
+- **遇墙先换档，不装死**：AWR内部已有匿名→官方API→授权会话→客户端桥/反墙档；先看 `route`/`boundaries`/`walls`，失败写 `access_mode` 与 `attempts`，再决定换源/存档/通用搜索。
+- **通用网页搜索仅两用**：①不知道平台/关键词、需要发现候选URL；②AWR/适配器已尝试但失败后的补位。用它发现后仍要 `awr get` 或专用适配器回原平台取全文。报告中写清：`platform`, `adapter_or_command`, `status`, `fallback_reason`。
+- **AWR优先不等于无限重试**：同一墙/账号/验证码不循环刷；按 `--budget` 与边界收据换路由。平台内容涉登录/授权时用用户已授权会话；不伪造登录/不说匿名已覆盖登录层。
+- **禁止“搜到摘要就结案”**：若报告里某个平台原生事实（例如B站作者动态、贴吧楼层、Niconico评论、YouTube字幕）的证据卡只有 `web_search` 结果/搜索摘要，而没有 AWR/专用适配器回执且没有失败理由，属于来源层级缺陷；红队必须开 finding。
+
+### 3. 最小执行顺序（每个研究轮次照抄）
+1. 已选模式 → 写出目标来源平台清单（原生平台/账号/原站）。
+2. 对每个已知URL调用 `awr resolve` + `awr get`（或该平台专用 adapter）；对平台内搜索用 `awr find`/`route`/`comments`/`analyze`；有明确领域适配器就直接 `run`。
+3. 保存JSON/Markdown回执、时间、原始URL、请求参数/状态、哈希；失败记录边界。
+4. 只有平台未知、无适配器或已失败时才调用通用 `web_search`，并把它的结果当线索而非正文。
+5. 后续写证据卡与报告时注明命令与层级；红队会按此表反查。
 
 ## B站视频双通道硬规则：逐帧截图细看 + 独立转写音频（必须都做）
 
