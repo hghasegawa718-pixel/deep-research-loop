@@ -1,13 +1,13 @@
 ---
 name: deep-research-loop
-description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后必须先把任务按来源平台路由到 agent-wholly-reach（AWR）适配器/命令（get/read/get-many/find/route/analyze/search/history/run 等），不得习惯性先用通用网页搜索代替平台取数；通用搜索只做发现或适配器失败后的兜底并记录原因。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
+description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后必须先把任务按来源平台路由到 agent-wholly-reach（AWR）适配器/命令（get/read/get-many/find/route/analyze/search/history/run 等），不得先用通用网页搜索代替平台取数；通用搜索只做发现或适配器失败后的兜底并记录原因。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
 ---
 
 # 证据驱动研究循环（3.1）
 
 每轮只推进能真正改变结论的缺口：用原始一手资料补上，用定量计算与红队盲审检验，把来源、回执、置信度与证伪条件绑定。先给结论，再给证据；材料不足时说明缺口，不把有界样本写成全量。
 
-下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。推荐使用统一命令入口 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部 28 个核心命令），或查阅 [脚本导航](scripts/INDEX.md) 与 [文档导航](references/INDEX.md)。日常快捷抓单帖/批量抓取/跨源检索/导 Markdown 或 CSV 可直接用配套的 **`agent-wholly-reach`**（`python awr.py` 或 `agent-wholly-reach`）。
+下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。统一命令入口为 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部核心命令），脚本见 [脚本导航](scripts/INDEX.md)、文档见 [文档导航](references/INDEX.md)。平台内容读取/抓取必须按下方「工具路由硬闸门」使用配套的 **`agent-wholly-reach`（AWR）**适配器；它是默认取数层，不是可有可无的快捷选项。
 
 > **Windows 用户**：用 `.\drl.ps1 <命令>` 代替 `python scripts/drl.py`，它会固定 `chcp 65001` + `PYTHONUTF8=1`，避免中文乱码；JSON 一律走 `--payload -` / `--payload-file`，别写 bash heredoc；文件由 Python 写 UTF-8，别用 `Out-File`（PS 5.1 默认 UTF-16 会毒化 `json.load`）。详见 [anti-wall-3.2.md](references/anti-wall-3.2.md) 第 10 节。
 
@@ -24,6 +24,9 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 ## 🚦 工具路由硬闸门：先判平台 → 先用 AWR 适配器 → 通用搜索只做发现/兜底（DRL 强制）
 
 > **用户已选模式后的下一件事不是 `web_search`，而是判断“这是哪个平台的内容、该平台有没有适配器”。** 一般性搜索只返回链接/摘要；找到链接后必须用平台适配器取原始页面、正文、评论、字幕、作者与时间回执。只拿搜索结果摘要当核心证据，或用通用浏览器硬爬本可由 AWR 读取的平台，都是取证降级。
+>
+> **命令路径约定**：下文 `python awr.py …` 均在 DRL 技能根目录（即包含 `awr.py` 的本目录）执行；若当前工作目录不同，用 `python <本技能目录>/awr.py …` 或已安装的 `agent-wholly-reach …`，不要因相对路径报错就放弃适配器改搜网页。
+
 
 ### 1. 路由决策（每类任务先选这一类）
 | 你看到的东西 | 首先调用 | 备注 |
@@ -37,7 +40,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 | 只有平台账号/用户主页/feed | AWR `get`、专用adapter、`feed`/`whois`/`domain`等 | 先取原生简介、投稿、评论，再看二手搬运。 |
 
 ### 2. AWR 使用纪律
-- **先探测再断言**：读输出信封 `status`（ok/empty/error/blocked/need_auth…）、`ok`、`items`、`content_counts`、`stop_reason`；`200`、`ok`、有摘要文本都不等于拿到完整内容。正文/评论/字幕必须取到原始记录并保存。
+- **先探测再断言**：按 `awr.py contract` 读真实信封：顶层 `status` 只有 `ok/empty/error`，看 `ok`、`result_count`、`complete`（总是 false：有界样本并非穷尽）、`error.code` 与边界码；并检查 `items`、正文文件、`access_mode`、`counts_as_anonymous`、`fallback_chain`。HTTP 200、`ok=true` 或有摘要预览都不等于拿到全文/全量评论；正文/评论/字幕必须取到原始记录并保存。
 - **遇墙先换档，不装死**：AWR内部已有匿名→官方API→授权会话→客户端桥/反墙档；先看 `route`/`boundaries`/`walls`，失败写 `access_mode` 与 `attempts`，再决定换源/存档/通用搜索。
 - **通用网页搜索仅两用**：①不知道平台/关键词、需要发现候选URL；②AWR/适配器已尝试但失败后的补位。用它发现后仍要 `awr get` 或专用适配器回原平台取全文。报告中写清：`platform`, `adapter_or_command`, `status`, `fallback_reason`。
 - **AWR优先不等于无限重试**：同一墙/账号/验证码不循环刷；按 `--budget` 与边界收据换路由。平台内容涉登录/授权时用用户已授权会话；不伪造登录/不说匿名已覆盖登录层。
