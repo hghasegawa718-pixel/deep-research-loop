@@ -89,6 +89,15 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 4. **回译去找源头**：把中文说法翻回日文/英文等原生表达（如“友人”“作者”“亡くなった”“失踪”“掲示板”）在源平台搜索；同时查称呼变体、旧站外链、作者官网的BBS/Guestbook/日志。
 5. **分层记账**：证据卡标 `native_primary`（原生一手）/`native_secondary`（原语言二手）/`translation_secondary`（翻译/跨语言转述）；核心结论若只靠下游二手而源平台未做主要检索，不得 high/confirmed。报告必须显示“源平台查了什么、得到什么、哪些镜像只在本地圈流传”。
 
+## 🧰 通用爬虫工具矩阵（DRL/AWR；2026-12-26 全部拉取整合）
+
+**9 个网页爬取项目映射**：`crawl4ai`→`research_crawl4ai.py`（vendored 0.9.6）；`browser-use`→`research_browser_use.py`（1.0.12，任务需 LLM key）；`Scrapling`→`research_scrapling.py`（0.5.1）；`firecrawl`→`scripts/adapters/misc/research_firecrawl.py`（自托管 REST 客户端；`firecrawl_local_stack.py --start` 一键启动本地 Docker 栈（已实测））；`crawlee`→`research_crawlee.py`+`.mjs`（4.0.2 CheerioCrawler，Node≥22.15）；`scrapy`→`research_scrapy.py`（2.20.0）；`markitdown`→`research_markitdown.py`（0.1.10；`research_deep_doc.py` 已接线）；`autoscraper`→`research_autoscraper.py`（1.1.14，需 `--wanted`/`--model-in`）；`curl-impersonate`→`research_curl_impersonate.py`（2.5.0，仅 HTTP/TLS 指纹，无 JS）。
+
+- 调用统一为 `python scripts/runtime/research_<name>.py ... --json`（或 `python awr.py run <name> ...`），新脚本均有 `--health`（Scrapling/Firecrawl 按其实际参数/服务探测）。
+- 取舍层次：静态/轻量（extract/mdream）→ HTTP 指纹（scraptool/curl-impersonate/firecrawl）→ HTML 规则框架（autoscraper/scrapy/crawlee）→ JS/隐身浏览器（crawl4ai/Scrapling/CloakBrowser/camoufox/lightpanda，browser-use 需 LLM）→ 文档（markitdown）。平台专用适配器始终优先于通用层；不要把所有页面都跑浏览器。
+- 详细 commit、许可证、vendor 布局、命令、边界与 `setup_crawler_runtimes.py` 自检见 [references/crawler-toolchain.md](references/crawler-toolchain.md) 与 `vendor/README.md`。AWR 同步同一批适配器与 vendor junction。
+
+
 ## 最终交付长文闸门（DRL强制）：没有成稿就不准叫最终交付；红队审的是整篇长文的证据链
 
 > **最终交付物是一篇可直接交给人阅读的完整长文（final long-form article/report），不是 `red-team-packet.json`、审计 JSON、证据卡清单、聊天摘要或几条 bullets。** 没有 managed manuscript 的成稿，不得声称最终交付，也不得叫红队来审 packet。

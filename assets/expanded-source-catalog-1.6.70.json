@@ -93,7 +93,7 @@
       "surfaces": "Tardis 正文、答案评论",
       "adapters": [
         "research_zhihu_tardis.py",
-        "research_zhihu_comments.py"
+        "research_zhihu_answer_comments.py"
       ],
       "capability": "article_answer_and_bounded_comments",
       "boundary": "问题/文章评论 403 或空；圈子、盐选需登录",

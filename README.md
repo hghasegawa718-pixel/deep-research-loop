@@ -22,6 +22,7 @@
 > **🚦 工具调度事故补丁（2026-12-26）：不是“二选一”，而是并发搜索＋反爬分层升级。**<br>
 > 修正 12-23 过度串行化的写法：**检索阶段，通用 `web_search` 与各目标平台的专用搜索（AWR `find/route/get/analyze/search/run` 或平台专用 adapter）必须同时并发、互补去重**，不得全程只用通用搜索，也不得把二者写成“先 AWR 后搜索”的串行替代。**遇反爬/风控（403、验证码、登录墙、JS 壳）时，先按当前平台找并尝试该平台专用适配器/原生通道（`awr route/boundaries/walls`、B站WBI、贴吧aiotieba、Nico/YouTube API 等），确实解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具**（如 `research_scrapling.py --mode stealth --solve-cloudflare`、`research_cloakbrowser.py --wait-ms 30000 --timeout 150`），并记录 `platform_adapter_attempt → generic_antibot_tier → status → fallback_reason`。详表见 SKILL.md「工具调度硬闸门」。
 
+> **🧰 通用爬虫栈（2026-12-26，9 个网页爬取 GitHub 项目已拉取整合）**：新增 `research_scrapy.py`（Scrapy 2.20.0）、`research_crawlee.py`+`research_crawlee_runner.mjs`（Crawlee 4.0.2 CheerioCrawler）、`research_markitdown.py`（MarkItDown 0.1.10）、`research_autoscraper.py`（1.1.14）、`research_curl_impersonate.py`（2.5.0）；既有 crawl4ai 0.9.6、browser-use 1.0.12、Scrapling 0.5.1、Firecrawl REST 客户端+本地 Docker 自托管栈（`firecrawl_local_stack.py`，已实测）；`research_deep_doc.py` 已优先加载 vendored MarkItDown。完整上游 commit/license/调用见 [references/crawler-toolchain.md](references/crawler-toolchain.md)，自检 `python scripts/setup_crawler_runtimes.py --check`（9/9 OK）。
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
 
 **任何任务开始前（先于初始化、检索、取数、抽帧、写报告），Agent 必须先向用户问一句并等待选择：**

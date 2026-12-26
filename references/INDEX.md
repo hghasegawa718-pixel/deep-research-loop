@@ -2,6 +2,9 @@
 
 活跃文档共 63 篇；其余 512 篇 1.x 历史回执文档已归档至 `references/archive/`。
 
+## 通用爬虫工具矩阵（2026-12-26）
+- [crawler-toolchain.md](./crawler-toolchain.md) — 9 个网页爬虫 GitHub 工具的上游 commit、运行时、适配器、许可证、命令与分层选择
+
 ## 3.2 反墙（验证 / 不可读 / 不可达）
 - [anti-wall-3.2.md](./anti-wall-3.2.md) — 墙的识别信号、搜索多后端回退、正文五级传输链、平台降级表、证据分层、实测矩阵
 
