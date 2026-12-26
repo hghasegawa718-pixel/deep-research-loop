@@ -1,13 +1,13 @@
 ---
 name: deep-research-loop
-description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后必须先把任务按来源平台路由到 agent-wholly-reach（AWR）适配器/命令（get/read/get-many/find/route/analyze/search/history/run 等），不得先用通用网页搜索代替平台取数；通用搜索只做发现或适配器失败后的兜底并记录原因。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
+description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后，通用网页搜索与各目标平台的专用搜索（agent-wholly-reach/AWR 的 find/get/get-many/route/analyze/search/history/run 及平台适配器）必须同时并发、互补覆盖，不得只用通用搜索替代平台取数，也不得把二者串行替代；遇反爬（403/验证码/登录墙/JS壳）时先查并尝试该平台专用适配器或原生通道，仍解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具，并记录回执与 fallback_reason。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。"
 ---
 
 # 证据驱动研究循环（3.1）
 
 每轮只推进能真正改变结论的缺口：用原始一手资料补上，用定量计算与红队盲审检验，把来源、回执、置信度与证伪条件绑定。先给结论，再给证据；材料不足时说明缺口，不把有界样本写成全量。
 
-下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。统一命令入口为 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部核心命令），脚本见 [脚本导航](scripts/INDEX.md)、文档见 [文档导航](references/INDEX.md)。平台内容读取/抓取必须按下方「工具路由硬闸门」使用配套的 **`agent-wholly-reach`（AWR）**适配器；它是默认取数层，不是可有可无的快捷选项。
+下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。统一命令入口为 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部核心命令），脚本见 [脚本导航](scripts/INDEX.md)、文档见 [文档导航](references/INDEX.md)。检索与抓取必须按下方「工具调度硬闸门」执行：通用搜索与平台专用搜索（配套 **`agent-wholly-reach`（AWR）**适配器/命令）并发互补；反爬按“平台专用适配器 → 通用反爬/渲染工具”逐级升级。
 
 > **Windows 用户**：用 `.\drl.ps1 <命令>` 代替 `python scripts/drl.py`，它会固定 `chcp 65001` + `PYTHONUTF8=1`，避免中文乱码；JSON 一律走 `--payload -` / `--payload-file`，别写 bash heredoc；文件由 Python 写 UTF-8，别用 `Out-File`（PS 5.1 默认 UTF-16 会毒化 `json.load`）。详见 [anti-wall-3.2.md](references/anti-wall-3.2.md) 第 10 节。
 
@@ -21,37 +21,56 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - **换线必须再次向用户确认**：出现新证据、题型变化、工具链不匹配、需要组合模式或风险口径改变时，先暂停并报告“当前模式/已做工作、换线触发事实、建议切换或新增哪条模式及原因、将用哪些工具和门槛、哪些旧结论需重核、其他选项”；请用户决定下一步换哪条模式。未确认前保持当前模式并记录“模式变更待确认”，不得静默切换或按新模式结案。
 - 选定后才进入下方“每次调用的必做动作”；具体模式门槛见 [研究模式 3.0](references/research-modes-3.0.md)。
 
-## 🚦 工具路由硬闸门：先判平台 → 先用 AWR 适配器 → 通用搜索只做发现/兜底（DRL 强制）
+## 🚦 工具调度硬闸门：通用搜索 ∥ 平台专用搜索并发；反爬按“平台适配器 → 通用反爬工具”升级（DRL 强制）
 
-> **用户已选模式后的下一件事不是 `web_search`，而是判断“这是哪个平台的内容、该平台有没有适配器”。** 一般性搜索只返回链接/摘要；找到链接后必须用平台适配器取原始页面、正文、评论、字幕、作者与时间回执。只拿搜索结果摘要当核心证据，或用通用浏览器硬爬本可由 AWR 读取的平台，都是取证降级。
+> **用户已选模式后，不是“先用 AWR 还是先用通用搜索”的二选一，也不是串行替代。** 正确做法分两层：**①检索阶段并发**——通用网页搜索与各目标平台的专用搜索同时发出、互补去重，既拿广度也拿平台原生正文/评论/字幕；**②遇到反爬/风控**——先按当前平台找该平台的专用适配器/原生通道，确实解决不了，再升级到 Scrapling、CloakBrowser 等通用反爬/渲染工具。两个常见失败：全程只用通用搜索，拿摘要当原生证据；或机械“先 AWR 后搜索”，把本来该并行的广度搜索降成失败后才想的兜底。
 >
-> **命令路径约定**：下文 `python awr.py …` 均在 DRL 技能根目录（即包含 `awr.py` 的本目录）执行；若当前工作目录不同，用 `python <本技能目录>/awr.py …` 或已安装的 `agent-wholly-reach …`，不要因相对路径报错就放弃适配器改搜网页。
+> **命令路径约定**：下文 `python awr.py …` 均在 DRL 技能根目录（含 `awr.py` 的本目录）执行；若当前工作目录不同，用 `python <本技能目录>/awr.py …` 或已安装的 `agent-wholly-reach …`，不要因相对路径报错就放弃适配器。
 
+### 1. 检索阶段：通用搜索与平台专用搜索必须同时并发
 
-### 1. 路由决策（每类任务先选这一类）
-| 你看到的东西 | 首先调用 | 备注 |
+| 你要找什么 | 并发渠道 A：通用网页搜索 | 并发渠道 B：平台专用搜索/适配器（AWR） |
 |---|---|---|
-| 任意已给 URL（B站/YouTube/知乎/贴吧/小红书/微信/微博/抖音/豆瓣/Reddit/X/GitHub…） | `python awr.py resolve <URL>` 看路由，再 `python awr.py get/read <URL> --full --save out.json` | 不要先 `web_search` 搜标题；`--budget`≥90，检查信封`status/ok/content_counts/stop_reason`。 |
-| 明确平台＋要找内容/评论 | `python awr.py route --platform <平台> --need <comments|profile|video|...>`；`platforms`、`boundaries`、`walls` 看可用层 | 按返回的升级阶梯选 AWR 或专用 adapter；平台未知先 `resolve`。 |
-| 跨平台关键词/热点检索 | `python awr.py find "关键词" --platforms bilibili,zhihu,weibo,xiaohongshu,youtube,reddit,github --format json --save hits.json` | 让 AWR 去命中平台搜索适配器；不要只拿 Bing/Google 十条蓝色链接当全平台结果。 |
-| 评论区定量/找最早评论 | `python awr.py analyze <URL|comments.jsonl> --out out` 或 AWR `comments`/专用适配器（如B站WBI多页、贴吧aiotieba、Nico原始API） | 抓不到时保留服务端计数、错误码、边界，不把已取回子集冒充全量。 |
-| 学术/一手数据/GitHub/新闻/财报/引文 | `python awr.py search ...` / `python awr.py run <路线> ...`（如 sec_filings、citation_snowball、gdelt_global_news、github_archaeology） | 先走领域适配器，别用普通口碑文章代替原始库。 |
-| 老网页/原站已删 | `python awr.py history <URL>` / `python awr.py get <URL>` 内置Wayback链，或 `python drl.py detective wayback ...` | 追旧域名/重定向/多快照；原站404不等于原帖不存在。 |
-| 只有平台账号/用户主页/feed | AWR `get`、专用adapter、`feed`/`whois`/`domain`等 | 先取原生简介、投稿、评论，再看二手搬运。 |
+| 任意已给 URL（B站/YouTube/知乎/贴吧/小红书/微信/微博/抖音/豆瓣/Reddit/X/GitHub…） | 宿主 `web_search` 或 `drl.py websearch` 搜标题/引文/外部报道，拿旁证与更多入口 | `python awr.py resolve <URL>` 定平台，再 `awr get/read <URL> --full --save out.json` 取原生正文/评论/字幕 |
+| 明确平台＋要搜内容/评论/主页/视频 | 通用搜索找该主题的外部讨论、引用、存档线索 | 先 `awr route --platform <平台> --need <comments|profile|video|...>` 看该平台适配器/访问阶梯，再 `awr find`/专用 adapter/`analyze`/`comments` |
+| 跨平台关键词/热点 | 多组关键词、多语言同时搜，覆盖新闻/百科/公众号/论坛长尾 | `awr find "关键词" --platforms bilibili,zhihu,weibo,xiaohongshu,douyin,tieba,youtube,reddit,x,github --format json --save hits.json` 并行命中各平台搜索适配器 |
+| 评论区定量/找最早评论 | 搜该话题的二手总结/引用（仅作交叉线索） | `awr analyze <URL|comments.jsonl> --out out`，或 B站WBI/贴吧aiotieba/Nico/YouTube等专用 adapter+原始API |
+| 学术/财报/新闻/GitHub/引文 | 通用搜索找综述、新闻或官方链接 | `awr search ...` / `awr run <路线> ...`（sec_filings、citation_snowball、gdelt_global_news、github_archaeology 等）并行取原始库 |
+| 原站已删/老网页 | 搜转载、镜像、帖子引用、快照线索 | `awr history <URL>` / `awr get <URL>` 内置 Wayback 链，或 `drl.py detective wayback ...` 追多快照 |
+| 只有账号/主页/feed | 搜同名账号、搬运与提及 | AWR `get`、平台专用 adapter、`feed`/`whois`/`domain` 等先取原生简介/投稿/评论 |
 
-### 2. AWR 使用纪律
-- **先探测再断言**：按 `awr.py contract` 读真实信封：顶层 `status` 只有 `ok/empty/error`，看 `ok`、`result_count`、`complete`（总是 false：有界样本并非穷尽）、`error.code` 与边界码；并检查 `items`、正文文件、`access_mode`、`counts_as_anonymous`、`fallback_chain`。HTTP 200、`ok=true` 或有摘要预览都不等于拿到全文/全量评论；正文/评论/字幕必须取到原始记录并保存。
-- **遇墙先换档，不装死**：AWR内部已有匿名→官方API→授权会话→客户端桥/反墙档；先看 `route`/`boundaries`/`walls`，失败写 `access_mode` 与 `attempts`，再决定换源/存档/通用搜索。
-- **通用网页搜索仅两用**：①不知道平台/关键词、需要发现候选URL；②AWR/适配器已尝试但失败后的补位。用它发现后仍要 `awr get` 或专用适配器回原平台取全文。报告中写清：`platform`, `adapter_or_command`, `status`, `fallback_reason`。
-- **AWR优先不等于无限重试**：同一墙/账号/验证码不循环刷；按 `--budget` 与边界收据换路由。平台内容涉登录/授权时用用户已授权会话；不伪造登录/不说匿名已覆盖登录层。
-- **禁止“搜到摘要就结案”**：若报告里某个平台原生事实（例如B站作者动态、贴吧楼层、Niconico评论、YouTube字幕）的证据卡只有 `web_search` 结果/搜索摘要，而没有 AWR/专用适配器回执且没有失败理由，属于来源层级缺陷；红队必须开 finding。
+- **并发执行**：同一轮里同时发出通用搜索与平台专用搜索（多次工具调用并行 / 单命令多平台 `awr find` / 必要时并行子任务），不要等一边返回再决定另一边。结果合并去重、互相校准。
+- **证据仍要回原生正文**：通用搜索结果可以是发现入口与交叉旁证，但平台原生事实（B站作者动态、贴吧楼层、Niconico评论、YouTube字幕等）必须由 AWR/平台 adapter 取回原始记录并落盘；只有搜索摘要没有原生回执，不算原生已核。
+- **记录渠道覆盖**：证据卡/报告写明 `search_channels`：哪些来自 `web_search`，哪些来自 `awr find`/平台 adapter；某平台明显可达却完全没有专用搜索尝试，属覆盖缺陷（核心依赖时红队开 finding）。
 
-### 3. 最小执行顺序（每个研究轮次照抄）
-1. 已选模式 → 写出目标来源平台清单（原生平台/账号/原站）。
-2. 对每个已知URL调用 `awr resolve` + `awr get`（或该平台专用 adapter）；对平台内搜索用 `awr find`/`route`/`comments`/`analyze`；有明确领域适配器就直接 `run`。
-3. 保存JSON/Markdown回执、时间、原始URL、请求参数/状态、哈希；失败记录边界。
-4. 只有平台未知、无适配器或已失败时才调用通用 `web_search`，并把它的结果当线索而非正文。
-5. 后续写证据卡与报告时注明命令与层级；红队会按此表反查。
+### 2. 遇到反爬/风控：先平台专用，后通用反爬（分层升级）
+
+**不要一撞墙就直接上通用反爬，也不要撞墙就放弃平台回退到只搜摘要。** 顺序是：
+
+1. **Tier 1｜平台专用适配器/原生通道（首选）**：先看该平台有没有专用适配器、匿名/API/会话/客户端桥路径。
+   - 先跑 `python awr.py resolve <URL>`、`awr route --platform <平台> --need <comments|profile|video|...>`、`awr boundaries`、`awr walls`；AWR `get` 会走平台适配器及内置传输链（直连→页内JSON→镜像→Wayback→CORS→缓存等）。
+   - 例：B站评论走WBI/评论 adapter（`bilibili_wbi`、`research_bilibili_comments.py` 等）、贴吧走 `research_tieba_aiotieba.py` / aiotieba、Niconico走原始评论API、YouTube走字幕/评论适配器；平台明确时直接用其 adapter，不要拿通用浏览器硬爬。
+   - 记录 `access_mode`（`anonymous` / `official_api` / `authorized_session` / `user_client_bridge` / `licensed_service`）与失败边界码（`WALL_CAPTCHA`、`WALL_SECURITY_CHECK`、`WALL_JS_SHELL`、`LOGIN_REQUIRED`、`RATE_LIMITED`、`UNREACHABLE_*` 等，按 `awr.py contract` 读真实字段）。
+2. **Tier 2｜通用反爬/渲染工具（平台适配器确实无解才升级）**：仅当 Tier 1 无适配器、或专用适配器/原生通道尝试后仍被反爬拦住，才按需升级以下通用工具（较重、较慢，注意其 venv/环境前置；看输出 title/正文是否真内容，不信 exit=0/status=ok）：
+   - **Scrapling**（TLS指纹/ stealth / Cloudflare Turnstile）：
+     `python scripts/runtime/research_scrapling.py --url "<URL>" --output-dir out --mode stealth --solve-cloudflare --impersonate chrome --timeout 180`
+     （静态可用 `--mode fast`；JS页 `--mode js`；stealth需已装 scrapling venv）
+   - **CloakBrowser**（隐身 Chromium，过机器人检测，最强浏览器档）：
+     `python scripts/runtime/research_cloakbrowser.py --url "<URL>" --output-dir out --wait-ms 30000 --timeout 150`
+     （等足约30s再看 title/正文；MidiShow 实测需等待）
+   - 其它通用渲染/反爬同级工具：`research_camoufox.py`（Firefox指纹）、`research_crawl4ai.py`（需要CDP模式）、`research_lightpanda.py`、`research_cloakbrowser.py` 的手工/行为层等；按目标站点适配选择。
+3. **Tier 3｜替代取证/边界**：Wayback/其它存档镜像、换平台账号、官方API、用户授权会话；仍拿不到就记录失败回执与边界，不循环重试、不把匿名层说成覆盖登录层。公开只读内容优先；不伪造登录。
+
+- **反爬升级记录**：`platform` → `platform_adapter_attempt`（命令/route/receipt）→ `generic_antibot_tier`（scrapling/cloakbrowser/...）→ `status/body_verified` → `fallback_reason`。
+- **顺序纪律**：可用平台适配器未查/未试就直接上通用反爬，或平台适配器已能读却仍用通用浏览器硬爬，都是工具选择缺陷；反之，平台适配器全部失败还不上通用反爬/替代存档而只拿搜索摘要交差，也是取证降级。
+- **禁止“搜到摘要就结案”**：某平台原生事实的证据卡只有 `web_search` 摘要、无 AWR/专用 adapter 回执且无失败理由，属来源层级缺陷；红队必开 finding。
+
+### 3. 最小执行顺序（每轮照抄）
+1. 已选模式 → 写出目标来源平台清单（原生平台/账号/原站/领域库）。
+2. **同时并发**：通用搜索（`web_search` 多查询）＋平台专用搜索（`awr resolve/route/find`、`awr search/run`、专用 adapter）。
+3. 对已给/新发现 URL：`awr get/read --full --save` 取原生正文、评论、字幕；存回执。
+4. 遇到反爬：查 `awr route/boundaries/walls` → 先平台专用 adapter/原生通道；仍失败才升级 Scrapling/CloakBrowser 等通用反爬，再失败走 Wayback/换源并记边界。
+5. 证据卡写明渠道：`search_channels`（通用 vs 平台专用）、`adapter_or_command`、`access_mode`、`antibot_tier`、`fallback_reason`；红队按此反查。
 
 ## B站视频双通道硬规则：逐帧截图细看 + 独立转写音频（必须都做）
 

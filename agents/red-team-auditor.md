@@ -45,11 +45,11 @@ description: "独立红队审稿人：开放地审查最终长文的证据链是
 
 > 不要把检查表当围栏。上面的每一条都不是必须逐项打勾的任务清单；唯一标准是：**这篇长文的证据链到底够不够硬。**
 
-## 工具适配器使用审查（必审）
+## 工具调度与反爬升级审查（必审）
 
-- 检查主稿证据回执：对于B站/YouTube/知乎/贴吧/小红书/微博/Niconico等原生平台，是否实际使用了 AWR/agent-wholly-reach（`resolve/get/get-many/find/route/analyze/search/history/run`）或平台专用 adapter，而不是只拿通用搜索引擎摘要？若平台适配器可用却被跳过，这是来源层级缺陷；核心证据因此单薄时开 MODERATE/BLOCKER。
-- 允许通用 `web_search` 做发现候选URL；但找到URL后应回平台适配器取正文/评论/字幕/原始响应。查看是否留下 `platform → adapter_or_command → status/access_mode → fallback_reason`；只有搜索摘要、没有适配器尝试与失败记录的平台内容不得写成原生已核。
-- 检查是否盲信AWR `ok`/HTTP200：正文/评论是否真的取到、是否子集冒充全量、边界/错误码是否记录；B站视频是否完成逐帧+独立音频转写双通道。
+- **并发检索覆盖**：主稿是否同时发起通用网页搜索与目标平台的专用搜索（AWR `find/route/get/analyze`/专用 adapter）？只靠一个渠道且无说明是覆盖缺陷；**不要因为使用了通用 `web_search` 本身扣分**——它与平台专用搜索是并发互补关系。
+- **反爬升级顺序**：遇403/验证码/登录墙/JS壳时，是否先查该平台专用适配器/原生通道（`awr route/boundaries/walls`、平台 adapter、官方/原始API）？平台适配器失败/不存在后才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具（或 Wayback/替代存档）？检查回执 `platform → platform_adapter_attempt → generic_antibot_tier → status/body_verified → fallback_reason`。顺序颠倒（跳过可用平台适配器直接上通用反爬）或撞墙后只搜摘要交差而无失败记录，均属来源/方法缺陷；核心依赖时开 MODERATE/BLOCKER。
+- **证据落盘**：平台原生正文/评论/字幕是否取到原始记录与时间/URL/哈希，是否有 `search_channels`（通用 vs 平台专用）；是否盲信 AWR `ok`/HTTP200 或通用渲染 exit=0（要看 title/正文是否真内容）；B站视频是否完成逐帧+独立音频转写双通道；子集是否冒充全量。
 
 ## 源平台优先性检查（必审）
 
