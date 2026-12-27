@@ -23,12 +23,12 @@
 > 修正 12-23 过度串行化的写法：**检索阶段，通用 `web_search` 与各目标平台的专用搜索（AWR `find/route/get/analyze/search/run` 或平台专用 adapter）必须同时并发、互补去重**，不得全程只用通用搜索，也不得把二者写成“先 AWR 后搜索”的串行替代。**遇反爬/风控（403、验证码、登录墙、JS 壳）时，先按当前平台找并尝试该平台专用适配器/原生通道（`awr route/boundaries/walls`、B站WBI、贴吧aiotieba、Nico/YouTube API 等），确实解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具**（如 `research_scrapling.py --mode stealth --solve-cloudflare`、`research_cloakbrowser.py --wait-ms 30000 --timeout 150`），并记录 `platform_adapter_attempt → generic_antibot_tier → status → fallback_reason`。详表见 SKILL.md「工具调度硬闸门」。
 
 > **📚 当前版本与职责导航（2026-12-27，先看）**
-> - **规模**：DRL **339** / AWR **325** 个自有脚本；runtime **42**；通用爬虫栈 **8/8 OK**；无付费/API-key 脚本（已删除 18 个）。
+> - **规模**：DRL **347** / AWR **333** 个自有脚本；runtime **42**；通用爬虫栈 **8/8 OK**；无付费/API-key 脚本（已删除 18 个）。
 > - **职责顺序**：①平台专用适配器 `scripts/adapters/<平台>/`（首选；原生 API/SSR/专用解析）→ ②公开 HTTP/正文解析 `research_fetch_shim.py` / `research_fetch_fallback.py` / `research_extract.py` / `research_mdream.py` → ③TLS/HTTP2 指纹 `research_scraptool.py` / `research_curl_impersonate.py` / `research_scrapling.py --mode fast` → ④无头 JS `research_browser_render.py` / `research_crawl4ai.py` → ⑤隐身浏览器 **`research_cloakbrowser.py` 仅作最后公开页后备** → ⑥结构化批量 `research_scrapy.py` / `research_crawlee.py` → ⑦文档/媒体 `research_markitdown.py` / `research_pdf_*` / `research_media_full_read.py`。完整职责/禁用条件见 [`docs/adapter-audit/ROLES.md`](docs/adapter-audit/ROLES.md)。
 > - **CloakBrowser 职务**：只在“平台专用适配器已试且失败 + 普通 HTTP/TLS/无头渲染仍不可读 + 目标为公开页且确实需要 stealth Chromium 指纹/JS + 无登录/CAPTCHA/付费要求 + 有约 16s/页预算”时调用；默认不是首选；不用于静态页/JSON/RSS/文档/批量抓取/登录墙/CAPTCHA/付费墙。调用写 `--output-dir`（无 `--json`）并保留回执；先查 `research_browser_render.py --check`、`research_crawl4ai.py --health`。
 > - **搜索兜底**：`research_xhs_search.py` / `research_douyin_search.py` / `research_zhihu_search.py` / `research_so360_ecommerce.py` 在 360 公共索引为空时自动调用共享 `scripts/runtime/research_yahoo_index.py`，统一标注 `source/index_fallback=yahoo_public_index`，不冒充平台原生搜索。
 > - **文档导航**：[ROLES.md](docs/adapter-audit/ROLES.md) · [RUNTIME_CRAWLER_GUIDE.md](docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md) · [PLATFORM_LIVE_MATRIX.md](docs/adapter-audit/PLATFORM_LIVE_MATRIX.md) · [CAPABILITY_MATRIX.md](docs/adapter-audit/CAPABILITY_MATRIX.md) · [ANTI_MISTAKES.md](docs/adapter-audit/ANTI_MISTAKES.md) · [CATALOG.md](docs/adapter-audit/CATALOG.md) · [VERIFICATION_GAPS.md](docs/adapter-audit/VERIFICATION_GAPS.md) · 逐脚本 `docs/adapter-audit/groups/`。
-> - **清理/实测摘要**：已删付费/API-key/凭据 18 + 平台实测无用 8（TikTok CLI、Facebook permalink、Douban group_topic、Amap 两脚本、QQ comments/replies）+ 新增 Yahoo helper；平台真实回归见平台矩阵；`mdream` 复测成功；Camoufox health ok 但 live 曾挂起；写门禁/隐私门禁实测见 `VERIFICATION_GAPS.md`。
+> - **清理/实测摘要**：已删付费/API-key/凭据 18；此前误删的 8 个平台适配器已全部复核恢复（Facebook permalink 实测 110 评论、TikTok CLI user 模式 ok）；新增 Yahoo helper；平台真实回归见平台矩阵；`mdream` 复测成功；Camoufox health ok 但 live 曾挂起；写门禁/隐私门禁实测见 `VERIFICATION_GAPS.md`。
 
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
 
@@ -345,7 +345,7 @@ python awr.py run detective <同上子命令>
 - **状态码不是事实**：HTTP200/exit0/`status=ok`只说明调用成功，读字段/正文/总数/缺口再下结论；`10501`、空`videos=[]`、404、WALL_SLIDER各代表不同边界。
 - **标题不是证据**：标题写“已找回/原版”先读简介/致谢/评论；“Nintendo World Special Show”这类SM64素材拼接是粉丝重建（`reconstruction/simulation`），不能记`original`。
 - **翻译/转写会改主键**：Owain≠Owen；年份、曲名、机构名要保留原拼写并回原片/评论；tiny只做初稿。
-- **发布后仍要更新**：评论区/私信/Wiki可能补上视频没解出的答案（Heart-Man后续确认Annie Hickman、初音翻唱评论区称优酷链接恢复）；案卷要写“截至日期”。工具索引见[`scripts/INDEX.md`](scripts/INDEX.md)（2026-12-27 按实际文件重新生成：DRL 339 / AWR 325；完整能力见 `docs/adapter-audit/`）。
+- **发布后仍要更新**：评论区/私信/Wiki可能补上视频没解出的答案（Heart-Man后续确认Annie Hickman、初音翻唱评论区称优酷链接恢复）；案卷要写“截至日期”。工具索引见[`scripts/INDEX.md`](scripts/INDEX.md)（2026-12-27 按实际文件重新生成：DRL 347 / AWR 333；完整能力见 `docs/adapter-audit/`）。
 
 ### 7. 停手/结案条件
 
@@ -488,13 +488,13 @@ deep-research-loop/
 ├── SKILL.md                  # Agent Skill 核心工作流规范（3.2）
 ├── docs/
 │   ├── README.md             # 文档总入口
-│   └── adapter-audit/        # 339/339 全量脚本审计（2026-12-27）
+│   └── adapter-audit/        # 347/347 全量脚本审计（2026-12-27）
 │       ├── README.md         # 审计总则、平台组合、判读纪律
 │       ├── CAPABILITY_MATRIX.md  # 平台/层能力矩阵（当前实测摘要）
 │       ├── ANTI_MISTAKES.md  # 防呆清单（开工前先读）
-│       ├── CATALOG.md        # 339 脚本快速索引
+│       ├── CATALOG.md        # 347 脚本快速索引
 │       └── groups/           # 8 组逐脚本报告 + groups.json
-├── scripts/                  # drl.py 枢纽 + 339 个自有脚本（见 scripts/INDEX.md；按实际文件生成）
+├── scripts/                  # drl.py 枢纽 + 347 个自有脚本（见 scripts/INDEX.md；按实际文件生成）
 ├── agent_wholly_reach/       # AWR 同源 CLI 引擎
 ├── references/               # 研究模式、状态契约、平台边界与方法论手册
 ├── assets/                   # 桥接脚本、规则目录与校验清单
@@ -502,7 +502,7 @@ deep-research-loop/
 └── plugin.json / MANIFEST.md / setup_runtime.py / bootstrap.*  # 打包与运行时安装
 ```
 
-> **DRL vs AWR**：DRL 是 339 个自有脚本（平台获取 + 研究/写作/审计引擎）；AWR 是其中 325 个平台获取子集。14 个 DRL-only 脚本是研究/写作/台账工具与 `sync_roots.py`；别在 AWR 找它们。**防呆三问**：①我查了 `docs/adapter-audit/CAPABILITY_MATRIX.md` 对应平台吗？②我用的脚本是 LIVE 可用还是只通过了 CLI_HELP/COMPILE？③我是不是拿 0 评论样本/CLI帮助 当成了业务成功？
+> **DRL vs AWR**：DRL 是 347 个自有脚本（平台获取 + 研究/写作/审计引擎）；AWR 是其中 333 个平台获取子集。14 个 DRL-only 脚本是研究/写作/台账工具与 `sync_roots.py`；别在 AWR 找它们。**防呆三问**：①我查了 `docs/adapter-audit/CAPABILITY_MATRIX.md` 对应平台吗？②我用的脚本是 LIVE 可用还是只通过了 CLI_HELP/COMPILE？③我是不是拿 0 评论样本/CLI帮助 当成了业务成功？
 
 ---
 
