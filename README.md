@@ -26,6 +26,8 @@
 
 > **📘 现有适配器全量审计（2026-12-27，364/364 脚本）**：先读 [`docs/adapter-audit/README.md`](docs/adapter-audit/README.md)、[`CAPABILITY_MATRIX.md`](docs/adapter-audit/CAPABILITY_MATRIX.md) 与 [`ANTI_MISTAKES.md`](docs/adapter-audit/ANTI_MISTAKES.md)。这次审计逐项读了 `scripts/` 全部 364 个自有脚本（含 root/access/adapters/engine/runtime/tools，排除 vendor/node_modules/assets），并用**当前实测**（LIVE / CLI_HELP / COMPILE / IMPORT / OFFLINE_TEST，时间戳均为 2026-12-27 Asia/Shanghai）记录能力/边界/正确命令/常见误判/组合搭配；回执在 `_adapter-audit/receipts/`。**防呆三问（先看）**：①`status=ok` 不等于全量（看 `items/comments`、`total_hint`、`has_more`、`complete/stop_reason`）；②0 评论样本/`CLI_HELP`/`COMPILE` 不等于适配器不可用或 LIVE 成功；③推荐流/索引/免费导出只是 fallback，不能冒充原生搜索。**查“某平台该用哪个脚本、怎么搭配、为什么不能用某个样本判死工具”先看 `docs/adapter-audit/`，不要凭记忆或 docstring 下结论。** 下面 6.x 章节是与 AWR 共用的重点平台速查，完整能力以 [`docs/adapter-audit/CATALOG.md`](docs/adapter-audit/CATALOG.md) 与 `docs/adapter-audit/groups/` 为准。
  > **🕷 爬虫/浏览器运行时的当前能力/组合/防呆** 见 [`docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md`](docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md)；逐脚本细节在 `docs/adapter-audit/groups/H_runtime.md`。先看健康快照：Camoufox 未装本体会 NEED_SETUP；browser-use 需 LLM key；mdream 离线 timeout；CloakBrowser/Crawl4AI/Scrapling fast/浏览器渲染等按该指南分层调用。
+
+> **🧪 验证缺口审计（2026-12-27 补充）**：首轮 94 个无 LIVE 的脚本已逐项分类；本轮补测新增 LIVE 证据（crawl4ai/scrapy/scraptool/public_reader/markitdown/search_backends/upstream_cli/video_ytdlp/igwatcher/instagram video media 等），并修复 12 个平台视频媒体适配器的 `research_media_full_read.py` 路径。剩余为离线 helper/解析器、付费/授权/写门禁或环境未就绪。详见 [`docs/adapter-audit/VERIFICATION_GAPS.md`](docs/adapter-audit/VERIFICATION_GAPS.md)。
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
 
 **任何任务开始前（先于初始化、检索、取数、抽帧、写报告），Agent 必须先向用户问一句并等待选择：**
