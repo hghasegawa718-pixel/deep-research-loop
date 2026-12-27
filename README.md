@@ -45,7 +45,7 @@
 | 搜索结果少 / 为空 | 看是否走了 360→Yahoo/索引 fallback；保留 `source/via`；必要时换关键词/平台原生搜索 | 不要把第三方索引/推荐流当平台全量 |
 | 写操作 / 本地改状态 | 复制到隔离目录、备份、算前后 hash/ledger、再验证写入 | 不要直接改唯一源；不要无回执写入 |
 | AWR 找不到某能力 | 查 `CAPABILITY_MATRIX.md`；14 个 DRL-only 研究/写作/台账工具不在 AWR | 不要把“AWR 没有”当成整套实现不存在 |
-| 研究初稿/结论是否可信 | **DRL：先写完整长文 → 独立红队通读全文 → 回源补证并重写 → 再开新一轮红队；直到 `pass` 且无未解决 BLOCKER/MODERATE/NIT 才交付** | 不要拿旧 `pass`、packet、摘要或自评代替红队；无红队可用/待补证写 `red_team_pending`/`blocked` |
+| 研究初稿/结论是否可信 | **DRL：先写完整长文 → 独立红队通读全文 → 对每个 BLOCKER/MODERATE/NIT 及“模糊/论证不清”点开启新一轮 R+1 实质调查（回源、补原件、复算、反证）→ 重写 → 再开新一轮红队；直到 `pass` 且无未解决项才交付** | **只改措辞、缩句、删 findings 视为未修复**；不要拿旧 `pass`、packet、摘要或自评代替红队；无红队可用/待补证写 `red_team_pending`/`blocked` |
 | **豆瓣小组 403 `need_permission` / 登录跳转** | **先验出口 IP**：curl 200 且 JSON 有 `title/content` 才跑；否则切手机热点/住宅宽带/干净代理；干净 IP 仍 403 再考虑授权会话 | **不要连续重试、不要当空结果、不要用机房/VPS/免费代理或只换 UA/CloakBrowser** |
 
 ### 重点情况：豆瓣 IP 风控（小组话题/评论）
@@ -60,7 +60,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 ### 第四步：证据与交付
 - `status=ok`/exit 0/health ok **不等于全量或目标成功**；先看 `items/comments_returned`、`total_hint`、`has_more`、`complete/stop_reason`、`via/attempts`。
 - `CLI_HELP/COMPILE/IMPORT/OFFLINE_TEST` 不等于 LIVE；把失败、边界、降级与时间写进回执，不把 403/空样本写成 0 条或“已看完”。
-- **DRL 红队闭环（不可跳）**：证据充分 → 先写完整长文 → 生成红队包交独立红队通读全文 → 对 findings 回源补证、重写长文 → 开新一轮红队 → 直到 `pass` 且无未解决 BLOCKER/MODERATE/NIT 才算最终通过。没有可用红队/仍待补证写 `red_team_pending`/`blocked`，不得自签通过；任何新原件或中心级反例使旧 `pass` 立即失效。详见下方“红队闭环闸门”。
+- **DRL 红队闭环（不可跳，必须实质调查）**：证据充分 → 先写完整长文 → 交独立红队通读全文 → **红队返回后，每个 BLOCKER/MODERATE/NIT 以及任何“表述模糊/论证不清/证据薄弱”之处，都必须开启新一轮 R+1 调查**：回源、补原件、查存档/API、复算、反向检索或找相反来源，新增/修订回执与证据卡，再重写长文、派新一轮红队。**只改措辞、缩句、换软词或删 findings = 未修复**；质疑不成立也要给证据性反证；找不到新证据就保留缺口并标 `red_team_pending`/`blocked`。直到 `pass` 且无未解决项才可交付；新原件或中心级反例使旧 `pass` 立即失效。详见下方“红队闭环闸门”。
 - 交付前查：证据是否来自源平台？是否有原始回执/哈希/命令？结论是否只引用实际读过/看过/听过的内容？写操作是否在隔离副本验证？
 - 文档导航：[ROLES.md](docs/adapter-audit/ROLES.md) · [RUNTIME_CRAWLER_GUIDE.md](docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md) · [PLATFORM_LIVE_MATRIX.md](docs/adapter-audit/PLATFORM_LIVE_MATRIX.md) · [CAPABILITY_MATRIX.md](docs/adapter-audit/CAPABILITY_MATRIX.md) · [ANTI_MISTAKES.md](docs/adapter-audit/ANTI_MISTAKES.md) · [CATALOG.md](docs/adapter-audit/CATALOG.md) · [VERIFICATION_GAPS.md](docs/adapter-audit/VERIFICATION_GAPS.md)；逐脚本细节在 `docs/adapter-audit/groups/`。
 
@@ -172,9 +172,9 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 - [ ] **packet完整且盲审隔离**：`red-team-packet.json` 含问题、当前修订号、核心主张、高风险句、来源、原始文件路径、需要攻击的关键假设；不塞主代理未经验证的推理。
 > 任一不满足：继续调查或补回执，不能派红队当免费研究员。若误派，红队可判 `not_ready_for_redteam`，主代理回到取证阶段。
 
-### 2. 红队后的强制循环（不是“改完直接结案”）
-1. **消化本轮审计**：BLOCKER/MODERATE/NIT 是硬待办。主代理不能“我觉得没问题”压掉；必须先核对原文、补证据或撤回/降级主张，并把每项处理写进新报告。
-2. **开启新一轮调查 R+1（必须）**：不是只润色措辞。按红队指出的事实缺口/替代解释回到来源：补下载原包、查存档、核直接API、做对照/计算/反向检索、取相反来源；新增/修订原始回执、哈希、证据卡。若某质疑经核实不成立，写出真实反证与核验记录，供下一轮红队裁决。
+### 2. 红队后的强制循环（只改措辞 = 未修复，不是“改完结案”）
+1. **消化本轮审计**：BLOCKER/MODERATE/NIT，以及任何“模糊/论证不清/证据薄弱”的 finding，都是硬待办；不能“我觉得没问题”压掉。先核对原文，并逐项决定：补新证据、撤回/降级主张，或给出证据性反证；每项写进新报告。
+2. **开启新一轮调查 R+1（必须，禁止措辞级假修复）**：**不是只改措辞、缩句、换软词、删 findings。** 按红队指出的事实缺口/模糊论证/替代解释回到来源：补下载原包、查存档、核直接 API、做对照/计算/反向检索、取相反来源；**必须新增/修订原始回执、哈希、证据卡或完整反证记录**。只做文字润色视为未处理；找不到新证据就保留缺口/标 `blocked`，不能靠改措辞进下一轮红队换 `pass`。
 3. **生成新修订与全新红队轮次**：报告升版 rN+1、更新 packet（保留旧版和旧审计）、写成新的 `red-team-audit-r{N+1}.json`（不覆盖上一轮）。优先换一个未经上一轮锚定的新红队实例；至少必须只给新修订版 packet 并重新独立核验，不能只要求原红队“快速通过”。
 4. **直到红队无可挑剔**：继续“调查→修订→再红队”，直到最终红队给出 **`verdict: pass` 且没有未解决的 BLOCKER/MODERATE/NIT**（只有 VERIFIED/已确认修复）。有任一硬伤就仍是 `revise_required`/`major_rework`，不能称最终通过。
 5. **结案闸门**：正式交付/标任务完成前，最后一份红队审计必须是 `pass`，且附审计文件路径、修订号、轮次数。没有红队可用/额度失败/待补证：状态写 `red_team_pending` 或 `blocked`，绝不能自签“通过”，也不能称达最终证实。
