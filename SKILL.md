@@ -95,6 +95,15 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 - **证据仍要回原生正文**：通用搜索结果可以是发现入口与交叉旁证，但平台原生事实（B站作者动态、贴吧楼层、Niconico评论、YouTube字幕等）必须由 AWR/平台 adapter 取回原始记录并落盘；只有搜索摘要没有原生回执，不算原生已核。
 - **记录渠道覆盖**：证据卡/报告写明 `search_channels`：哪些来自 `web_search`，哪些来自 `awr find`/平台 adapter；某平台明显可达却完全没有专用搜索尝试，属覆盖缺陷（核心依赖时红队开 finding）。
 
+### AWR `find` 跨平台发现：默认全平台（2026-12-27）
+
+- `awr.py find <query>` 默认等价于 `--platforms all`，覆盖 `available_platforms()` 的 **全部 36 个注册平台**；`auto/all/matrix` 不再只跑旧的 5 个默认或 11 个 builtin/http。
+- **26 个原生分支**（21 个既有 + 新增 `amap`/`youtube`/`x`/`tiktok`/`xueqiu`；`tmall` 为 taobao 别名）走平台专用/公开接口：`amap`→POI 搜索、`youtube`→yt-dlp search、`x`→anonTweet search、`tiktok`→TikTok CLI（缺 binary/walled 则降级）、`xueqiu`→股票搜索；其余既有分支见 `cli._FIND_BUILTIN`/`_FIND_HTTP_SEARCH`。
+- **10 个 reader-only 平台**（`boss,ctrip,douban,facebook,fliggy,kuaishou,linkedin,mafengwo,qq_channel,tumblr`）没有原生匿名关键词接口：先用 reader/DDG，再用 **Yahoo public index**、再用 **Bing public index** 做 `site:` 限定检索；`adapter=false, reader_only=true, fallback_used=yahoo_public_index|bing_public_index`，不冒充原生搜索。
+- 任一平台无命中且公共索引 200 无结果 → `status=empty, stop_reason=EMPTY`；原生硬错误（如 `PROVIDER_WALL`）保留；不再静默 `ADAPTER_MISSING`。
+- `platforms_summary[].adapter` 只在有原生 find 分支时为 true；`fallback_used` 仅在 reader/Yahoo/Bing 实际命中时填；每个平台都有一条 summary，不得把某平台漏掉。
+- 实测 `find "静音键盘" --platforms all`：36/36 平台均进入 summary；Yahoo/Bing 兜底可返回 `ctrip/boss/douban/facebook/fliggy/kuaishou/linkedin/mafengwo/tumblr` 等站点结果；`tiktok` 原生 walled 后会继续公共索引兜底。
+
 ### 2. 遇到反爬/风控：先平台专用，后通用反爬（分层升级）
 
 **不要一撞墙就直接上通用反爬，也不要撞墙就放弃平台回退到只搜摘要。** 顺序是：
