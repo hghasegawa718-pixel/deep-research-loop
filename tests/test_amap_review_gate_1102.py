@@ -13,7 +13,7 @@ class Amap102(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    args.output_dir=d
    fake={'network':[{'status':200,'url':'https://www.amap.com/ssr/api/getPoiComment?id=B00155E7A7&x5secdata=abcdef','body':'{"ret":["FAIL_SYS_USER_VALIDATE"],"data":{"url":"https://www.amap.com/_____tmd_____/punish?x5secdata=abcdef"}}'}],'url':'https://www.amap.com/ssr/place/B00155E7A7'}
-   with patch.object(a,'capture',return_value=fake):
+   with patch.object(a,'capture',return_value=fake), patch.object(a,'app_protocol_reviews',side_effect=RuntimeError("mock-fallback-down")):
     self.assertEqual(a.run(args),0)
    r=json.loads((Path(d)/'amap-review-gate-result.json').read_text(encoding='utf-8'))
    self.assertEqual(r['classification'],'anti_automation_challenge')

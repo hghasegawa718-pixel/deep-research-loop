@@ -49,10 +49,12 @@ class TikTokCliMetaTests(unittest.TestCase):
     def test_waf_receipt_is_recorded_without_retry(self):
         with tempfile.TemporaryDirectory() as td:
             failure = subprocess.CompletedProcess([], 4, b"[]", b"WAF challenge")
-            with mock.patch.object(tm.subprocess, "run", return_value=failure) as call:
+            with mock.patch.object(tm.subprocess, "run", return_value=failure) as call, mock.patch.object(tm, "_tikwm_detail", return_value=(None, b"", {"error": "mock"})):
                 code = tm.run(args(td, "http://127.0.0.1:9"))
             self.assertEqual(code, 2)
-            self.assertEqual(call.call_count, 1)
+            self.assertEqual(call.call_count, 2)
+            self.assertEqual(call.call_args_list[0].args[0][1], "video")
+            self.assertEqual(call.call_args_list[1].args[0][1], "raw")
             receipt = json.loads((Path(td) / "tiktok-cli-meta-result.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["status"], "walled")
             self.assertEqual(receipt["stop_reason"], "site_waf_challenge")
