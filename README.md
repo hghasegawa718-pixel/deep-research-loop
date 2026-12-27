@@ -33,7 +33,7 @@
 2. **平台已知先用专用**：`scripts/adapters/<平台>/` 或 AWR 路由；不要用通用爬虫/搜索摘要冒充平台原生结果。
 3. **通用网页按成本升级**：平台适配器 → 公开 HTTP/正文解析（`fetch_shim`/`fetch_fallback`/`extract`/`mdream`）→ TLS 指纹（`scraptool`/`curl_impersonate`/`scrapling --mode fast`）→ 无头 JS（`browser_render`/`crawl4ai`）→ 隐身浏览器（`cloakbrowser`/`scrapling js|stealth`）→ 结构化批量（`scrapy`/`crawlee`）。
 4. **搜索兜底**：原生搜索优先；360 公共索引为空时，`research_xhs_search.py`/`research_douyin_search.py`/`research_zhihu_search.py`/`research_so360_ecommerce.py` 自动走共享 Yahoo helper，保留 `via/source=yahoo_public_index`，不冒充原生搜索。
-5. **视频取证**：候选视频必须尽可能下载到隔离目录，再做逐帧画面 + 独立音轨转写 + 字幕/评论交叉核验；只读标题/封面/评论不算看完（详见下节）。
+5. **视频取证**：候选视频必须尽可能下载到隔离目录，再做逐帧画面 + 独立音轨转写 + 字幕/评论交叉核验；只读标题/封面/评论不算看完（详见下文“视频平台取证”）。
 
 ### 第三步：按现象分支处置
 | 现象 | 先做什么 | 不要做什么 |
