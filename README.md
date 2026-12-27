@@ -23,6 +23,9 @@
 > 修正 12-23 过度串行化的写法：**检索阶段，通用 `web_search` 与各目标平台的专用搜索（AWR `find/route/get/analyze/search/run` 或平台专用 adapter）必须同时并发、互补去重**，不得全程只用通用搜索，也不得把二者写成“先 AWR 后搜索”的串行替代。**遇反爬/风控（403、验证码、登录墙、JS 壳）时，先按当前平台找并尝试该平台专用适配器/原生通道（`awr route/boundaries/walls`、B站WBI、贴吧aiotieba、Nico/YouTube API 等），确实解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具**（如 `research_scrapling.py --mode stealth --solve-cloudflare`、`research_cloakbrowser.py --wait-ms 30000 --timeout 150`），并记录 `platform_adapter_attempt → generic_antibot_tier → status → fallback_reason`。详表见 SKILL.md「工具调度硬闸门」。
 
 > **🧰 通用爬虫栈（2026-12-26，9 个网页爬取 GitHub 项目已拉取整合）**：新增 `research_scrapy.py`（Scrapy 2.20.0）、`research_crawlee.py`+`research_crawlee_runner.mjs`（Crawlee 4.0.2 CheerioCrawler）、`research_markitdown.py`（MarkItDown 0.1.10）、`research_autoscraper.py`（1.1.14）、`research_curl_impersonate.py`（2.5.0）；既有 crawl4ai 0.9.6、browser-use 1.0.12、Scrapling 0.5.1、Firecrawl REST 客户端+本地 Docker 自托管栈（`firecrawl_local_stack.py`，已实测）；`research_deep_doc.py` 已优先加载 vendored MarkItDown。完整上游 commit/license/调用见 [references/crawler-toolchain.md](references/crawler-toolchain.md)，自检 `python scripts/setup_crawler_runtimes.py --check`（9/9 OK）。
+
+> **📘 现有适配器全量审计（2026-12-27，364/364 脚本）**：先读 [`docs/adapter-audit/README.md`](docs/adapter-audit/README.md)、[`CAPABILITY_MATRIX.md`](docs/adapter-audit/CAPABILITY_MATRIX.md) 与 [`ANTI_MISTAKES.md`](docs/adapter-audit/ANTI_MISTAKES.md)。这次审计逐项读了 `scripts/` 全部 364 个自有脚本（含 root/access/adapters/engine/runtime/tools，排除 vendor/node_modules/assets），并用**当前实测**（LIVE / CLI_HELP / COMPILE / IMPORT / OFFLINE_TEST，时间戳均为 2026-12-27 Asia/Shanghai）记录能力/边界/正确命令/常见误判/组合搭配；回执在 `_adapter-audit/receipts/`。**防呆三问（先看）**：①`status=ok` 不等于全量（看 `items/comments`、`total_hint`、`has_more`、`complete/stop_reason`）；②0 评论样本/`CLI_HELP`/`COMPILE` 不等于适配器不可用或 LIVE 成功；③推荐流/索引/免费导出只是 fallback，不能冒充原生搜索。**查“某平台该用哪个脚本、怎么搭配、为什么不能用某个样本判死工具”先看 `docs/adapter-audit/`，不要凭记忆或 docstring 下结论。** 下面 6.x 章节是与 AWR 共用的重点平台速查，完整能力以 [`docs/adapter-audit/CATALOG.md`](docs/adapter-audit/CATALOG.md) 与 `docs/adapter-audit/groups/` 为准。
+ > **🕷 爬虫/浏览器运行时的当前能力/组合/防呆** 见 [`docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md`](docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md)；逐脚本细节在 `docs/adapter-audit/groups/H_runtime.md`。先看健康快照：Camoufox 未装本体会 NEED_SETUP；browser-use 需 LLM key；mdream 离线 timeout；CloakBrowser/Crawl4AI/Scrapling fast/浏览器渲染等按该指南分层调用。
 ## 开工闸门（DRL强制）：先问用户选模式；换线必须再确认
 
 **任何任务开始前（先于初始化、检索、取数、抽帧、写报告），Agent 必须先向用户问一句并等待选择：**
@@ -273,7 +276,37 @@ python awr.py run detective <同上子命令>
 - 分页有可用性缺口：size=100 的 page1-4 返回90/87/92/75个，共344个唯一标题，`hasMore` 字段不可靠；要按固定页号请求并记录缺口数。344/390可用标题全文扫描：只命中第321集白雪公主包包、333集白雪演奏、372集植物大战僵尸豌豆攻击，无超大甜甜圈/贝尔公主/甜甜圈树。
 - `www.iq.com/search?query=小伶玩具&lang=zh_cn` 的 `__NEXT_DATA__.props.initialState.search.result.videos` 可读，但本次地区返回误召回；不能把搜索结果想当然当完整旧片单。
 
-### 6.4 Agent 工具编排：侦探/失传媒体任务先选对脚本，再读领域档案
+### 6.4 抖音公开评论分页（2026-12-27 实测；先读再判，别用 0 评论视频判死）
+
+> **常见误判**：拿一个本就 `comment_count=0` 或评论不可用的视频跑 `research_douyin_comments.py` 得到 `no_comments`，就断言“适配器没用/匿名评论拿不到”。`no_comments` 只说明该视频该次匿名窗口没有返回主评；先换一个有公开评论的视频验证。已有适配器本身支持 `--cursor` 分页与 `--count`（最大 50）。
+
+- **单窗读取（第一步）**：
+  ```bash
+  python scripts/adapters/douyin/research_douyin_comments.py \
+    --url "https://www.douyin.com/video/7694940173372575014" \
+    --cursor 0 --count 50 --output-dir repro/douyin-p0 --timeout 80
+  ```
+  看 `douyin-comments-result.json`：`status`、`comments[]`（`cid/text/author/create_time/digg_count/reply_count/embedded_replies`）、`pagination.total_hint`、`pagination.has_more`、`pagination.cursor`。
+- **继续下一页**：把上一次返回的 `pagination.cursor` 原样传给 `--cursor`（例如 `--cursor 50`），不要自己猜偏移；直到 `has_more=0`、cursor 不前进或返回空窗。
+- **自动多窗合并**（推荐）：
+  ```bash
+  python scripts/adapters/douyin/research_douyin_comments_pages.py \
+    --url "https://www.douyin.com/video/7694940173372575014" \
+    --count 50 --max-pages 6 --output-dir repro/douyin-pages --timeout 75
+  ```
+  看 `douyin-comments-pages-result.json`：`status`、`pages_fetched`、`total_hint`、`unique_comments`、`stop_reason`、`pages[]`、`comments[]`（按 `cid` 去重）。
+- **实测基准（2026-12-27）**：视频 `7694940173372575014`，`total_hint=106`；`--count 50` 两窗（cursor 0→50→100）分别返回 51/52 行，按 `cid` 去重后 **79 条**，`has_more=0`、`stop_reason=HAS_MORE_FALSE`。窗口会重叠，`total_hint` 是平台提示而非“应得唯一评论数”；不能把 79 说成 106，也不能说完整评论树。
+- **能力与边界**：这是匿名公开主评窗口（web `comment/list` 的 cursor/has_more + 旧 H5 可读正文合并、按 cid 去重；全新匿名浏览器上下文、不读用户 Cookie）。需要 Node/Playwright 浏览器桥运行时可用；若浏览器依赖缺失会报错，不会伪装成空结果。仅主评 + 内嵌回复预览；完整子回复树另走 `research_douyin_child_replies_sfkj.py` 等专项适配器；**抖音关键词搜索是另一条线，匿名仍被 `status_code=2483` 拦，不要拿评论适配器冒充搜索**。
+
+### 6.5 Instagram 评论多路线（2026-12-27 全量审计实测）
+
+> **常见误判**：只跑一次 SSR/免费首屏就断言 Instagram 评论只能付费。现有匿名路线不止一条，且结果都是有界样本。
+
+- 审计中拿到业务数据的路线：`instagram_anon_pagination.mjs`（14 条 GraphQL + 9 条 SSR，doc_id 29066632289630283，has_next_page=true）；`research_instagram_http_comments.py`（9 条）；`research_instagram_adlicio.py`（98 条评论 + 38 条回复，total_hint=15363）；`research_instagram_embed.py` 可用。
+- `research_instagram_loggedout_comments.py --post <shortcode> --limit 500` 源码沿 `page_info.end_cursor` 循环并逐页写 receipts；本轮审计未留它的 LIVE 回执（只作为源码确认的候选，不写成已实测全量）。需要验证时再单独跑并保存当次回执。
+- 边界：子回复完整树仍需登录；游客 GraphQL 可能间歇截断/限流，重跑前先保留旧回执；`complete=false` 不可写成全量评论树。完整逐脚本字段见 `docs/adapter-audit/groups/B_douyin_instagram_x.md`。
+
+### 6.6 Agent 工具编排：侦探/失传媒体任务先选对脚本，再读领域档案
 
 > 详细案例已拆到 [`references/lostmedia-bilibili-fieldnotes.md`](references/lostmedia-bilibili-fieldnotes.md)（平台接口边界 + 第二至第五辑/27条B站案例 + R0–R9/十诫）。README 只保留“拿起来就能用”的调度规则，不再按日期堆研究日志。完整逐条研读原文在工作区 `bili-detective/失传媒体解密过程-第*辑*.md`。
 
@@ -309,7 +342,7 @@ python awr.py run detective <同上子命令>
 - **状态码不是事实**：HTTP200/exit0/`status=ok`只说明调用成功，读字段/正文/总数/缺口再下结论；`10501`、空`videos=[]`、404、WALL_SLIDER各代表不同边界。
 - **标题不是证据**：标题写“已找回/原版”先读简介/致谢/评论；“Nintendo World Special Show”这类SM64素材拼接是粉丝重建（`reconstruction/simulation`），不能记`original`。
 - **翻译/转写会改主键**：Owain≠Owen；年份、曲名、机构名要保留原拼写并回原片/评论；tiny只做初稿。
-- **发布后仍要更新**：评论区/私信/Wiki可能补上视频没解出的答案（Heart-Man后续确认Annie Hickman、初音翻唱评论区称优酷链接恢复）；案卷要写“截至日期”。工具索引见[`scripts/INDEX.md`](scripts/INDEX.md)（2026-12-21重新生成，含新增adapters/sohu与engine/research_provenance_trace.py）。
+- **发布后仍要更新**：评论区/私信/Wiki可能补上视频没解出的答案（Heart-Man后续确认Annie Hickman、初音翻唱评论区称优酷链接恢复）；案卷要写“截至日期”。工具索引见[`scripts/INDEX.md`](scripts/INDEX.md)（2026-12-27 按实际文件重新生成：DRL 364 / AWR 346；完整能力见 `docs/adapter-audit/`）。
 
 ### 7. 停手/结案条件
 
@@ -448,18 +481,25 @@ python scripts/drl.py graph --state ./task-ai-chips/research-state.json --out ./
 
 ```text
 deep-research-loop/
-├── SKILL.md                  # Agent Skill 核心工作流规范（3.1）
-├── plugin.json               # 插件与版本元数据清单（3.1.0）
-├── UNRESTRICTED.md           # 3.1 本机解锁引擎配置与说明
-├── MANIFEST.md               # Git 轻量仓库与 GitHub Releases 运行时分包清单
-├── setup_runtime.py          # GitHub Releases 离线运行时包自动下载/校验/解压工具
-├── bootstrap.ps1 / .sh       # Windows / Linux / macOS 虚拟环境构建脚本
-├── agents/                   # 子代理与宿主接口配置（red-team-auditor.md、openai.yaml）
-├── scripts/                  # drl.py 统一枢纽及全部研究、取证、定量、审计脚本（见 scripts/INDEX.md）
-├── references/               # 研究模式、状态契约、平台边界与方法论手册（见 references/INDEX.md）
-├── assets/                   # 轻量桥接脚本（pw.mjs、run.mjs 等）、规则目录与校验清单
-└── tests/                    # 离线回归测试套件（自动跳过未安装的回执与可选二进制）
+├── README.md                 # 入口：先看顶部审计导航 + 本目录结构 + 防呆
+├── SKILL.md                  # Agent Skill 核心工作流规范（3.2）
+├── docs/
+│   ├── README.md             # 文档总入口
+│   └── adapter-audit/        # 364/364 全量脚本审计（2026-12-27）
+│       ├── README.md         # 审计总则、平台组合、判读纪律
+│       ├── CAPABILITY_MATRIX.md  # 平台/层能力矩阵（当前实测摘要）
+│       ├── ANTI_MISTAKES.md  # 防呆清单（开工前先读）
+│       ├── CATALOG.md        # 364 脚本快速索引
+│       └── groups/           # 8 组逐脚本报告 + groups.json
+├── scripts/                  # drl.py 枢纽 + 364 个自有脚本（见 scripts/INDEX.md；按实际文件生成）
+├── agent_wholly_reach/       # AWR 同源 CLI 引擎
+├── references/               # 研究模式、状态契约、平台边界与方法论手册
+├── assets/                   # 桥接脚本、规则目录与校验清单
+├── tests/                    # 离线回归测试
+└── plugin.json / MANIFEST.md / setup_runtime.py / bootstrap.*  # 打包与运行时安装
 ```
+
+> **DRL vs AWR**：DRL 是 364 个自有脚本（平台获取 + 研究/写作/审计引擎）；AWR 是其中 346 个平台获取子集。18 个 DRL-only 脚本是研究/写作/台账工具与 `sync_roots.py`；别在 AWR 找它们。**防呆三问**：①我查了 `docs/adapter-audit/CAPABILITY_MATRIX.md` 对应平台吗？②我用的脚本是 LIVE 可用还是只通过了 CLI_HELP/COMPILE？③我是不是拿 0 评论样本/CLI帮助 当成了业务成功？
 
 ---
 
