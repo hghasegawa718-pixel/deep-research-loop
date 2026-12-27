@@ -6,7 +6,6 @@
 
 ## 官方 API 适配器
 
-`scripts/research_external_writer.py` 当前仅实现三条明确的型号映射：
 
 | provider | 模型 | 环境变量 |
 | --- | --- | --- |
@@ -21,10 +20,8 @@
 先准备完整 UTF-8 输入，规划一次请求：
 
 ```text
-python scripts/research_external_writer.py --prompt writer/prompt.txt --output-dir writer/first --provider openrouter --model baidu/ernie-5.5-flash-preview:free --max-output-tokens 32768
 ```
 
-确认实际模型、预算、资料和账户授权后，用同一参数加 `--send`。32768是本次资料包的成功恢复设置示例，各题仍须核对输入、正文和推理占用，不作为通用下限。只读取所选服务的密钥，不放入输入、命令参数、截图或交付包。Windows已保存到User环境而当前宿主尚未更新时，可用随附的 `research_external_writer_configured.py --check-config --provider ...` 只检查配置；实际发送时使用同样的适配器参数及 `--send`，它只载入指定变量。此适配器选定 `GEMINI_API_KEY`，不会改读 `GOOGLE_API_KEY` 或枚举其他凭据。
 
 默认只规划，无自动重试、改模型、续写或付费回退。每个目录对应一次尝试；超时和中断后先核对原尝试。明确改变预算或方案时另存新目录，并保留首次回执。OpenRouter固定使用列出的 `:free` 型号及零价格路由过滤；账户实际计费和免费上限仍以服务为准。
 
@@ -54,13 +51,10 @@ Gemini 3.8 请求按[官方参数排查表](https://aistudio.google.com/docs/tro
 
 ## 可选：Groq官方SDK路线
 
-用户本轮选定Groq且需要单独核验SDK入口时，可用 `scripts/research_groq_sdk_writer.py`。它固定 `groq==1.7.0`、`httpx==0.28.1` 和 `openai/gpt-oss-120b`；SDK `max_retries=0`、HTTP传输 `retries=0`、`follow_redirects=false`，只允许一次受检查的官方POST。它不改代理或TLS，使用正常证书验证和当前代理选择；900秒是每次HTTP操作/套接字的超时，不是总时长保证。
 
 ```text
-uv run --no-project --with groq==1.7.0 --with httpx==0.28.1 python scripts/research_groq_sdk_writer.py --prompt writer/prompt.txt --output-dir writer/groq-sdk-first --model openai/gpt-oss-120b --max-output-tokens 32768 --prompt-sha256 实际promptSHA256
 ```
 
-默认只规划；确认完整输入、实际SHA256、预算和授权后，使用同一参数加 `--send`。`--send` 显式向SDK传入所选 `GROQ_API_KEY`；进程环境优先，缺少时只经同目录的 `research_external_writer_configured.py` 读取该变量。此读取器又依赖同目录的 `research_external_writer.py`，三个文件应一起保留，不依赖用户主目录的固定安装位置。不要把密钥放入参数或用于文件名。已有尝试、失败或中断锁不重放；SDK路线是另一次明确记录的尝试，不覆盖原HTTP失败。
 
 早先原SDK脚本（SHA256 `10d7a42f464b56b2c28a8391d36ecce97c4870803bffd09d392ce246d827ab93`）确实取得过200公开回稿。随附可搬移脚本（SHA256 `1ef15d2d56e16e290c9f85ed6c88db8b460a53a1a9c26e2c74ee2f26b51c8961`）只通过离线边界验证，不能继承前者的在线来源证明。SDK成功没有解释原403的根因，也不证明文章质量提高。保留首轮公开正文及首次失败，访问、参数接受、正文完整性、事实与文笔分别验收。
 

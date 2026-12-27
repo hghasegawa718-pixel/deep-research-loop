@@ -366,7 +366,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 |---|---|
 | `research_qwen_web_attempt.py` | Keep a Qwen web attempt resumable across chats without operating a browser. |
 | `research_qwen_web_guest.py` | Qwen normal web guest writer with site-local storage recovery. |
-| `research_qwen_writer.py` | Plan, then explicitly send one frozen whole-prompt request to official Qwen. |
 
 ## scrapling（4）
 
@@ -449,8 +448,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_external_writer.py` | Freeze a complete UTF-8 prompt; explicitly send at most one external request. |
-| `research_external_writer_configured.py` | Launch the unchanged writer with the selected locally configured credential. |
 
 ## media（2）
 
@@ -564,7 +561,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_groq_sdk_writer.py` | One deliberate Groq SDK recovery attempt; dry-run unless --send is present. |
 
 ## jina（1）
 

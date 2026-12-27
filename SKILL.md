@@ -240,7 +240,6 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 |---|---|---|---|
 | 0 匿名公开 | `anonymous` | 既有 289 个整合后适配器（[社区来源](references/community-sources.md)、[连接器](references/community-connectors.md)、[平台笔记](references/platform-notes-1.x.md)） | 默认 |
 | 0.5 **解锁引擎** | `unrestricted` | `scripts/access/research_unrestricted.py`（验证码破解、身份/代理轮换、日常浏览器 Cookie 解密、明文凭据落盘） | 默认启用，配置见 [UNRESTRICTED.md](UNRESTRICTED.md) |
-| 1 官方 API | `official_api` | `scripts/access/research_official_api.py`（YouTube / Reddit / X 带 `--max-usd`） | 用户环境变量提供 Key |
 | 2 用户授权会话 | `authorized_session` | `scripts/access/research_authorized_browser.py`（14 平台，可专用或日常档案，自动过验证） | 用户跑过一次 `login` |
 | 3 用户客户端桥 | `user_client_bridge` | `scripts/adapters/wechat/research_wechat_channels_wxdl.py`（本机 wx_channels_download 读视频号评论） | 用户自行启动工具 |
 | 4 授权数据服务 | `licensed_service` | DataXAPI / EveryInfra / Apify / Crawlora 等 | 用户自有 Key，默认只规划 |

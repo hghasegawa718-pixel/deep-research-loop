@@ -1,6 +1,6 @@
 # scripts 索引（deep-research-loop）
-生成时间：2026-12-27 · 文件总数：**352**（.py/.mjs/.js；排除缓存/第三方）
-**DRL = 平台获取层 + 研究/写作/审计引擎**；当前 352 个自有脚本。全量能力/用法见 `docs/adapter-audit/`。
+生成时间：2026-12-27 · 文件总数：**346**（.py/.mjs/.js；排除缓存/第三方）
+**DRL = 平台获取层 + 研究/写作/审计引擎**；当前 346 个自有脚本。全量能力/用法见 `docs/adapter-audit/`。
 ## 目录统计
 | 目录 | 数量 |
 |---|---:|
@@ -10,7 +10,6 @@
 | `access/research_agent_reach_setup.py` | 1 |
 | `access/research_authorized_browser.py` | 1 |
 | `access/research_dataxapi_free_export.py` | 1 |
-| `access/research_official_api.py` | 1 |
 | `access/research_socialfetch.py` | 1 |
 | `access/research_unrestricted.py` | 1 |
 | `access/research_wechat_channels_dataxapi_free.py` | 1 |
@@ -29,9 +28,9 @@
 | `adapters/jd` | 1 |
 | `adapters/kuaishou` | 8 |
 | `adapters/mafengwo` | 3 |
-| `adapters/misc` | 39 |
+| `adapters/misc` | 35 |
 | `adapters/qq` | 3 |
-| `adapters/reddit` | 15 |
+| `adapters/reddit` | 14 |
 | `adapters/smzdm` | 3 |
 | `adapters/sohu` | 1 |
 | `adapters/tiktok` | 8 |
@@ -126,7 +125,6 @@
 - `scripts/access/research_agent_reach_setup.py`
 - `scripts/access/research_authorized_browser.py`
 - `scripts/access/research_dataxapi_free_export.py`
-- `scripts/access/research_official_api.py`
 - `scripts/access/research_socialfetch.py`
 - `scripts/access/research_unrestricted.py`
 - `scripts/access/research_wechat_channels_dataxapi_free.py`
@@ -277,14 +275,11 @@
 - `scripts/adapters/misc/research_cooperative_ledger.py`
 - `scripts/adapters/misc/research_delivery_coverage.py`
 - `scripts/adapters/misc/research_domain_recon.py`
-- `scripts/adapters/misc/research_external_writer.py`
-- `scripts/adapters/misc/research_external_writer_configured.py`
 - `scripts/adapters/misc/research_feedgrab.py`
 - `scripts/adapters/misc/research_firecrawl.py`
 - `scripts/adapters/misc/research_gallery_dl.py`
 - `scripts/adapters/misc/research_generic_article.py`
 - `scripts/adapters/misc/research_gravatar.py`
-- `scripts/adapters/misc/research_groq_sdk_writer.py`
 - `scripts/adapters/misc/research_holehe.py`
 - `scripts/adapters/misc/research_maigret.py`
 - `scripts/adapters/misc/research_media_discovery_enforce.py`
@@ -295,7 +290,6 @@
 - `scripts/adapters/misc/research_public_source_reader.py`
 - `scripts/adapters/misc/research_public_text.py`
 - `scripts/adapters/misc/research_qwen_web_guest.py`
-- `scripts/adapters/misc/research_qwen_writer.py`
 - `scripts/adapters/misc/research_receipt_archive.py`
 - `scripts/adapters/misc/research_resume_pack.py`
 - `scripts/adapters/misc/research_rsshub_feed.py`
@@ -323,7 +317,6 @@
 - `scripts/adapters/reddit/research_reddit_arctic_window.py`
 - `scripts/adapters/reddit/research_reddit_gql.py`
 - `scripts/adapters/reddit/research_reddit_light.py`
-- `scripts/adapters/reddit/research_reddit_oauth.py`
 - `scripts/adapters/reddit/research_reddit_post_body.py`
 - `scripts/adapters/reddit/research_reddit_public.py`
 - `scripts/adapters/reddit/research_reddit_read.py`
