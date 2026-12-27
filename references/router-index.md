@@ -104,7 +104,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 | `research_reddit_archive.py` | Read a Reddit post's public comment tree from Arctic Shift. |
 | `research_reddit_archive_union.py` | Merge two credential-free public Reddit comment archives. |
 | `research_reddit_arctic_window.py` | Read a Reddit post's archived comments through Arctic Shift time windows. |
-| `research_reddit_fetcher.py` | Plan one audited reddit.fetcher.sh licensed call; no automatic payment. |
 | `research_reddit_gql.py` | Read public Reddit posts and comments through the Android app's anonymous GraphQL. |
 | `research_reddit_public.py` | Bounded, credential-free attempt at Reddit's ordinary public JSON endpoint. |
 | `research_reddit_public_endpoints_1179.py` | Fresh anonymous Reddit endpoint boundaries (1.6.179). |
@@ -365,7 +364,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_qwen_openrouter.py` | One complete Qwen article request through OpenRouter. |
 | `research_qwen_web_attempt.py` | Keep a Qwen web attempt resumable across chats without operating a browser. |
 | `research_qwen_web_guest.py` | Qwen normal web guest writer with site-local storage recovery. |
 | `research_qwen_writer.py` | Plan, then explicitly send one frozen whole-prompt request to official Qwen. |
@@ -498,7 +496,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_apify_actor.py` | Plan and optionally run one licensed Apify actor request. |
 
 ## boundary（1）
 
@@ -528,7 +525,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_dataxapi.py` | Plan (and optionally make) one audited DataXAPI call for a research gap. |
 
 ## delivery（1）
 
@@ -546,13 +542,11 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_everyinfra.py` | Plan and optionally make one audited EveryInfra licensed social-data call. |
 
 ## fetcher（1）
 
 | 脚本 | 用途 |
 |---|---|
-| `research_fetcher_sh.py` | Plan one fetcher.sh licensed social-data request; send only with a user key. |
 
 ## frontier（1）
 
@@ -588,7 +582,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_licensed_social.py` | Plan and optionally run one licensed social-data API request (Crawlora). |
 
 ## logged（1）
 
@@ -642,7 +635,6 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_socialtoai.py` | Plan (and optionally make) one audited SocialToAI call for a research gap. |
 
 ## sogou（1）
 
@@ -690,5 +682,4 @@ SKILL.md 只保留主干路由；完整脚本清单以本表为准。
 
 | 脚本 | 用途 |
 |---|---|
-| `research_zocialcomment_comments.py` | Bounded anonymous comment samples from ZocialComment's public guest export BFF. |
 

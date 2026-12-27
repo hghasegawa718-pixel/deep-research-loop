@@ -91,10 +91,9 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 ## 🧰 通用爬虫工具矩阵（DRL/AWR；2026-12-26 全部拉取整合）
 
-**9 个网页爬取项目映射**：`crawl4ai`→`research_crawl4ai.py`（vendored 0.9.6）；`browser-use`→`research_browser_use.py`（1.0.12，任务需 LLM key）；`Scrapling`→`research_scrapling.py`（0.5.1）；`firecrawl`→`scripts/adapters/misc/research_firecrawl.py`（自托管 REST 客户端；`firecrawl_local_stack.py --start` 一键启动本地 Docker 栈（已实测））；`crawlee`→`research_crawlee.py`+`.mjs`（4.0.2 CheerioCrawler，Node≥22.15）；`scrapy`→`research_scrapy.py`（2.20.0）；`markitdown`→`research_markitdown.py`（0.1.10；`research_deep_doc.py` 已接线）；`autoscraper`→`research_autoscraper.py`（1.1.14，需 `--wanted`/`--model-in`）；`curl-impersonate`→`research_curl_impersonate.py`（2.5.0，仅 HTTP/TLS 指纹，无 JS）。
 
 - 调用统一为 `python scripts/runtime/research_<name>.py ... --json`（或 `python awr.py run <name> ...`），新脚本均有 `--health`（Scrapling/Firecrawl 按其实际参数/服务探测）。
-- 取舍层次：静态/轻量（extract/mdream）→ HTTP 指纹（scraptool/curl-impersonate/firecrawl）→ HTML 规则框架（autoscraper/scrapy/crawlee）→ JS/隐身浏览器（crawl4ai/Scrapling/CloakBrowser/camoufox/lightpanda，browser-use 需 LLM）→ 文档（markitdown）。平台专用适配器始终优先于通用层；不要把所有页面都跑浏览器。
+- 取舍层次：静态/轻量（extract/mdream）→ HTTP 指纹（scraptool/curl-impersonate/firecrawl）→ HTML 规则框架（autoscraper/scrapy/crawlee）→ JS/隐身浏览器（crawl4ai/Scrapling/CloakBrowser/camoufox/lightpanda）→ 文档（markitdown）。平台专用适配器始终优先于通用层；不要把所有页面都跑浏览器。
 - 详细 commit、许可证、vendor 布局、命令、边界与 `setup_crawler_runtimes.py` 自检见 [references/crawler-toolchain.md](references/crawler-toolchain.md) 与 `vendor/README.md`。AWR 同步同一批适配器与 vendor junction。
 
 
@@ -300,7 +299,6 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 | 6 | **lightpanda** | `research_lightpanda.py <url>` | 轻量 JS 渲染（省 10x 内存，WSL2） | 挑战页/需要持久会话 |
 | 7 | **cloakbrowser** | `scripts/access/research_authorized_browser.py` | 重反检测（登录墙前最后一档） | 需要交互操作 |
 | 8 | **camoufox** | `research_camoufox.py <url>` | Chromium 指纹被拉黑，换 Firefox 指纹 | 需要多步交互/推理 |
-| 9 | **browser-use** | `research_browser_use.py "<任务>"` | 需要 LLM 决策的交互式抓取（需 API key） | — |
 | 10 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
 
 **每档统一信封**：`--json` 输出 `{"ok": bool, "content"/"markdown": str, "error": str|null}`。
@@ -312,7 +310,6 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 |---|---|
 | `lightpanda: WSL 未安装` | 管理员 PowerShell：`wsl --install`（重启后自动可用） |
 | `camoufox 浏览器本体未安装` | `python scripts/runtime/research_camoufox.py --install`（2.4GB） |
-| `browser_use: 需要 LLM key` | 设 `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`GOOGLE_API_KEY` 之一 |
 | `vendored chromium not found` | 从另一 skill 复制 `vendor/browser/chromium`（AWR 单装时） |
 | `mdream: node/mdream 缺失` | 重新解包插件（vendor/node/mdream + playwright driver 的 node.exe） |
 | `junction creation failed` | 删 `vendor/pw-browsers` 整个目录后重跑（适配器自动重建） |
