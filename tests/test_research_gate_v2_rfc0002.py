@@ -42,3 +42,15 @@ def test_findings_check_requires_every_audit_round(tmp_path):
     (tmp_path/"red-team-audit-r1.json").write_text(json.dumps({"round":"R1","findings":[]}), encoding="utf-8")
     (tmp_path/"red-team-audit-r2.json").write_text(json.dumps({"round":"R2","findings":[{"id":"X1","severity":"MODERATE"}]}), encoding="utf-8")
     r=rg.check_findings(tmp_path); assert r["ok"] is False and any("AUDIT_NOT_INGESTED" in e for e in r["errors"])
+
+
+def test_closure_attestation_binds_settled_findings_ledger(tmp_path):
+    ap,a=_v2_task(tmp_path)
+    out=tmp_path/"closure-attestation.json"
+    att=rg.attest_closure(tmp_path, ap, out)
+    assert att["schema"]=="drl-closure-attestation-v1"
+    assert att["findings_ledger_sha256_settled"]==_sha(tmp_path/"findings-ledger.json")
+    assert rg.check_closure_attestation(tmp_path, out)["ok"] is True
+    # after attestation, changing findings-ledger invalidates closure
+    fl=tmp_path/"findings-ledger.json"; d=json.loads(fl.read_text(encoding="utf-8")); d["revision"]=999; fl.write_text(json.dumps(d), encoding="utf-8")
+    r=rg.check_closure_attestation(tmp_path, out); assert r["ok"] is False and "CLOSURE_SETTLED_FINDINGS_LEDGER_CHANGED" in r["errors"]
