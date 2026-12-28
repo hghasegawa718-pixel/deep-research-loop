@@ -113,8 +113,8 @@ def test_weibo_pc_search_classifies_minus100_as_login_required():
 
 def test_sogou_wechat_classifies_zero_byte_as_platform_blocked():
     with tempfile.TemporaryDirectory() as tmp:
-        with mock.patch.object(sogou, "fetch", return_value={
-            "http_status": 200, "raw": b"", "location": None, "error": None,
+        with mock.patch.object(sogou, "fetch_search", return_value={
+            "http_status": 200, "raw": b"", "location": None, "error": None, "final_url": "",
         }):
             rc = sogou.main(["--query", "广工", "--output-dir", tmp, "--pages", "1"])
         assert rc == 2

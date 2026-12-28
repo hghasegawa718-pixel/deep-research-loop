@@ -734,6 +734,13 @@ def main(argv=None):
     commit.add_argument("--file", required=True)
     commit.add_argument("--source-ids", nargs="*", default=[])
     commit.add_argument("--claim-ids", nargs="*", default=[])
+    revise = sub.add_parser("revise", help="Commit a new chapter version on an existing plan and optionally assemble a new draft version")
+    revise.add_argument("section")
+    revise.add_argument("--file", required=True)
+    revise.add_argument("--source-ids", nargs="*", default=[])
+    revise.add_argument("--claim-ids", nargs="*", default=[])
+    revise.add_argument("--assemble", action="store_true")
+    revise.add_argument("--partial-reason")
     assemble = sub.add_parser("assemble")
     assemble.add_argument("--partial-reason")
     proofread = sub.add_parser("proofread")
@@ -749,6 +756,15 @@ def main(argv=None):
                                      outline, args.target_length, args.min_length, args.length_metric)
         elif args.command == "commit":
             result = manuscript.commit(args.section, args.file, args.source_ids, args.claim_ids)
+        elif args.command == "revise":
+            # Never re-initialise or delete a plan: revisions append a chapter version
+            # and (optionally) an assembly version, preserving every prior snapshot.
+            manuscript._load()
+            commit_result = manuscript.commit(args.section, args.file, args.source_ids, args.claim_ids)
+            if args.assemble:
+                result = {"revise": commit_result, "assemble": manuscript.assemble(args.partial_reason)}
+            else:
+                result = {"revise": commit_result}
         elif args.command == "assemble":
             result = manuscript.assemble(args.partial_reason)
         elif args.command == "proofread":

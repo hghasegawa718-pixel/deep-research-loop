@@ -32,6 +32,18 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - 未完成回读与 `tool_plan`，不得调用 `web_search`、抓取工具、平台适配器、派红队或修改稿件。
 - 红队返回后的 **R+1** 第一步同样是回读 SKILL.md/ROLES，然后把每条 red-team finding（包括模糊处）映射到具体工具与原始来源重新调查；**只改措辞不算完成 R+1**。
 
+### RFC-0001 可靠性闸门（2026-12-28 实施）
+
+本轮起以下闸门以工具回执为准，不再接受回复中的口头声明（详见 `docs/adapter-audit/skill-reliability-v1.md`）：
+
+- **回读**：`python scripts/drl.py gate reread --round R+N --out receipts/reread-rN.json`；只写 `SKILL_REREAD=true` 不算回读；`gate reread-check` 验 hash/章节/stale。
+- **红队**：用 `python scripts/drl.py gate redteam prompt ...` 生成最小盲审 prompt（禁止上一轮 finding、修复清单、诱导性“是否”、促结案语）；`python scripts/drl.py redteam check <audit.json> --task-dir <case>` 校验 canonical schema、hash、composite 与 open logical gaps。
+- **findings/R+1**：`gate findings init/apply-audit/check` 维护 `findings-ledger.json`；`findings close` 必须有 verification receipt、changed file 或 evidence refutation、`--auditor-confirmed`；只改措辞不能关闭。
+- **角色/fresh/quota**：主 Agent 持有 DRL + 红队派单；研究 worker 不可派红队；新案卷用 `drl.py start --fresh --as-of YYYY-MM-DD`；子 Agent 状态用 `gate agent start/finish/status`，failed/quota 先核对 running 状态，禁止重复派单。
+- **ledger/时间**：`gate ledger-check --task-dir <case>` 检查 as_of/retrieved_at/mtime、索引 tier 和 generic claim 警告。
+- **grounding/交付**：`gate grounding-delivery --grade full|bounded|partial`、`gate manuscript-delivery --result ... --grade ...`、`gate exemptions-check --task-dir ...`；strict_pass=false、snippet>0 或 target_met=false 不得写 full；`--apply-exemptions` 必须带 `--exemptions-manifest`。
+- **版本**：`research_manuscript.py --dir manuscript revise <section> --file ... --assemble` 追加 `vNNNN`；禁止 `rmtree(manuscript)`/重新 init 覆盖历史。
+
 ### 第一步：进入方式
 - **DRL**：先加载 skill；再按下方“开工闸门”问用户选模式，未选定前不检索/抓取/写结论。DRL 内置完整 AWR 获取层，并额外提供研究、审计、计算与写作。
 - **AWR**：只做平台获取层；只需取数用 AWR，取数后要研究/核验/成稿转 DRL。
