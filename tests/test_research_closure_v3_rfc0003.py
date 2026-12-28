@@ -67,3 +67,16 @@ def test_truthful_report_rejects_overclaims():
     assert r["ok"] is False
     for e in ("FINAL_REPORT_FIELD_MISSING:delivery_grade","FINAL_REPORT_OVERCLAIMS_INDEPENDENT_REDTEAM","FINAL_REPORT_OVERCLAIMS_FULL_GROUNDING","FINAL_REPORT_HIDES_UNVALIDATED_QUALITY"):
         assert e in r["errors"]
+
+
+def test_joint_closure_delivery_requires_all_v3_subgates(tmp_path):
+    # minimal real task with an unbound grounding: should fail grounding and state without crashing
+    task=tmp_path/"t"; (task/"manuscript").mkdir(parents=True)
+    (task/"research-state.json").write_text(json.dumps({"delivery":{"status":"draft"},"task":{"phase":"researching"},"sources":[],"claims":[],"actions":[],"open_gaps":[],"questions":[]}),encoding="utf-8")
+    md=task/"a.md"; md.write_text("body",encoding="utf-8")
+    res=task/"manuscript/result.json"; res.write_text(json.dumps({"sha256":hashlib.sha256(md.read_bytes()).hexdigest(),"quality_status":"not_semantically_validated"}),encoding="utf-8")
+    g=task/"g.json"; g.write_text(json.dumps({"summary":{"hard_pass":False,"strict_pass":False}}),encoding="utf-8")
+    a=task/"a.json"; a.write_text(json.dumps({"schema":"redteam-audit-v1","verdict":"pass","findings":[],"review_context":{"independent":False,"blind":False,"prior_audit_access":False,"reviewer_continuation_of":"R5","prompt_sha256":"a"*64,"reviewer_id":"r5","subagent_session_id":"s"}}),encoding="utf-8")
+    att=task/"att.json"; att.write_text("{}",encoding="utf-8")
+    r=v3.check_closure_delivery_v3(task,a,att,g,res,md)
+    assert r["ok"] is False and r["grounding_hard_pass"] is False and r["state_ok"] is False and "DELIVERY_REQUIRES_CANONICAL_V2_AUDIT" in r["errors"]
