@@ -54,3 +54,19 @@ def test_closure_attestation_binds_settled_findings_ledger(tmp_path):
     # after attestation, changing findings-ledger invalidates closure
     fl=tmp_path/"findings-ledger.json"; d=json.loads(fl.read_text(encoding="utf-8")); d["revision"]=999; fl.write_text(json.dumps(d), encoding="utf-8")
     r=rg.check_closure_attestation(tmp_path, out); assert r["ok"] is False and "CLOSURE_SETTLED_FINDINGS_LEDGER_CHANGED" in r["errors"]
+
+
+def test_status_generator_recomputes_and_joint_delivery(tmp_path):
+    ap,a=_v2_task(tmp_path)
+    att=tmp_path/"closure-attestation.json"; rg.attest_closure(tmp_path, ap, att)
+    g=tmp_path/"grounding.json"; g.write_text(json.dumps({"summary":{"hard_pass":True,"strict_pass":False,"snippet_level_citation_count":2,"unreviewed_citation_count":0}}), encoding="utf-8")
+    res=tmp_path/"result.json"; res.write_text(json.dumps({"length":{"target_met":True,"actual":100,"target":100},"status":"assembled_full"}), encoding="utf-8")
+    out=tmp_path/"status.json"; rg.write_closure_status(tmp_path,out,grounding_path=g,attestation_path=att)
+    st=json.loads(out.read_text(encoding="utf-8")); assert st["redteam_findings"]==0 and st["findings_open"]==0 and st["redteam_verdict"]=="pass"
+    assert rg.check_closure_status(tmp_path,out)["ok"] is True
+    jd=rg.check_closure_delivery(tmp_path,ap,att,g,res,"bounded")
+    assert jd["ok"] is True and jd["grounding_strict_pass"] is False
+    full=rg.check_closure_delivery(tmp_path,ap,att,g,res,"full"); assert full["ok"] is False
+    # stale hand-written count is rejected
+    st["findings_open"]=9; out.write_text(json.dumps(st),encoding="utf-8")
+    assert any("findings_open" in e for e in rg.check_closure_status(tmp_path,out)["errors"])
