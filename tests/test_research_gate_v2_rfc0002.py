@@ -1,0 +1,44 @@
+import hashlib, json, pytest
+from scripts.tools import research_gate as rg
+from pathlib import Path
+
+def _sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def _v2_task(tmp_path):
+    (tmp_path/"article.md").write_text("# article\nbody\n", encoding="utf-8")
+    (tmp_path/"research-state.json").write_text(json.dumps({"claims":[{"id":"C1","kind":"fact","evidence":[{"source_id":"S1","relation":"supports","reviewed":True}]}]}), encoding="utf-8")
+    ev=tmp_path/"evidence.txt"; ev.write_text("evidence body\n", encoding="utf-8")
+    pack={"files":[{"path":"evidence.txt","sha256":_sha(ev),"bytes":ev.stat().st_size}]}
+    ep=tmp_path/"evidence-pack.json"; ep.write_text(json.dumps(pack), encoding="utf-8")
+    fl=tmp_path/"findings-ledger.json"; fl.write_text(json.dumps({"rounds":["R1"],"findings":[]}), encoding="utf-8")
+    hs={n:_sha(tmp_path/n) for n in ("article.md","research-state.json","evidence-pack.json","findings-ledger.json")}
+    comp=hashlib.sha256("|".join([hs["article.md"],hs["research-state.json"],hs["evidence-pack.json"],hs["findings-ledger.json"]]).encode()).hexdigest()
+    a={"schema":"redteam-audit-v2","round":"R1","auditor":"rt-test","audited_manuscript":{"path":"article.md","revision":1,"manuscript_sha256":hs["article.md"],"ledger_sha256":hs["research-state.json"],"evidence_pack_sha256":hs["evidence-pack.json"],"findings_ledger_sha256":hs["findings-ledger.json"],"composite_sha256":comp},"verdict":"pass","overall_assessment":"bounded","argument_map":{"c":["s"]},"findings":[],"open_logical_gaps":[],"accepted_evidence_gaps":[{"id":"G1","kind":"scope_limitation","summary":"bounded"}],"missing_crucial_tests":[],"review_context":{"fresh_native_refetch_performed":True,"live_recheck_limited":True,"fresh_refetch":{"performed":True,"scope":"limited","sources_refetched":[{"url":"https://example.org","http_status":200,"sha256":"a"*64,"bytes":1}]},"skill_sha256":_sha(rg.DEFAULT_SKILL),"roles_sha256":_sha(rg.DEFAULT_ROLES)}}
+    ap=tmp_path/"red-team-audit-r1.json"; ap.write_text(json.dumps(a), encoding="utf-8")
+    return ap,a
+
+def test_v2_evidence_member_tamper_and_skill_hash(tmp_path):
+    ap,a=_v2_task(tmp_path)
+    assert rg.validate_audit(a,audit_path=ap,task_dir=tmp_path)["ok"] is True
+    (tmp_path/"evidence.txt").write_text("tampered\n", encoding="utf-8")
+    assert any("EVIDENCE_MEMBER_HASH_MISMATCH" in e for e in rg.validate_audit(a,audit_path=ap,task_dir=tmp_path)["errors"])
+    a["review_context"]["skill_sha256"]="a"*64
+    assert "SKILL_SHA256_MISMATCH" in rg.validate_audit(a,audit_path=ap,task_dir=tmp_path)["errors"]
+
+def test_v2_rejects_process_gap_and_empty_refetch(tmp_path):
+    ap,a=_v2_task(tmp_path)
+    a["accepted_evidence_gaps"]=[{"id":"G1","kind":"process_integrity","summary":"ledger open"}]
+    assert any("ACCEPTED_GAP_FORBIDDEN_KIND" in e for e in rg.validate_audit(a,audit_path=ap,task_dir=tmp_path)["errors"])
+    a["accepted_evidence_gaps"]=[{"id":"G1","kind":"scope_limitation","summary":"bounded"}]
+    a["review_context"]["fresh_refetch"]["sources_refetched"]=[]
+    assert "REFTCH_EVIDENCE_MISSING" in rg.validate_audit(a,audit_path=ap,task_dir=tmp_path)["errors"]
+
+def test_quote_check_rejects_zero_quotes(tmp_path):
+    st=tmp_path/"research-state.json"; st.write_text(json.dumps({"sources":[{"id":"S1","local_path":"x.txt"}],"claims":[{"id":"C1","kind":"fact","evidence":[{"source_id":"S1","relation":"supports"}]}]}), encoding="utf-8")
+    r=rg.check_quotes(st); assert r["ok"] is False and "NO_QUOTES_CHECKED" in r["errors"]
+
+def test_findings_check_requires_every_audit_round(tmp_path):
+    (tmp_path/"findings-ledger.json").write_text(json.dumps({"rounds":["R1"],"findings":[]}), encoding="utf-8")
+    (tmp_path/"red-team-audit-r1.json").write_text(json.dumps({"round":"R1","findings":[]}), encoding="utf-8")
+    (tmp_path/"red-team-audit-r2.json").write_text(json.dumps({"round":"R2","findings":[{"id":"X1","severity":"MODERATE"}]}), encoding="utf-8")
+    r=rg.check_findings(tmp_path); assert r["ok"] is False and any("AUDIT_NOT_INGESTED" in e for e in r["errors"])
