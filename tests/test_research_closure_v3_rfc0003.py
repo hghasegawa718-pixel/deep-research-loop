@@ -44,3 +44,26 @@ def test_evidence_manifest_flags_challenge_utf16_derived_and_false_success(tmp_p
     r=v3.check_evidence_manifest_v3(m,root)
     for e in ("ERROR_OR_CHALLENGE_PAGE_MISLABELED","EVIDENCE_ENCODING_UNDECLARED_UTF16","SEMANTIC_FALSE_SUCCESS","ALL_ROUTES_FAILED","DERIVED_OR_TEXT_PROVENANCE_MISSING"):
         assert any(e in x for x in r["errors"]), (e,r["errors"])
+
+
+def test_full_closure_manifest_requires_all_artifacts_and_tracks_changes(tmp_path):
+    task=tmp_path/"case"; (task/"manuscript").mkdir(parents=True)
+    final=task/"final.md"; final.write_text("final",encoding="utf-8")
+    (task/"manuscript/result.json").write_text(json.dumps({"sha256":hashlib.sha256(final.read_bytes()).hexdigest()}),encoding="utf-8")
+    (task/"research-state.json").write_text("{}",encoding="utf-8")
+    (task/"findings-ledger.json").write_text(json.dumps({"findings":[]}),encoding="utf-8")
+    (task/"closure-attestation.json").write_text("{}",encoding="utf-8")
+    g=task/"grounding.json"; g.write_text("{}",encoding="utf-8")
+    (task/"red-team-audit-r1.json").write_text("{}",encoding="utf-8")
+    out=task/"closure-manifest.json"
+    m=v3.build_closure_manifest_v3(task,final,g,out)
+    assert m["manifest_type"]=="closure" and v3.check_closure_manifest_v3(out,task)["ok"] is True
+    (task/"red-team-audit-r1.json").write_text("changed",encoding="utf-8")
+    assert "CLOSURE_MEMBER_CHANGED:red-team-audit-r1.json" in v3.check_closure_manifest_v3(out,task)["errors"]
+
+def test_truthful_report_rejects_overclaims():
+    status={"delivery_grade":"bounded","red_team_independence":"self_recheck","grounding_hard_pass":False,"grounding_strict_pass":False,"quality_status":"not_semantically_validated"}
+    r=v3.check_final_report_text("研究已完成，通过独立红队复核，full grounding", status)
+    assert r["ok"] is False
+    for e in ("FINAL_REPORT_FIELD_MISSING:delivery_grade","FINAL_REPORT_OVERCLAIMS_INDEPENDENT_REDTEAM","FINAL_REPORT_OVERCLAIMS_FULL_GROUNDING","FINAL_REPORT_HIDES_UNVALIDATED_QUALITY"):
+        assert e in r["errors"]
