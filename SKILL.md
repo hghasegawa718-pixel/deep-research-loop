@@ -23,7 +23,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 ## 每轮执行流程与分支处置（Agent 主规则，2026-12-27）
 
-> 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **350** / AWR **336** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
+> 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **348** / AWR **334** 脚本，runtime **41**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
 ### RFC-0011 通用 Portable Gateway 与强制降级协议（harness 无关）
 - **唯一 portable 入口**：`python scripts/drl.py gateway ...`；支持 MCP stdio：`python scripts/drl.py gateway mcp`（initialize/tools/list/tools/call）。任何 harness 支持 MCP 时把 gateway 注册为 MCP server；只能跑 CLI 时用 `drl.py gateway status|prompt_issue|reviewer_event|reread|seal|present_verify|admit`。Gateway 的权威 state/receipts/signing key 必须放在 agent workspace 外的外部路径（用 `DRL_GATEWAY_HOME` 或宿主配置指定，不得放在 workspace）；agent 不得直接编辑这些文件，也不得绕过 gateway 自写 accepted/seal。
