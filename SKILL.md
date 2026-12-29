@@ -25,6 +25,14 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 > 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **350** / AWR **336** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
+### RFC-0008 唯一执行入口（2026-12-29，根因修复）
+- 新 case 的研究生命周期只用 `python scripts/drl.py lifecycle ...`，不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
+- 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <UUID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
+- 每轮重复；final pass 后必须 apply/close findings（open>0 报 `FINAL_PASS_WITH_OPEN_FINDINGS`）；缺 R+1 reread 报 `REREAD_AFTER_AUDIT_MISSING`。
+- `lifecycle verify --task-dir TASK` 必须 ok；任何 lead 修改 audit 后与 event delivery_sha 不符报 `AUDIT_MUTATED:Rn` 并冻结。
+- 最终交付只允许 `lifecycle seal --task-dir TASK --final-md ...` 生成 `deliverables/lifecycle-manifest.json`；present 前必须 `lifecycle verify-path --task-dir TASK --path FILE` 返回 ok。未封签/错 SHA 的 deliverable 只能是 draft/legacy_invalid，不得称完成/通过。
+- 旧 `closure`/`closure3–7` 仅是诊断别名，不是新 case 的合法旁路；若 lifecycle verify 未 ok，不得 present、不得写“独立终审通过”。
+
 ### 第 0 步：每轮开工前先回读 SKILL.md（硬闸门，R0 / R+N / 红队后 R+1 全部适用）
 
 - **每轮第一次动作不是搜索/抓取/派红队，而是重新读取本文件 `SKILL.md` 的「每轮执行流程与分支处置」+「重点情况：豆瓣 IP 风控」；需要细表时再读 `docs/adapter-audit/ROLES.md` 和 `RUNTIME_CRAWLER_GUIDE.md`。**
