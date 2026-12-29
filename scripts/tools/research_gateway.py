@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RFC-0011 External DRL Trust Gateway: portable JSON-RPC/CLI core with external hash-chained receipts."""
 from __future__ import annotations
-import argparse, hashlib, hmac, json, os, sys, time
+import argparse, base64, hashlib, hmac, json, os, sys, time
 from pathlib import Path
 import research_lifecycle as lc
 import research_e2e_admission as adm
@@ -36,6 +36,29 @@ def _append_receipt(action: str, args: dict, result: dict) -> dict:
     rec={**body,"entry_hash":eh,"hmac_sha256":sig}
     with rp.open("a",encoding="utf-8") as f: f.write(json.dumps(rec,ensure_ascii=False,sort_keys=True)+"\n")
     return rec
+
+def _lease_file(): return _home()/"leases.jsonl"
+def _lease_sign(payload: bytes) -> str:
+    return hmac.new(_key(),payload,hashlib.sha256).hexdigest()
+def issue_lease(action: str, resource: str, ttl: int=120, subject: str="agent"):
+    def run():
+        body={"action":action,"resource":resource,"subject":subject,"exp":int(time.time())+int(ttl),"jti":os.urandom(8).hex(),"single_use":True}
+        payload=base64.urlsafe_b64encode(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).decode(); token=payload+"."+_lease_sign(payload.encode()); return {"ok":True,"token":token,"lease":body}
+    return _wrap("issue_lease",{"action":action,"resource":resource,"ttl":ttl,"subject":subject},run)
+def verify_lease(token: str, action: str, resource: str):
+    errors=[]; body={}
+    try:
+        payload,sig=token.split(".",1); body=json.loads(base64.urlsafe_b64decode(payload.encode()).decode())
+        if not hmac.compare_digest(_lease_sign(payload.encode()),sig): errors.append("LEASE_SIGNATURE_INVALID")
+        if body.get("action")!=action: errors.append("LEASE_ACTION_MISMATCH")
+        if body.get("resource")!=resource: errors.append("LEASE_RESOURCE_MISMATCH")
+        if int(body.get("exp",0)) < int(time.time()): errors.append("LEASE_EXPIRED")
+        used={json.loads(l).get("jti") for l in _lease_file().read_text(encoding="utf-8").splitlines() if l.strip()} if _lease_file().is_file() else set()
+        if body.get("jti") in used: errors.append("LEASE_ALREADY_USED")
+        if not errors:
+            with _lease_file().open("a",encoding="utf-8") as f: f.write(json.dumps({"jti":body.get("jti"),"used_at":time.time()})+"\n")
+    except Exception as e: errors.append(f"LEASE_INVALID:{type(e).__name__}")
+    return _wrap("verify_lease",{"action":action,"resource":resource},lambda:({"ok":not errors,"errors":errors,"lease":body} if not errors else {"ok":False,"errors":errors,"lease":body}))
 
 def _policy():
     p=_home()/"policy.json"
@@ -100,6 +123,8 @@ def dispatch(method: str, params: dict):
     if method in ("gateway.admit","admit"): return admit(**params)
     if method in ("gateway.capabilities","capabilities"): return capabilities(**params)
     if method in ("gateway.verify_receipts","verify_receipts"): return verify_receipts()
+    if method in ("gateway.issue_lease","issue_lease"): return issue_lease(**params)
+    if method in ("gateway.verify_lease","verify_lease"): return verify_lease(**params)
     return {"ok":False,"errors":[f"UNKNOWN_METHOD:{method}"]}
 
 def serve_jsonrpc():
