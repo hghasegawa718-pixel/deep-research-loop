@@ -37,9 +37,24 @@ def _append_receipt(action: str, args: dict, result: dict) -> dict:
     with rp.open("a",encoding="utf-8") as f: f.write(json.dumps(rec,ensure_ascii=False,sort_keys=True)+"\n")
     return rec
 
+def _policy():
+    p=_home()/"policy.json"
+    if not p.is_file(): return {"version":1,"default":"allow","allow_actions":["*"]}
+    try: return json.loads(p.read_text(encoding="utf-8"))
+    except Exception: return {"version":1,"default":"deny","allow_actions":[],"error":"POLICY_PARSE_FAILED"}
+
+def _policy_allow(action):
+    pol=_policy(); allow=pol.get("allow_actions") or []
+    if "*" in allow or action in allow: return True,pol
+    return (pol.get("default","deny")=="allow"),pol
+
 def _wrap(action, args, fn):
-    try: res=fn()
-    except Exception as e: res={"ok":False,"errors":[f"GATEWAY_ERROR:{type(e).__name__}:{e}"]}
+    allowed,pol=_policy_allow(action)
+    if allowed:
+        try: res=fn()
+        except Exception as e: res={"ok":False,"errors":[f"GATEWAY_ERROR:{type(e).__name__}:{e}"]}
+    else:
+        res={"ok":False,"errors":[f"GATEWAY_POLICY_DENY:{action}"],"policy":pol}
     rec=_append_receipt(action,args,res); res=dict(res); res["gateway_receipt"]={"seq":rec["seq"],"entry_hash":rec["entry_hash"],"hmac_sha256":rec["hmac_sha256"]}; return res
 
 def prompt_issue(task_dir, round_id, article, reviewer_id, prompt_file):
