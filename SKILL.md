@@ -40,8 +40,8 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
   5. 任何降级都必须在最终报告顶部写：`enforcement_level`, `e2e_evidence`, `delivery_status`, `gateway_receipt/errors`；不得隐藏。
 - **提交前检查**：`drl.py gateway verify_receipts` ok；gateway seal manifest artifact SHA 与 final 文件一致；`gateway admit` 返回 accepted=true 才能称通过。不同 harness 的 adapter 只负责能力探测、事件采集和 present/export 拦截，不得复制策略或默认假定任何特定 harness。
 
-### RFC-0008 唯一执行入口（2026-12-29，根因修复）
-- 新 case 的研究生命周期只用 `python scripts/drl.py lifecycle ...`，不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
+### RFC-0008 lifecycle（gateway 内部引擎/诊断入口，2026-12-29）
+- 新 case 的 portable 唯一入口是 RFC-0011 `python scripts/drl.py gateway ...`；gateway 内部调用 lifecycle 引擎。`python scripts/drl.py lifecycle ...` 只作 gateway 本地引擎/诊断入口，不是绕过 gateway 的第二入口；不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
 - 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <UUID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
 - 每轮重复；final pass 后必须 apply/close findings（open>0 报 `FINAL_PASS_WITH_OPEN_FINDINGS`）；缺 R+1 reread 报 `REREAD_AFTER_AUDIT_MISSING`。
 - `lifecycle verify --task-dir TASK` 必须 ok；任何 lead 修改 audit 后与 event delivery_sha 不符报 `AUDIT_MUTATED:Rn` 并冻结。
