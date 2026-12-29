@@ -44,3 +44,9 @@ def test_incident_replay_02_to_05(tmp_path):
     t3=tmp_path/"03"; a=mk(t3,"1",with_reread=True,ledger={"rounds":["R1"],"findings":[]}); d=json.loads(a.read_text()); d["findings"]=[{"id":"X"}]; a.write_text(json.dumps(d),encoding="utf-8"); v=lc.verify(t3); assert any("AUDIT_MUTATED:R1" in e for e in v["errors"])
     # 05-like: pass + open findings + missing final round apply
     t5=tmp_path/"05"; mk(t5,"5",verdict="pass",with_reread=True,ledger={"rounds":["R1","R2","R3","R4"],"findings":[{"id":"F01","status":"open"}]}); v=lc.verify(t5); assert any("FINAL_PASS_WITH_OPEN_FINDINGS" in e for e in v["errors"]) and any("LEDGER_MISSING_AUDIT_ROUND:R5" in e for e in v["errors"])
+
+
+def test_rfc0010_admission_requires_host_journal(tmp_path):
+    from scripts.tools import research_e2e_admission as adm
+    t=tmp_path/"t"; mk(t,"1",with_reread=True,ledger={"rounds":["R1"],"findings":[]})
+    r=adm.admission(t); assert not r["accepted"] and r["enforcement_level"]=="advisory" and r["delivery_status"]=="unattested_draft" and any("HOST_JOURNAL_MISSING" in e for e in r["errors"])
