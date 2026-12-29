@@ -71,7 +71,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 | 搜索结果少 / 为空 | 看是否走了 360→Yahoo/索引 fallback；保留 `source/via`；必要时换关键词/平台原生搜索 | 不要把第三方索引/推荐流当平台全量 |
 | 写操作 / 本地改状态 | 复制到隔离目录、备份、算前后 hash/ledger、再验证写入 | 不要直接改唯一源；不要无回执写入 |
 | AWR 找不到某能力 | 查 `CAPABILITY_MATRIX.md`；14 个 DRL-only 研究/写作/台账工具不在 AWR | 不要把“AWR 没有”当成整套实现不存在 |
-| 研究初稿/结论是否可信 | **DRL：先写完整长文 → 独立红队通读全文 → 对每个 BLOCKER/MODERATE/NIT 及“模糊/论证不清”点开启新一轮 R+1 实质调查（回源、补原件、复算、反证）→ 重写 → 再开新一轮红队；直到 `pass` 且无未解决项才交付** | **只改措辞、缩句、删 findings 视为未修复**；不要拿旧 `pass`、packet、摘要或自评代替红队；无红队可用/待补证写 `red_team_pending`/`blocked` |
+| 研究初稿/结论是否可信 | **DRL：先写完整长文 → 独立红队通读全文 → 对每个 BLOCKER/MODERATE/MINOR_EVIDENCE/EDITORIAL 及“模糊/论证不清”点开启新一轮 R+1 实质调查（回源、补原件、复算、反证）→ 重写 → 再开新一轮红队；直到 canonical `verdict=pass`、blocking findings 全部关闭、closure/status/closure-delivery 全部 ok，且 open EDITORIAL/限制已披露才可交付** | **只改措辞、缩句、删 findings 视为未修复**；不要拿旧 `pass`、packet、摘要或自评代替红队；无红队可用/待补证写 `red_team_pending`/`blocked` |
 | **豆瓣小组 403 `need_permission` / 登录跳转** | **先验出口 IP**：curl 200 且 JSON 有 `title/content` 才跑；否则切手机热点/住宅宽带/干净代理；干净 IP 仍 403 再考虑授权会话 | **不要连续重试、不要当空结果、不要用机房/VPS/免费代理或只换 UA/CloakBrowser** |
 
 ### 重点情况：豆瓣 IP 风控（小组话题/评论）
@@ -86,7 +86,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 ### 第四步：证据与交付
 - `status=ok`/exit 0/health ok **不等于全量或目标成功**；先看 `items/comments_returned`、`total_hint`、`has_more`、`complete/stop_reason`、`via/attempts`。
 - `CLI_HELP/COMPILE/IMPORT/OFFLINE_TEST` 不等于 LIVE；把失败、边界、降级与时间写进回执，不把 403/空样本写成 0 条或“已看完”。
-- **DRL 红队闭环（不可跳，必须实质调查）**：证据充分 → 先写完整长文 → 交独立红队通读全文 → **红队返回后，每个 BLOCKER/MODERATE/NIT 以及任何“表述模糊/论证不清/证据薄弱”之处，都必须开启新一轮 R+1 调查**：回源、补原件、查存档/API、复算、反向检索或找相反来源，新增/修订回执与证据卡，再重写长文、派新一轮红队。**只改措辞、缩句、换软词或删 findings = 未修复**；质疑不成立也要给证据性反证；找不到新证据就保留缺口并标 `red_team_pending`/`blocked`。直到 `pass` 且无未解决项才可交付；新原件或中心级反例使旧 `pass` 立即失效。详见下方“红队闭环闸门”。
+- **DRL 红队闭环（不可跳，必须实质调查）**：证据充分 → 先写完整长文 → 交独立红队通读全文 → **红队返回后，每个 BLOCKER/MODERATE/MINOR_EVIDENCE/EDITORIAL 以及任何“表述模糊/论证不清/证据薄弱”之处，都必须开启新一轮 R+1 调查**：回源、补原件、查存档/API、复算、反向检索或找相反来源，新增/修订回执与证据卡，再重写长文、派新一轮红队。**只改措辞、缩句、换软词或删 findings = 未修复**；质疑不成立也要给证据性反证；找不到新证据就保留缺口并标 `red_team_pending`/`blocked`。直到 canonical `verdict=pass`、blocking findings 全部关闭、closure/status/closure-delivery 全部 ok，且 open EDITORIAL/限制已披露才可交付；新原件或中心级反例使旧 `pass` 立即失效。详见下方“红队闭环闸门”。
 - 交付前查：证据是否来自源平台？是否有原始回执/哈希/命令？结论是否只引用实际读过/看过/听过的内容？写操作是否在隔离副本验证？
 - 文档导航：[ROLES.md](docs/adapter-audit/ROLES.md) · [RUNTIME_CRAWLER_GUIDE.md](docs/adapter-audit/RUNTIME_CRAWLER_GUIDE.md) · [PLATFORM_LIVE_MATRIX.md](docs/adapter-audit/PLATFORM_LIVE_MATRIX.md) · [CAPABILITY_MATRIX.md](docs/adapter-audit/CAPABILITY_MATRIX.md) · [ANTI_MISTAKES.md](docs/adapter-audit/ANTI_MISTAKES.md) · [CATALOG.md](docs/adapter-audit/CATALOG.md) · [VERIFICATION_GAPS.md](docs/adapter-audit/VERIFICATION_GAPS.md)；逐脚本细节在 `docs/adapter-audit/groups/`。
 
@@ -182,7 +182,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 最终交付长文闸门（DRL强制）：没有成稿就不准叫最终交付；红队审的是整篇长文的证据链
 
-> **最终交付物是一篇可直接交给人阅读的完整长文（final long-form article/report），不是 `red-team-packet.json`、审计 JSON、证据卡清单、聊天摘要或几条 bullets。** 没有 managed manuscript 的成稿，不得声称最终交付，也不得叫红队来审 packet。
+> **最终交付物是一篇可直接交给人阅读的完整长文（final long-form article/report），不是 `red-team-packet-r{N}.json`、审计 JSON、证据卡清单、聊天摘要或几条 bullets。** 没有 managed manuscript 的成稿，不得声称最终交付，也不得叫红队来审 packet。
 
 ### 1. 成稿要求（用 `scripts/tools/research_manuscript.py` 管理）
 - 初始化/提交章节用 `research_manuscript.py --dir manuscript init/commit ...`，装配用 `assemble`，最后 `check`；最终正文是 `drafts/vNNNN/article.md`（保留 result.json/版本快照）。深度任务默认结构：**开篇/结论先行 + 范围与材料边界 + 方法/证据口径 + 至少3个分析章节 + 竞争假说与反证 + 综合结论/置信度/证伪条件 + 未解与参考文献**；默认规划目标约 3,000 Han 或 1,200 Latin words（用户明确长度优先；短任务也可缩短，但须标明 partial/限制，不得伪装完整证实）。
@@ -192,10 +192,10 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 - **结论先行且可行动**：摘要/结论直接回答用户原问题，分 confirmed / high-confidence / plausible but unverified / refuted / unknown；列出仍未知、为何未知、需要什么证据，以及给读者的准确表述。
 
 ### 2. 红队对象：整篇最终长文，而不是 packet 的几句话
-- **主审对象是装配后的最终长文（全文从头读到参考文献）+ 必要附录/原件。** `red-team-packet.json` 只是定位索引/元数据附件，不能限定审查范围；packet 没列到的段落、隐含前提、章节间推理跳跃、摘要与正文冲突都在必审范围。主稿未成文、只有 memo/outline/数据包 → 红队直接判 `not_ready_for_redteam`（先写长文）。
+- **主审对象是装配后的最终长文（全文从头读到参考文献）+ 必要附录/原件。** `red-team-packet-r{N}.json` 只是定位索引/元数据附件，不能限定审查范围；packet 没列到的段落、隐含前提、章节间推理跳跃、摘要与正文冲突都在必审范围。主稿未成文、只有 memo/outline/数据包 → 红队直接判 `not_ready_for_redteam`（先写长文）。
 - 红队模拟**挑剔的领域审稿人/反方专家**：先独立复述全文的核心问题、中心论点、每个章节如何支撑它（论证图），再抓：①论点与证据不匹配/循环论证/幸存者偏差；②关键前提缺失（实体同一性、因果倒置、样本代表、口径漂移）；③反驳与替代解释被漏掉；④摘要/结论超过正文证据；⑤引用漂移/数字方向错；⑥长文结构是否服务读者（是否只是材料堆、重复、断裂、无关日志）。
 - 每条 finding 要指到**章节/段落/句子**并解释逻辑断点：为什么这环支撑不了下一环、需要补什么证据或如何改写论证。只抓数字/回执小错而漏掉整篇推理链断裂，视为红队失职；不得用“packet内未列”为漏审辩护。
-- 红队 `pass` 只绑定本轮完整长文的路径/revision/SHA-256；输出 `manuscript_audit`（逐章覆盖、论证图、关键桥、open logical gaps）。每轮后主代理要**重写/升级整篇长文**（不仅是改句子/append 日志），再开新红队轮次，直到全文论证链无 open BLOCKER/MODERATE/NIT。最终回复应交付长文文件，不要把审计 JSON 当最终报告。
+- 红队 `pass` 只绑定本轮完整长文的路径/revision/SHA-256；输出 `manuscript_audit`（逐章覆盖、论证图、关键桥、open logical gaps）。每轮后主代理要**重写/升级整篇长文**（不仅是改句子/append 日志），再开新红队轮次，直到全文论证链无 open BLOCKER/MODERATE/MINOR_EVIDENCE；open EDITORIAL 要登记并经最终报告披露。最终回复应交付长文文件，不要把审计 JSON 当最终报告。
 
 ### 3. 派红队的 prompt 最小化：别把考点和怀疑清单喂给它
 
@@ -221,7 +221,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 红队闭环闸门（DRL强制）：证据够了才准开红队；红队→再调查→再红队，直到无可挑剔
 
-> 红队不是用来问“下一步查什么”的头脑风暴，也不是给初稿做礼貌润色。**只有取证足够、准备对外交付的初稿，才准生成 `red-team-packet.json` 并派独立红队。** 红队报告是下一轮调查的输入，不是结案。反例见 [`references/red-team-failure-case.md`](references/red-team-failure-case.md)：`pass` 只代表本轮语料未发现缺陷，不代表真相已证。
+> 红队不是用来问“下一步查什么”的头脑风暴，也不是给初稿做礼貌润色。**只有取证足够、准备对外交付的初稿，才准生成 `red-team-packet-r{N}.json` 并派独立红队。** 红队报告是下一轮调查的输入，不是结案。反例见 [`references/red-team-failure-case.md`](references/red-team-failure-case.md)：`pass` 只代表本轮语料未发现缺陷，不代表真相已证。
 
 ### 1. 开红队前：数据充分性闸门（未过闸不准叫红队）
 必须全部满足并把回执打包进 packet：
@@ -231,14 +231,14 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 - [ ] **竞争假说已展开**：至少列3个互斥假说（含最顺耳的假说能否被反证），写清证伪条件、替代解释（同名/易主/多笔名/版本差异/时间混淆）。
 - [ ] **反证已主动找过**：做过独立来源/原始记录/后续更正/撤稿/反例检索；负面的检索范围、条件、命中数写明。
 - [ ] **机械质检已跑**：`research_grounding_audit.py` / `research_ledger.py check --delivery --process`（或其等价审计）已运行并留回执；只有真正的现实未知，不是漏查/漏证。
-- [ ] **packet完整且盲审隔离**：`red-team-packet.json` 含问题、当前修订号、核心主张、高风险句、来源、原始文件路径、需要攻击的关键假设；不塞主代理未经验证的推理。
+- [ ] **packet完整且盲审隔离**：`red-team-packet-r{N}.json` 含 `revision/manuscript_sha256/research_state_sha256/generated_at`，并含问题、核心主张、高风险句、来源、原始文件路径、需要攻击的关键假设；不塞主代理未经验证的推理。禁止覆盖旧 packet；R1/R2 等历史 packet 丢失时要记 `provenance_lost`，不得同名顶替。
 > 任一不满足：继续调查或补回执，不能派红队当免费研究员。若误派，红队可判 `not_ready_for_redteam`，主代理回到取证阶段。
 
 ### 2. 红队后的强制循环（只改措辞 = 未修复，不是“改完结案”）
-1. **消化本轮审计**：BLOCKER/MODERATE/NIT，以及任何“模糊/论证不清/证据薄弱”的 finding，都是硬待办；不能“我觉得没问题”压掉。先核对原文，并逐项决定：补新证据、撤回/降级主张，或给出证据性反证；每项写进新报告。
+1. **消化本轮审计**：BLOCKER/MODERATE/MINOR_EVIDENCE/EDITORIAL，以及任何“模糊/论证不清/证据薄弱”的 finding，都是硬待办；不能“我觉得没问题”压掉。先核对原文，并逐项决定：补新证据、撤回/降级主张，或给出证据性反证；每项写进新报告。
 2. **开启新一轮调查 R+1（必须，第一步回读 SKILL.md/ROLES，禁止措辞级假修复）**：**不是只改措辞、缩句、换软词、删 findings。** 先重读 README 顶部步骤/工具优先级与 ROLES，把每条 finding 映射到工具/来源，再回到来源：补下载原包、查存档、核直接 API、做对照/计算/反向检索、取相反来源；**必须新增/修订原始回执、哈希、证据卡或完整反证记录**。只做文字润色视为未处理；找不到新证据就保留缺口/标 `blocked`，不能靠改措辞进下一轮红队换 `pass`。
-3. **生成新修订与全新红队轮次**：报告升版 rN+1、更新 packet（保留旧版和旧审计）、写成新的 `red-team-audit-r{N+1}.json`（不覆盖上一轮）。优先换一个未经上一轮锚定的新红队实例；至少必须只给新修订版 packet 并重新独立核验，不能只要求原红队“快速通过”。
-4. **直到红队无可挑剔**：继续“调查→修订→再红队”，直到最终红队给出 **`verdict: pass` 且没有未解决的 BLOCKER/MODERATE/NIT**（只有 VERIFIED/已确认修复）。有任一硬伤就仍是 `revise_required`/`major_rework`，不能称最终通过。
+3. **生成新修订与全新红队轮次**：报告升版 rN+1、生成新的 `red-team-packet-r{N+1}.json`（含 revision/manuscript_sha256/research_state_sha256/generated_at；保留旧 packet/旧审计，禁止覆盖）、写成新的 `red-team-audit-r{N+1}.json`（不覆盖上一轮）。必须换 fresh reviewer 或明确标 `reviewer_continuation_of`/self_recheck；reviewer 不得读 prior audit/旧 findings/旧稿 diff，并在 `review_context` 记录 reviewer_id/subagent_session_id/independent/blind/prior_audit_access/prompt_sha256；不能只要求原红队“快速通过”。
+4. **直到红队无可挑剔**：继续“调查→修订→再红队”，直到最终红队给出 canonical `verdict: pass`、没有未解决的 BLOCKER/MODERATE/MINOR_EVIDENCE；EDITORIAL 可登记为 open_editorial，但必须经 closure/status/closure-delivery 如实输出。有任一硬伤就仍是 `revise_required`/`major_rework`，不能称最终通过。
 5. **结案闸门**：正式交付/标任务完成前，最后一份红队审计必须是 `pass`，且附审计文件路径、修订号、轮次数。没有红队可用/额度失败/待补证：状态写 `red_team_pending` 或 `blocked`，绝不能自签“通过”，也不能称达最终证实。
 
 ## 宿主适配
@@ -256,7 +256,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 1. **仅在用户已按上方“开工前第一动作”确认研究模式（或明确授权选择）后**，一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按**用户确认的模式**配置工具链（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合；公开信息调查/失传媒体另走 detective）。
 2. 先查询跨任务知识库 `python scripts/engine/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
 3. 运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
-4. **正式结案走红队闭环**：先过“红队闭环闸门”的证据充分性检查，再派独立 `red-team-auditor`；审计后必须进入新一轮调查并再次派红队，直到最终 `pass` 且无未解决 BLOCKER/MODERATE/NIT，才可正式交付/标完成。
+4. **正式结案走红队闭环**：先过“红队闭环闸门”的证据充分性检查，再派独立 `red-team-auditor`；审计后必须进入新一轮调查并再次派红队，直到最终 canonical `pass`、blocking findings 关闭、closure-attest/closure-check/status-gen/status-check/closure-delivery 全部 ok，且 open EDITORIAL/known_limitations 已披露，才可正式交付/标完成。
 
 ## 3.1 高强度研究引擎（广度 × 深度 × 对抗验证 × 定量计算）
 
@@ -282,7 +282,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 见 [对抗验证 3.0](references/adversarial-verification-3.0.md)：
 - **ACH 竞争假说与两维置信度**（`scripts/engine/research_ach.py`）：对复杂因果/争议题立 3–5 个互斥假说，按**矛盾分最低**淘汰假说（不靠堆顺眼证据），识别非诊断性废话证据；核心结论必须标注证据等级、置信区间与**证伪触发器（Falsification Trigger）**。
 - **信息增益防空转与活研究 Diff**（`scripts/engine/research_info_gain.py`）：`gain` 按**事实身份**去重——来源写了 `fact_key` 就按它判（"一手报道 / 转述A1 / 转述A2"标同一个 key 即一条事实），没写才退回 `sha1(归一标题+数字集+3-gram)` 签名；同一事实的多家转述进 `duplicate_transcriptions`、**不**重置防空转计数器，连续 2 轮无新事实且无新家族/反证时强制换路破壁（并给出 `de_duplicate_syndication`：该换证据谱系，不是换关键词）；`--ignore-duplicates` 回到旧的纯字符串口径；`diff` 对比新旧任务状态输出结论变更报告。
-- **逐句溯源审计 + 红队盲审**（`scripts/engine/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空引用、**不可访问来源（硬）与摘要级引用（软，单列）**、数字漂移（区分算式派生 / calc 复算 / 量级换算 / 真漂移）与口径七元组冲突，生成剥离主代理推理草稿的 `red_team_packet.json`。**只有过 README「红队闭环闸门」的数据充分性检查才交给独立 `red-team-auditor`；审计后必须开启新一轮调查、升版并重开新红队轮次，直到最终 `pass` 且无未解决 BLOCKER/MODERATE/NIT，不能只吸收 BLOCKER 就结案。**`hard_pass` 只排除硬缺陷；`--strict-fulltext` 恢复旧的全全文门槛；`--calc-receipt calc-receipt.json` 让"算出来的数"可被复算而不是被当成错误。
+- **逐句溯源审计 + 红队盲审**（`scripts/engine/research_grounding_audit.py` + `agents/red-team-auditor.md`）：交付前扫描终稿所有含数字/日期/因果/绝对词的高风险句，检出未引用句、悬空引用、**不可访问来源（硬）与摘要级引用（软，单列）**、数字漂移（区分算式派生 / calc 复算 / 量级换算 / 真漂移）与口径七元组冲突，生成剥离主代理推理草稿的 `red-team-packet-r{N}.json`。**只有过 SKILL.md「红队闭环闸门」的数据充分性检查才交给独立 `red-team-auditor`；审计后必须开启新一轮调查、升版并重开新红队轮次，直到最终 canonical `pass`、blocking findings 关闭、closure/status/closure-delivery 全部 ok，且 open EDITORIAL/限制已披露；不能只吸收 BLOCKER 就结案。**`hard_pass` 只排除硬缺陷；`--strict-fulltext` 恢复旧的全全文门槛；`--calc-receipt calc-receipt.json` 让"算出来的数"可被复算而不是被当成错误。
 
 ### D. 交互式证据图谱交付
 - `scripts/engine/research_evidence_graph.py --state research-state.json [--ach ...] [--audit ...] [--analytics ...] [--calc ...] [--svg ...] --out evidence-graph.html`：生成零依赖交互式证据图谱交付页。
