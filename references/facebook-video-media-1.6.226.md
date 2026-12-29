@@ -18,8 +18,8 @@
 ## 使用
 
 ```text
-python scripts/research_video_ytdlp.py --output-dir <dir> --url "<公开 Facebook 视频URL>" --mode video --quality 360 --max-filesize 40M --max-duration-seconds 180 --proxy http://<host>:<port>
-python scripts/research_media_full_read.py --url "<同一URL>" --local-file <已下载mp4> --output-dir <dir> --frame-count 9 --asr-seconds 60
+python scripts/runtime/research_video_ytdlp.py --output-dir <dir> --url "<公开 Facebook 视频URL>" --mode video --quality 360 --max-filesize 40M --max-duration-seconds 180 --proxy http://<host>:<port>
+python scripts/runtime/research_media_full_read.py --url "<同一URL>" --local-file <已下载mp4> --output-dir <dir> --frame-count 9 --asr-seconds 60
 ```
 
 `--local-file` 只重读本轮已保存字节，避免重复下载。视频站点的媒体必须实际取得并交给模型观看；字幕和 OCR 只作文本旁证。帖子页失败原因、失败命令与成功回执分别保存；结果仍是公开可见的有界样本，不宣称 Facebook 评论或反应树完整。

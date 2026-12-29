@@ -18,13 +18,13 @@ agent-reach reddit search "<关键词>" --backend public-web --limit 3
 
 ## B站、YouTube 视频下载回退
 
-搜索或字幕入口返回 `NEED_SETUP`、限流、空结果、只有标题、字幕接口不可用或浏览器页面只有播放器时，读取 [视频下载回退](video-download-fallback.md)，使用 `scripts/research_video_ytdlp.py`。已发现 BV/av、视频 ID 或规范 URL 时直接下载；连搜索也被阻断时，脚本可用 yt-dlp 的 `bilisearchN:` / `ytsearchN:` 选择器先取候选。先做搜索或元数据读取，再下载被选中的相关视频；不盲目下载整个推荐流或播放列表。
+搜索或字幕入口返回 `NEED_SETUP`、限流、空结果、只有标题、字幕接口不可用或浏览器页面只有播放器时，读取 [视频下载回退](video-download-fallback.md)，使用 `scripts/runtime/research_video_ytdlp.py`。已发现 BV/av、视频 ID 或规范 URL 时直接下载；连搜索也被阻断时，脚本可用 yt-dlp 的 `bilisearchN:` / `ytsearchN:` 选择器先取候选。先做搜索或元数据读取，再下载被选中的相关视频；不盲目下载整个推荐流或播放列表。
 
 实际下载时默认禁止播放列表、限制文件大小和时长，并尝试保存 info JSON、中文/英文字幕和最多 720p 视频。需要核对的只是片中一段时传 `--section-start/--section-end`，避免无谓传输。成功标准是实际文件、元数据和哈希均已落盘，ffprobe 摘要可读；拿到媒体不等于已经理解画面或口述内容。若 yt-dlp 报登录、年龄、会员、验证码或地区阻断，停止该路径并按正常页面接手，不把 Browser Cookie 配置写入研究包。
 
 ## Agent Reach 统一只读桥
 
-X、Reddit、小红书、Instagram、Facebook 的获准 `agent-reach` 渠道由 `scripts/research_agent_reach.py` 统一执行。脚本只接受各渠道已声明的读取动作：
+X、Reddit、小红书、Instagram、Facebook 的获准 `agent-reach` 渠道由 `scripts/access/research_agent_reach.py` 统一执行。脚本只接受各渠道已声明的读取动作：
 
 - X：`search`、`profile`、`tweets`、`thread`
 - Reddit：`search`、`read`、`subreddit`
@@ -35,13 +35,13 @@ X、Reddit、小红书、Instagram、Facebook 的获准 `agent-reach` 渠道由 
 示例：
 
 ```text
-python scripts/research_agent_reach.py --platform reddit --action search --input "目标关键词" --backend public-web --limit 5 --output-dir task/social-reddit
-python scripts/research_agent_reach.py --platform twitter --action thread --input "公开推文URL或ID" --output-dir task/social-x
+python scripts/access/research_agent_reach.py --platform reddit --action search --input "目标关键词" --backend public-web --limit 5 --output-dir task/social-reddit
+python scripts/access/research_agent_reach.py --platform twitter --action thread --input "公开推文URL或ID" --output-dir task/social-x
 ```
 
 脚本每次只调用一次 Agent Reach，不自动重试；输出目录保存 `agent-reach-result.json` 和 Agent Reach 原始 JSON 回执。脚本先查找插件私有运行环境 `%LOCALAPPDATA%/deep-research-loop/agent-reach/venv`，未找到才回退本机 `agent-reach`。回执的 `command.source` 明确记录 `bundled_private_runtime`、`explicit` 或 `global_fallback`，其他对话无需依赖上一对话暂存的模块变量。
 
-插件 ZIP 已包含 Agent Reach 1.6.1 wheel、Python 3.10–3.14 的 Windows x64 依赖轮子、aiotieba、OpenCLI 1.8.7 与扩展 1.0.27、CloakBrowser 146 浏览器归档、Node.js 26.9.0、Playwright Node 桥和 FFmpeg 9.0.2/ffprobe。运行 `scripts/research_agent_reach_setup.py --check` 校验 `SHA256SUMS`；`--install` 从包内文件创建私有 venv 并解压 Node/Playwright/FFmpeg；`--prepare-browser` 从包内安装浏览器依赖并解压 CloakBrowser。已有同版本缓存直接复用。安装、登录和平台访问分别验收。
+插件 ZIP 已包含 Agent Reach 1.6.1 wheel、Python 3.10–3.14 的 Windows x64 依赖轮子、aiotieba、OpenCLI 1.8.7 与扩展 1.0.27、CloakBrowser 146 浏览器归档、Node.js 26.9.0、Playwright Node 桥和 FFmpeg 9.0.2/ffprobe。运行 `scripts/access/research_agent_reach_setup.py --check` 校验 `SHA256SUMS`；`--install` 从包内文件创建私有 venv 并解压 Node/Playwright/FFmpeg；`--prepare-browser` 从包内安装浏览器依赖并解压 CloakBrowser。已有同版本缓存直接复用。安装、登录和平台访问分别验收。
 
 `NEED_LOGIN`、验证码、限流、平台阻断和普通上游故障分别保留。X、小红书等实际结果显示登录墙时，只记录登录交接状态；用户必须在 Agent Reach 专用浏览器中本人完成登录，研究脚本不读取或保存密码、Cookie 和令牌。Instagram 若返回“HTTP 404 - make sure you are logged in”，统一归类为 `NEED_LOGIN`，避免误报成普通网络故障。
 

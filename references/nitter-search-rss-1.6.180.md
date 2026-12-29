@@ -10,4 +10,4 @@
 
 新增并集回执 SHA-256 `21085407e4354f945beaa748023a415a43f33d1fb5b2dd1d52afc2041e65d9b2`。这是第三方公开镜像的有界窗口：每次约 20 条，没有分页游标扩展，实例随时可能限流或下线；结果 `complete=false`，不推断隐藏、删除或受保护状态。全程不登录、不读 Cookie/令牌/profile、不绕验证码、不轮换身份，无自动重试；429 保留为边界。
 
-用法：`python scripts/research_nitter_search_rss_1180.py --output-dir <目录> --queries 'from:OpenAI|openai lang:en|from:elonmusk' --proxy http://127.0.0.1:7890 --pause-seconds 2.0`。
+用法：`python scripts/adapters/x/research_nitter_search_rss_1180.py --output-dir <目录> --queries 'from:OpenAI|openai lang:en|from:elonmusk' --proxy http://127.0.0.1:7890 --pause-seconds 2.0`。

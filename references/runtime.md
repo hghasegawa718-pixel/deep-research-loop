@@ -4,11 +4,11 @@
 
 ## 初始化与调度
 
-有 Python 时使用 `scripts/research_runtime.py --db <任务目录/runtime.sqlite> <命令>`。只管理这一研究，不共用其他任务的数据库。初始化示例：
+有 Python 时使用 `scripts/runtime/research_runtime.py --db <任务目录/runtime.sqlite> <命令>`。只管理这一研究，不共用其他任务的数据库。初始化示例：
 
 ```text
-python scripts/research_runtime.py --db trial/runtime.sqlite init --question "原问题与验收条件" --budget 40 --reserve 6 --capability local_read --capability web --source-root 原件目录
-python scripts/research_runtime.py --db trial/runtime.sqlite gap --id Q1 --text "能影响最终判断的证据缺口"
+python scripts/runtime/research_runtime.py --db trial/runtime.sqlite init --question "原问题与验收条件" --budget 40 --reserve 6 --capability local_read --capability web --source-root 原件目录
+python scripts/runtime/research_runtime.py --db trial/runtime.sqlite gap --id Q1 --text "能影响最终判断的证据缺口"
 ```
 
 `init` 同时执行本地 writer-preflight，结果写入台账和工作台。默认作者为 Qwen；没有密钥或有效本机路由时为 `needs_configuration`，此时只说明本地配置，不发起网络请求。外部通道不可用后，回退必须由当前用户明确选择；`writer-fallback --approved-by-user` 只能在此后调用。配置路线可先用 `writer-setup --output` 生成模板，模板未验证不能宣称为可用。
@@ -23,17 +23,17 @@ python scripts/research_runtime.py --db trial/runtime.sqlite gap --id Q1 --text 
 {"id":"A1","gap":"Q1","kind":"search_text","capability":"local_read","strategy":"official-heading","priority":2,"phase":"research","depends_on":[],"payload":{"path":"原件目录","needle":"指定术语","context":240,"max_matches":6}}
 ```
 
-B站或 YouTube 已有视频 ID、标题与简介仍不足以读取视频内容，或字幕、正文、评论与后续分析入口受阻时，可另立 `video_download` 动作，由宿主执行 `scripts/research_video_ytdlp.py` 后再以实际输出回执完成动作。该动作的 `payload` 可含 `url` 或 `search_query`、`platform`、`output_dir`、`mode`、`quality`、`max_filesize`、`section_start`、`section_end` 和 `comment_limit`；`mode=comments` 只用于单个 YouTube 视频。脚本不展开播放列表。搜索卡片、下载媒体、info JSON、字幕、评论样本和 ffprobe 摘要分别登记，下载完成不等于视频语义已理解。
+B站或 YouTube 已有视频 ID、标题与简介仍不足以读取视频内容，或字幕、正文、评论与后续分析入口受阻时，可另立 `video_download` 动作，由宿主执行 `scripts/runtime/research_video_ytdlp.py` 后再以实际输出回执完成动作。该动作的 `payload` 可含 `url` 或 `search_query`、`platform`、`output_dir`、`mode`、`quality`、`max_filesize`、`section_start`、`section_end` 和 `comment_limit`；`mode=comments` 只用于单个 YouTube 视频。脚本不展开播放列表。搜索卡片、下载媒体、info JSON、字幕、评论样本和 ffprobe 摘要分别登记，下载完成不等于视频语义已理解。
 
-X、Reddit、小红书、Instagram、Facebook 的只读动作可用 `agent_reach`：顶层必须写明确的 `community_platforms`；`payload` 含 `platform`、`action`、`input`、`output_dir`，并按需加 `limit`、`backend` 和 `timeout`。宿主执行 `scripts/research_agent_reach.py` 后，用 `agent-reach-result.json` 完成动作。该动作仍受本轮平台授权和正常登录交接约束；`public-web` 仅可用于渠道声明的公开动作。搜索结果、帖子正文、评论与回复覆盖必须分别说明。
+X、Reddit、小红书、Instagram、Facebook 的只读动作可用 `agent_reach`：顶层必须写明确的 `community_platforms`；`payload` 含 `platform`、`action`、`input`、`output_dir`，并按需加 `limit`、`backend` 和 `timeout`。宿主执行 `scripts/access/research_agent_reach.py` 后，用 `agent-reach-result.json` 完成动作。该动作仍受本轮平台授权和正常登录交接约束；`public-web` 仅可用于渠道声明的公开动作。搜索结果、帖子正文、评论与回复覆盖必须分别说明。
 
-抖音、TikTok、贴吧、微博、Facebook 和 Tumblr 的已知公开 URL 可用 `public_browser`：顶层 `community_platforms` 必须包含 `payload.platform`；`payload` 含 `platform`、`url`、`output_dir`，并按需加 `wait_ms`、`scrolls`、`text_limit` 和 `timeout`。宿主执行 `scripts/research_public_browser.py` 后，用 `public-browser-result.json` 完成动作。地区跳转、验证码、登录门和可见正文分区保存；Tumblr RSS 仍优先走第一方 feed 读取。
+抖音、TikTok、贴吧、微博、Facebook 和 Tumblr 的已知公开 URL 可用 `public_browser`：顶层 `community_platforms` 必须包含 `payload.platform`；`payload` 含 `platform`、`url`、`output_dir`，并按需加 `wait_ms`、`scrolls`、`text_limit` 和 `timeout`。宿主执行 `scripts/runtime/research_public_browser.py` 后，用 `public-browser-result.json` 完成动作。地区跳转、验证码、登录门和可见正文分区保存；Tumblr RSS 仍优先走第一方 feed 读取。
 
-贴吧搜索或主题帖读取可用 `tieba_aiotieba`：顶层 `community_platforms` 必须包含 `tieba`；`payload` 含 `action`（`search|thread`）、`input`、`output_dir`，并按需加 `forum`、`page`、`limit` 和 `comment_limit`。宿主执行 `scripts/research_tieba_aiotieba.py` 后，用 `tieba-aiotieba-result.json` 完成动作。该公开后备适合普通浏览器遭遇百度验证码时继续读取，但搜索候选、主题楼层和楼中楼样本仍分别验收。
+贴吧搜索或主题帖读取可用 `tieba_aiotieba`：顶层 `community_platforms` 必须包含 `tieba`；`payload` 含 `action`（`search|thread`）、`input`、`output_dir`，并按需加 `forum`、`page`、`limit` 和 `comment_limit`。宿主执行 `scripts/adapters/baidu/research_tieba_aiotieba.py` 后，用 `tieba-aiotieba-result.json` 完成动作。该公开后备适合普通浏览器遭遇百度验证码时继续读取，但搜索候选、主题楼层和楼中楼样本仍分别验收。
 
 B站公开评论可用 `bilibili_comments`：`community_platforms` 必须包含 `bilibili`；payload 含 `input`、`output_dir`，可选 `pages`、`limit`、`sort` 和 `timeout`。微博热榜可用 `weibo_hot_search`；X、小红书、Instagram、TikTok、抖音和 Reddit 的公开索引可用 `public_index`。X、抖音和 Reddit 的索引结果可能包含正文或评论片段，小红书和 Instagram 可能只给缓存正文；它们都不能冒充完整站内树。
 
-已知 X、Reddit、YouTube 或 TikTok 规范链接可用 `public_metadata`：顶层 `community_platforms` 必须包含 `payload.platform`；payload 含 `platform`、`url`、`output_dir`，可选 `timeout`。宿主执行 `scripts/research_public_metadata.py` 后，用 `public-metadata-result.json` 完成动作。X syndication 能返回单条公开推文的正文、日期、作者、公开指标与展开链接；Reddit/YouTube oEmbed 只证明对象元数据；TikTok 跳转到地区说明时标为受限。该动作不读取 Cookie 或令牌，也不把单条推文、元数据或受限跳转当作完整讨论树。
+已知 X、Reddit、YouTube 或 TikTok 规范链接可用 `public_metadata`：顶层 `community_platforms` 必须包含 `payload.platform`；payload 含 `platform`、`url`、`output_dir`，可选 `timeout`。宿主执行 `scripts/adapters/misc/research_public_metadata.py` 后，用 `public-metadata-result.json` 完成动作。X syndication 能返回单条公开推文的正文、日期、作者、公开指标与展开链接；Reddit/YouTube oEmbed 只证明对象元数据；TikTok 跳转到地区说明时标为受限。该动作不读取 Cookie 或令牌，也不把单条推文、元数据或受限跳转当作完整讨论树。
 
 `enqueue --spec action.json` 保存候选；`assess` 读取下一阶段；`run` 派发一个动作。实际排序优先核心问题，再按研究者给的优先级与依赖关系，不把该顺序称作机器推导的信息增益评分。准备材料与追边缘问题不能耗尽验收预留。不同研究分支需要不同信息时可先互补取得材料；有共享原文或目录定位后先复用，不为凑分支数重复搜索。
 
@@ -129,10 +129,10 @@ frontier-review --spec frontier-review.json
 
 ### 可选台账续接包
 
-当续接任务需要完整研究台账中的来源/主张关系，而运行时短注尚未登记这些定位时，可选运行 `scripts/research_resume_pack.py`。这是额外的跨载体检索能力；原有恢复流程仍要求读取上下文包及当前数据库，单独裁剪上下文包的检索范围不能据此证明旧执行器违约。
+当续接任务需要完整研究台账中的来源/主张关系，而运行时短注尚未登记这些定位时，可选运行 `scripts/adapters/misc/research_resume_pack.py`。这是额外的跨载体检索能力；原有恢复流程仍要求读取上下文包及当前数据库，单独裁剪上下文包的检索范围不能据此证明旧执行器违约。
 
 ```text
-python scripts/research_resume_pack.py --db trial/runtime.sqlite --ledger trial/research-state.json --source-root trial --out trial/resume-context.json --max-chars 12000
+python scripts/adapters/misc/research_resume_pack.py --db trial/runtime.sqlite --ledger trial/research-state.json --source-root trial --out trial/resume-context.json --max-chars 12000
 ```
 
 仅使用显式 `--source-root` 内的 UTF-8、至多8MiB JSON台账，拒绝重复键、非有限数字、重复ID、原问题不符和未闭合引用；保留原 schema 与 ID。`sources[].action` 作为原运行时动作 ID，不改名或猜测。生成器以只读 SQLite 连接读取既有 schema2，调用原 `Runtime.context`，只增加 `ledger` 与 `index_ref`；核心预算、反证、限制、未确认动作及长度硬闸继续保留。加入索引引用后会为核心内容预留准确长度；超限须提高长度或显式拆范围，不截断必需内容。
@@ -185,12 +185,12 @@ python scripts/research_resume_pack.py --db trial/runtime.sqlite --ledger trial/
 
 ## 可选：协作宿主与阶段交接
 
-只有复杂任务确实需要分支、共享派发预算和阶段交接时才使用这一层；简单研究继续直接用原执行器。`scripts/research_cooperative.py` 建立一个新的独立任务目录，冻结技能源码、复制宿主和台账写入器，生成共享执行器与显式角色配置。它不创建模型代理、联网、选择来源或启动后台研究。
+只有复杂任务确实需要分支、共享派发预算和阶段交接时才使用这一层；简单研究继续直接用原执行器。`scripts/tools/research_cooperative.py` 建立一个新的独立任务目录，冻结技能源码、复制宿主和台账写入器，生成共享执行器与显式角色配置。它不创建模型代理、联网、选择来源或启动后台研究。
 
 先保存角色JSON（例如 `{"coordinator":{"prefix":1},"measurements":{"prefix":2},"critic":{"prefix":3,"max_calls":8}}`）和操作JSON（例如 `{"web":["web_run"],"local":["read_text"]}`），按当前工具能力调整；角色不是固定专题或固定八路。执行：
 
 ```text
-python scripts/research_cooperative.py init --workspace 新任务绝对路径 --question-file 原题文件 --roles 角色JSON路径 --operations 操作JSON路径 --coordinator coordinator --active coordinator --active measurements --budget 40 --reserve 8 --max-inflight 2
+python scripts/tools/research_cooperative.py init --workspace 新任务绝对路径 --question-file 原题文件 --roles 角色JSON路径 --operations 操作JSON路径 --coordinator coordinator --active coordinator --active measurements --budget 40 --reserve 8 --max-inflight 2
 ```
 
 任务目录必须不存在，重试不能清空既有运行时。预算为所有角色共用的实际派发数，失败及索引本地读取也计入，批量子操作另记。角色数与并发槽数不同；每角色可选 `max_calls`，初始化时写入运行时 `actor_limits`，与全局预算/槽位一起在SQLite派发事务中检查；不是每角色各自一份全局预算。已有任务不靠改配置增改额度。普通执行器不设置此可选项时行为保持兼容。
@@ -202,7 +202,7 @@ JavaScript宿主加载任务内冻结的 `harness/research-host.cjs`，调用 `c
 阶段控制由实际宿主/主协调者负责：先确认相关代理真正停止、调用已回执，再读取 `skill/phase.json` 的当前字节哈希，执行：
 
 ```text
-python scripts/research_cooperative.py phase --workspace 任务绝对路径 --expected-phase-sha256 实际哈希 --status research --active critic --stage coverage-review
+python scripts/tools/research_cooperative.py phase --workspace 任务绝对路径 --expected-phase-sha256 实际哈希 --status research --active critic --stage coverage-review
 ```
 
 该命令拒绝在途/uncertain动作，按旧phase哈希提交新角色许可，保留旧字节；`review/stopped`阶段不带active。它不会取消代理，也不在文件与SQLite间提供全局原子暂停，不能用phase文件代替真实工作者停止确认。模型创建、隔离方式及真实工具调用需用环境支持的机制完成；保存实际启动参数和返回身份，并区分操作方记录与提供者的独立运行证明。

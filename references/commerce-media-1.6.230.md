@@ -14,5 +14,5 @@
 ## 用法
 
 ```text
-python scripts/research_media_discovery_enforce.py --receipts-dir <receipt-dir> --output-dir <out> --proxy http://127.0.0.1:7890 --max-items 4
+python scripts/adapters/misc/research_media_discovery_enforce.py --receipts-dir <receipt-dir> --output-dir <out> --proxy http://127.0.0.1:7890 --max-items 4
 ```

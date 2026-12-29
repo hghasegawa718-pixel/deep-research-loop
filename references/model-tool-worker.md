@@ -4,7 +4,7 @@
 
 ## 准备一次研究
 
-把当前完整技能复制到任务目录的 `frozen-skill/`，保留源码哈希。将 [模板](../assets/serial-tool-worker/) 的 `host.py` 复制到任务 `skill/host.py`，另两个 cjs 复制到任务 `task-host/`。模板中的 runtime 指向该任务的 `frozen-skill/scripts/research_runtime.py`，不要指向正在变化的全局技能。初始化 `skill/runtime.sqlite`，使用真实问题、任务自己的缺口与能力 `web/local_read`。
+把当前完整技能复制到任务目录的 `frozen-skill/`，保留源码哈希。将 [模板](../assets/serial-tool-worker/) 的 `host.py` 复制到任务 `skill/host.py`，另两个 cjs 复制到任务 `task-host/`。模板中的 runtime 指向该任务的 `frozen-skill/scripts/runtime/research_runtime.py`，不要指向正在变化的全局技能。初始化 `skill/runtime.sqlite`，使用真实问题、任务自己的缺口与能力 `web/local_read`。
 
 按研究合同初始化 `skill/budget.json` 的 `web_limit/web_used/web_suboperations`；需要另外限制语义本地重读时保存相应 limit/used。模板只维护 web 预约计数，不宣称计入所有网络事务、时间、其他工具或费用。本地读取仍走冻结 runtime 的实际回执并单独累计。预算失败校准会保守计入已预约但可能未调用的动作。
 

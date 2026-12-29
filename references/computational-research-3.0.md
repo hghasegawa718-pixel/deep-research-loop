@@ -2,8 +2,8 @@
 
 本参考文档说明如何在深度研究中使用 3.0.0 新增的两个零依赖计算研究脚本：
 
-1. `scripts/research_comment_analytics.py`：全量评论定量分析与无偏分层抽样流水线。
-2. `scripts/research_calc_sandbox.py`：可复现公式测算与单变量龙卷风（Tornado）敏感性沙盒。
+1. `scripts/engine/research_comment_analytics.py`：全量评论定量分析与无偏分层抽样流水线。
+2. `scripts/engine/research_calc_sandbox.py`：可复现公式测算与单变量龙卷风（Tornado）敏感性沙盒。
 
 两者均为 Python 3.10+ 标准库实现（零第三方依赖、纯 Python 生成 SVG 图表、Windows UTF-8 安全），可直接对接 `research_authorized_browser.py` 与 `research_official_api.py` 的输出。
 
@@ -28,7 +28,7 @@
 ### 用法示例
 
 ```bash
-python scripts/research_comment_analytics.py \
+python scripts/engine/research_comment_analytics.py \
   --input evidence/youtube/comments.jsonl \
   --output-dir analysis/youtube_quant \
   --sample-size 30 \
@@ -59,7 +59,7 @@ python scripts/research_comment_analytics.py \
 ### 用法示例
 
 ```bash
-python scripts/research_calc_sandbox.py \
+python scripts/engine/research_calc_sandbox.py \
   --spec analysis/market_sizing/calc-spec.json \
   --output-dir analysis/market_sizing/out
 ```

@@ -2,7 +2,7 @@
 
 `parse_tumblr_visible_context(db, run_id, question_sha256, prompt_id, visible_json)` parses a string containing one `visible-tumblr-conversation-v1` object. Each call reloads and checks the current research consent in a database within the configured workspace, bound to the exact run, question hash, prompt, and selected Tumblr platform. Parsing uses no HTTP journal reservation, network request, browser access, or supplied local file path.
 
-The JSON string is limited to 2,000,000 UTF-8 bytes. It contains these fields; the [parser](../scripts/research_visible_tumblr.py) validates the precise contract:
+The JSON string is limited to 2,000,000 UTF-8 bytes. It contains these fields; the [parser](../scripts/adapters/tumblr/research_visible_tumblr.py) validates the precise contract:
 
 | Field | Meaning and constraints |
 | --- | --- |

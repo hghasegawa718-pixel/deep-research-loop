@@ -1,6 +1,6 @@
 # 1.6.286 YouTube 回复层级复核
 
-健康记录里"回复从 info.json 摊平，不保留父子层级"只适用于 yt-dlp `info.json` 路线。`scripts/research_youtube_comments_api.py` 的 Innertube 路线本来就保留 `parent_id` 和 `depth`，本版用实测回执固化这个事实。
+健康记录里"回复从 info.json 摊平，不保留父子层级"只适用于 yt-dlp `info.json` 路线。`scripts/adapters/youtube/research_youtube_comments_api.py` 的 Innertube 路线本来就保留 `parent_id` 和 `depth`，本版用实测回执固化这个事实。
 
 ## 实测
 

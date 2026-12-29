@@ -1,6 +1,6 @@
 # 贴吧可见导出契约
 
-`parse_visible_social_context(db, run_id, question_sha256, prompt_id, visible_json)`按固定schema选择贴吧，每次重读配置workspace内研究数据库，核验完整本轮绑定和已选`tieba`平台。工具不写研究数据库，也不占HTTP journal；仅解析传入文字，`new_transport_attempts:0`。此契约用于调用者主动提供的正常可见文本，不接受URL抓取、文件路径、cookie、浏览器资料或原始网络响应。传入dict或不超过2MB的UTF-8 JSON字符串；最多100个comment行，单正文最多200000字符。结构文件为 [Tieba JSON schema](tieba-visible-input-schema.json)；跨字段关系由[纯parser](../scripts/research_visible_tieba.py)检查。MCP交入原始JSON字符串，重复key会拒绝；直接传dict时调用方不能恢复已被上游丢弃的重复key。
+`parse_visible_social_context(db, run_id, question_sha256, prompt_id, visible_json)`按固定schema选择贴吧，每次重读配置workspace内研究数据库，核验完整本轮绑定和已选`tieba`平台。工具不写研究数据库，也不占HTTP journal；仅解析传入文字，`new_transport_attempts:0`。此契约用于调用者主动提供的正常可见文本，不接受URL抓取、文件路径、cookie、浏览器资料或原始网络响应。传入dict或不超过2MB的UTF-8 JSON字符串；最多100个comment行，单正文最多200000字符。结构文件为 [Tieba JSON schema](tieba-visible-input-schema.json)；跨字段关系由[纯parser](../scripts/adapters/baidu/research_visible_tieba.py)检查。MCP交入原始JSON字符串，重复key会拒绝；直接传dict时调用方不能恢复已被上游丢弃的重复key。
 
 | 层级 | 字段 | 含义／校验 |
 | --- | --- | --- |

@@ -14,5 +14,5 @@ Nitter XML 回执里仍保留公开 `pbs.twimg.com` 图片和 `video.twimg.com` 
 ## 用法
 
 ```text
-python scripts/research_media_discovery_enforce.py --receipts-dir <receipt-dir> --output-dir <out> --proxy http://127.0.0.1:7890 --max-items 5
+python scripts/adapters/misc/research_media_discovery_enforce.py --receipts-dir <receipt-dir> --output-dir <out> --proxy http://127.0.0.1:7890 --max-items 5
 ```

@@ -4,7 +4,7 @@
 
 ## 路线
 
-`scripts/research_douyin_child_replies_sfkj.py`：
+`scripts/adapters/douyin/research_douyin_child_replies_sfkj.py`：
 
 1. 用插件已有的匿名 token 生成器为本次请求生成 `msToken`、`verifyFp`、`fp`（本地合成，不读取用户 Cookie/令牌/profile，不轮换身份）。
 2. 一次 GET 请求公开签名服务 `https://api.sfkj.eu.cc/api/abgous`，参数为 `url_search_params`、`user_agent`、`type=reply`；服务公开说明限流 20 次/10 分钟。适配器零自动重试。
@@ -12,7 +12,7 @@
 4. 原始签名回执、浏览器回执和投影结果分别保存；结果中的 `msToken`、`verifyFp`、`fp`、`a_bogus` 一律写成 `<REDACTED>`。
 
 ```text
-python scripts/research_douyin_child_replies_sfkj.py --video-id <id> --comment-id <cid> --output-dir <receipt-dir>
+python scripts/adapters/douyin/research_douyin_child_replies_sfkj.py --video-id <id> --comment-id <cid> --output-dir <receipt-dir>
 ```
 
 ## 实测

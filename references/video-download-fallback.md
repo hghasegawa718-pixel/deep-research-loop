@@ -19,44 +19,44 @@ B站和 YouTube 支持 yt-dlp 搜索选择器；TikTok 与抖音用于已知公�
 先用 B站搜索找回候选：
 
 ```text
-python scripts/research_video_ytdlp.py --search-query "充电宝 乘机" --platform bilibili --limit 5 --output-dir task/video-search
+python scripts/runtime/research_video_ytdlp.py --search-query "充电宝 乘机" --platform bilibili --limit 5 --output-dir task/video-search
 ```
 
 YouTube 搜索回退：
 
 ```text
-python scripts/research_video_ytdlp.py --search-query "power bank airplane rules" --platform youtube --limit 5 --output-dir task/video-search
+python scripts/runtime/research_video_ytdlp.py --search-query "power bank airplane rules" --platform youtube --limit 5 --output-dir task/video-search
 ```
 
 读取一个明确视频，下载不超过 720p 的媒体并尝试中英文字幕：
 
 ```text
-python scripts/research_video_ytdlp.py --url "https://www.bilibili.com/video/BV..." --output-dir task/video-01 --mode auto --quality 720 --max-filesize 500M
+python scripts/runtime/research_video_ytdlp.py --url "https://www.bilibili.com/video/BV..." --output-dir task/video-01 --mode auto --quality 720 --max-filesize 500M
 ```
 
 TikTok 或抖音公开视频 URL 使用相同入口：
 
 ```text
-python scripts/research_video_ytdlp.py --url "https://www.tiktok.com/@user/video/..." --output-dir task/tiktok-01 --mode metadata
-python scripts/research_video_ytdlp.py --url "https://www.douyin.com/video/..." --output-dir task/douyin-01 --mode video --quality 720
+python scripts/runtime/research_video_ytdlp.py --url "https://www.tiktok.com/@user/video/..." --output-dir task/tiktok-01 --mode metadata
+python scripts/runtime/research_video_ytdlp.py --url "https://www.douyin.com/video/..." --output-dir task/douyin-01 --mode video --quality 720
 ```
 
 只取相关片段：
 
 ```text
-python scripts/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-01-segment --mode video --quality 480 --section-start 60 --section-end 180 --max-filesize 200M
+python scripts/runtime/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-01-segment --mode video --quality 480 --section-start 60 --section-end 180 --max-filesize 200M
 ```
 
 显式走用户已开启的本机代理：
 
 ```text
-python scripts/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-01-proxy --mode metadata --proxy "http://127.0.0.1:7890"
+python scripts/runtime/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-01-proxy --mode metadata --proxy "http://127.0.0.1:7890"
 ```
 
 只读取一个 YouTube 视频的有界顶层热门评论样本：
 
 ```text
-python scripts/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-comments --mode comments --comment-limit 50
+python scripts/runtime/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=..." --output-dir task/video-comments --mode comments --comment-limit 50
 ```
 
 `yt-dlp`、ffmpeg 和 ffprobe 的发现只证明本地工具状态。脚本输出目录中的 `ytdlp-result.json` 记录每次调用的返回码、受限类别、实际文件、字节数、SHA-256、info JSON 摘要、代理端点和可用的 ffprobe 流信息。命令日志与 info JSON 在落盘前去掉 URL 查询参数、片段、认证头和 Cookie 类字段；这不会改变媒体文件或字幕文件。

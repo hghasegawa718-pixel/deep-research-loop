@@ -99,7 +99,7 @@
 
 ## 首稿实测与下一次改进
 
-本地文件交接可用 `scripts/research_writing_packet.py --spec packet-spec.json --output prompt.txt`，将当前合同、章节职责、材料单元、事实库、完整原稿及实际样文各装入一次，并冻结文件与文本指纹。`mode` 为 `whole-draft-edit` 或 `source-driven`，`reference_mode` 为 `full`、`structure-map` 或 `none`；可用 `contract_position: last` 把最终成稿合同放到完整资料之后，默认是 `first`。长原稿带有待删的编辑旁批时，可实测末置合同，比较是否仍被照抄，保留真实回稿。其余字段为相对配置文件的 `contract`、`outline`、`materials`、`units`、可选 `ledger`、`manuscript`、`reference` 文件路径。材料单元用 JSON 列表，包含 `id/source_id/context/content/destination`，可附实际原文及定位。使用 `ledger` 时核对来源ID；脚本拒绝缺失全文、重复单元和覆盖旧输出。它只组装明确选定的材料，不判断材料是否获准外传，也不发送请求或检验文风。研究者先核对交出范围，再核实外部界面的实际输入。
+本地文件交接可用 `scripts/adapters/misc/research_writing_packet.py --spec packet-spec.json --output prompt.txt`，将当前合同、章节职责、材料单元、事实库、完整原稿及实际样文各装入一次，并冻结文件与文本指纹。`mode` 为 `whole-draft-edit` 或 `source-driven`，`reference_mode` 为 `full`、`structure-map` 或 `none`；可用 `contract_position: last` 把最终成稿合同放到完整资料之后，默认是 `first`。长原稿带有待删的编辑旁批时，可实测末置合同，比较是否仍被照抄，保留真实回稿。其余字段为相对配置文件的 `contract`、`outline`、`materials`、`units`、可选 `ledger`、`manuscript`、`reference` 文件路径。材料单元用 JSON 列表，包含 `id/source_id/context/content/destination`，可附实际原文及定位。使用 `ledger` 时核对来源ID；脚本拒绝缺失全文、重复单元和覆盖旧输出。它只组装明确选定的材料，不判断材料是否获准外传，也不发送请求或检验文风。研究者先核对交出范围，再核实外部界面的实际输入。
 
 冻结首轮输入及其哈希，核实实际完整接收。原样保存首个完整公开回复，后续修改另存。分别记录章节职责是否完成、关键材料是否保留、解释链和对象归属、中文可读性、引用语义与正文链接数。开头单独检查能否直接复述答案；重复按“同一材料、同一用途、没有新增信息”判断，不凭相同词语判定。案例按材料单元复核，来源编号齐全仍须读实际段落。按具体缺陷调整下一版Prompt，区分新增研究材料、工具/模型变化和单纯指令变化。
 
@@ -116,8 +116,8 @@
 长参考表占据外部输出篇幅时，可在合同中明确作者首轮交付完整正文及稳定S-ID，由执行器在该次实际正文后生成引用表；这仍保留首轮原文，并分别记录生成与合成。实际已核验的URL来自台账，正文引用不齐时先找回遗漏的解释、反例或案例，不能用补参考表掩盖正文缺失。
 
 ```text
-python scripts/research_delivery_coverage.py --ledger research-state.json --manuscript first-response-body.md --assemble-references article.md
-python scripts/research_delivery_coverage.py --ledger research-state.json --manuscript article.md --references-only --require-reference-use
+python scripts/adapters/misc/research_delivery_coverage.py --ledger research-state.json --manuscript first-response-body.md --assemble-references article.md
+python scripts/adapters/misc/research_delivery_coverage.py --ledger research-state.json --manuscript article.md --references-only --require-reference-use
 ```
 
 合成只追加正文实际引用的条目，原正文保持不动；已有参考区、未知/纯数字编号、未映射的字母编号（如误用材料单元ID）、非HTTP来源或不同输出文件冲突时拒绝合成。它不判断引用支持或文风。回读首稿和合稿，特别检查算例是否被写成决策门槛、认证是否被写成普遍优势、必要反例是否丢失、样文是否带入未核验建议。

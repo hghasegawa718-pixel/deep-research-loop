@@ -14,17 +14,17 @@
   2. 置信区间（`high_80_95` | `medium_55_75` | `low_disputed_lt50`）；
   3. 明确的**证伪触发器（Falsification Trigger）**——写明出现何种可观测证据时会推翻当前结论。
 
-### CLI 示例：`scripts/research_ach.py`
+### CLI 示例：`scripts/engine/research_ach.py`
 
 ```bash
-python scripts/research_ach.py init --question "某技术路线2025年市占率下滑的主因？" --out ach.json
-python scripts/research_ach.py add-hypothesis --file ach.json --id H1 --text "成本过高导致流失" --prior 0.5
-python scripts/research_ach.py add-hypothesis --file ach.json --id H2 --text "供应链产能受限" --prior 0.5
-python scripts/research_ach.py add-evidence --file ach.json --id E1 --source-id S001 --text "2025年报产能利用率98%" --tier T1_primary_measurement --origin-family company_filing --measurement-family financial_audit
-python scripts/research_ach.py score --file ach.json --evidence E1 --hypothesis H1 --rating strongly_inconsistent --note "产能满载不支持需求不足"
-python scripts/research_ach.py score --file ach.json --evidence E1 --hypothesis H2 --rating consistent
-python scripts/research_ach.py calibrate --file ach.json --hypothesis H2 --tier T1_primary_measurement --confidence-band high_80_95 --falsification "若2026Q1产能利用率低于70%且库存上升，则推翻H2"
-python scripts/research_ach.py evaluate --file ach.json --out-md ach-matrix.md
+python scripts/engine/research_ach.py init --question "某技术路线2025年市占率下滑的主因？" --out ach.json
+python scripts/engine/research_ach.py add-hypothesis --file ach.json --id H1 --text "成本过高导致流失" --prior 0.5
+python scripts/engine/research_ach.py add-hypothesis --file ach.json --id H2 --text "供应链产能受限" --prior 0.5
+python scripts/engine/research_ach.py add-evidence --file ach.json --id E1 --source-id S001 --text "2025年报产能利用率98%" --tier T1_primary_measurement --origin-family company_filing --measurement-family financial_audit
+python scripts/engine/research_ach.py score --file ach.json --evidence E1 --hypothesis H1 --rating strongly_inconsistent --note "产能满载不支持需求不足"
+python scripts/engine/research_ach.py score --file ach.json --evidence E1 --hypothesis H2 --rating consistent
+python scripts/engine/research_ach.py calibrate --file ach.json --hypothesis H2 --tier T1_primary_measurement --confidence-band high_80_95 --falsification "若2026Q1产能利用率低于70%且库存上升，则推翻H2"
+python scripts/engine/research_ach.py evaluate --file ach.json --out-md ach-matrix.md
 ```
 
 ---
@@ -39,7 +39,7 @@ DRL 的最终交付是 `research_manuscript.py` 装配的完整长文，不是 p
 
 ## 2. 交付前句级 Grounding、引用漂移与 7 元组口径审计
 
-`scripts/research_grounding_audit.py` 在正式交付前对文稿正文（自动剥离代码块与参考文献节）执行逐句扫描（保留 `3.14` 等小数与 `e.g.`/`Dr.` 等缩写，不误切句）：
+`scripts/engine/research_grounding_audit.py` 在正式交付前对文稿正文（自动剥离代码块与参考文献节）执行逐句扫描（保留 `3.14` 等小数与 `e.g.`/`Dr.` 等缩写，不误切句）：
 
 1. **`uncited_high_risk`**：包含数字/百分比/年份/因果或绝对措辞（如“导致/证明/首次/唯一/显著/causes/proves/only”）却没有任何 `[Sxxx]` 引用的高风险句子。
 2. **`dangling_citations`**：引用了 `research-state.json` 中不存在的 `[Sxxx]`。
@@ -60,10 +60,10 @@ DRL 的最终交付是 `research_manuscript.py` 装配的完整长文，不是 p
 3. **新一轮调查（强制）**：每轮审计后回原URL/包/API/存档/计算补证或撤回错误，更新报告 `rN→rN+1`、packet、原件/哈希；只改措辞/只让原审查员快速追认不算。
 4. **新一轮红队（新文件/新回执）**：`red-team-audit-r{N+1}.json` 不覆盖旧审计，优先新红队实例；继续循环直到最终 pass 无可挑剔。未过闸只能标 `red_team_pending`/`blocked`，主代理不能自签通过。
 
-### CLI 示例：`scripts/research_grounding_audit.py`
+### CLI 示例：`scripts/engine/research_grounding_audit.py`
 
 ```bash
-python scripts/research_grounding_audit.py audit \
+python scripts/engine/research_grounding_audit.py audit \
   --manuscript report.md \
   --state research-state.json \
   --calibers calibers.json \
@@ -87,12 +87,12 @@ python scripts/research_grounding_audit.py audit \
 - 新增与已消解的反证；
 - 关键问题（`critical=true`）的未闭环与已回答进展，并支持 `--out-md` 输出中文演进对比报告。
 
-### CLI 示例：`scripts/research_info_gain.py`
+### CLI 示例：`scripts/engine/research_info_gain.py`
 
 ```bash
 # 检查边际信息增益与是否空转
-python scripts/research_info_gain.py gain --state research-state.json --window 2
+python scripts/engine/research_info_gain.py gain --state research-state.json --window 2
 
 # 跨时间快照对比并生成中文 Diff 报告
-python scripts/research_info_gain.py diff --old state-v1.json --new state-v2.json --out-md living-diff.md
+python scripts/engine/research_info_gain.py diff --old state-v1.json --new state-v2.json --out-md living-diff.md
 ```

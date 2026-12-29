@@ -12,7 +12,7 @@
 | `assets/cache/` / `.git*` / `.pytest_cache/` / `__pycache__/` / `*.pyc` / `*.bak*` | 本地缓存与开发残留 | ❌ | ❌ |
 
 DRL 精简档不含 `.venv`（DRL 本身没有随包 venv；它复用 AWR 的环境或系统 Python）。
-若需要重装浏览器运行时，可运行 `scripts/research_agent_reach_setup.py`。
+若需要重装浏览器运行时，可运行 `scripts/access/research_agent_reach_setup.py`。
 
 ## 2026-12-20~21 侦探模式新增与文档整理
 

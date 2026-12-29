@@ -56,7 +56,7 @@
 仍使用稳定 `[S001]` 编号的 Markdown 整稿，可运行：
 
 ```text
-python scripts/research_delivery_coverage.py --ledger research-state.json --manuscript article.md --references-only --require-reference-use
+python scripts/adapters/misc/research_delivery_coverage.py --ledger research-state.json --manuscript article.md --references-only --require-reference-use
 ```
 
 它列出正文缺条目、文后空挂条目及正文来源对应的去锚点HTTP链接数；任务确有数量门槛时加 `--min-used-urls` 和本轮约定的最小值。纯数字编号先提供稳定映射，纯文本回稿先核对实际参考区并保留Markdown结构。该检查仅核对出现位置和链接，引用语义仍逐项审阅；补一个无关编号不会补回丢失的材料。多章重组另用同一脚本原有的 `--dispositions` 检查重要主张的实际段落或排除理由。

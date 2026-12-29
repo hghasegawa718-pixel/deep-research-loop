@@ -2,7 +2,7 @@
 
 Reddit 自身 JSON 与 yt-dlp 当前都要求账号认证；本轮在代理出口下实测，yt-dlp 对 `v.redd.it` 和帖子页都返回 `Account authentication is required`，`www.reddit.com`、`old.reddit.com`、`api.reddit.com` 的公开 JSON 返回 403。这些拒绝回执只保留状态，不伪造成功。
 
-可突破点是 Arctic Shift 公开帖子归档：`/api/posts/ids?ids=<post_id>` 保留帖子的 `media.reddit_video` 字段，包括 `fallback_url`、`dash_url`、时长、分辨率和是否有音轨。`v.redd.it/<media_id>` 可先用 `/api/posts/search?url=<encoded>&limit=10` 反查帖子 ID。`scripts/research_reddit_video_media.py` 只用这些匿名元数据定位媒体，然后直接下载 `v.redd.it` 的 MP4 与 DASH 音轨，交给 `research_media_full_read.py` 抽帧、contact sheet、AAC、本地 ASR 和元数据。
+可突破点是 Arctic Shift 公开帖子归档：`/api/posts/ids?ids=<post_id>` 保留帖子的 `media.reddit_video` 字段，包括 `fallback_url`、`dash_url`、时长、分辨率和是否有音轨。`v.redd.it/<media_id>` 可先用 `/api/posts/search?url=<encoded>&limit=10` 反查帖子 ID。`scripts/adapters/reddit/research_reddit_video_media.py` 只用这些匿名元数据定位媒体，然后直接下载 `v.redd.it` 的 MP4 与 DASH 音轨，交给 `research_media_full_read.py` 抽帧、contact sheet、AAC、本地 ASR 和元数据。
 
 ## 本轮实测
 
@@ -28,7 +28,7 @@ Reddit 自身 JSON 与 yt-dlp 当前都要求账号认证；本轮在代理出�
 ## 用法
 
 ```text
-python scripts/research_reddit_video_media.py --url <post-url-or-v.redd.it-url> --output-dir <dir> --proxy http://127.0.0.1:7890 --frame-count 9 --asr-seconds 31
+python scripts/adapters/reddit/research_reddit_video_media.py --url <post-url-or-v.redd.it-url> --output-dir <dir> --proxy http://127.0.0.1:7890 --frame-count 9 --asr-seconds 31
 ```
 
 默认只下载一个公开媒体样本；更大的账号或子版块覆盖仍须由相应 Reddit 回执工具完成，且仍为有界窗口。

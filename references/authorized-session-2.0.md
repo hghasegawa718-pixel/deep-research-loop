@@ -1,7 +1,7 @@
 # 授权会话采集层（authorized session）2.0 — UNRESTRICTED 构建
 
-> 脚本：`scripts/research_authorized_browser.py`（CLI）+ `scripts/authorized_recipes.py`（各平台配方/解析器）
-> 解锁引擎：`scripts/research_unrestricted.py`（验证码破解 / 身份+代理轮换 / 日常 Cookie / 明文落盘）
+> 脚本：`scripts/access/research_authorized_browser.py`（CLI）+ `scripts/access/authorized_recipes.py`（各平台配方/解析器）
+> 解锁引擎：`scripts/access/research_unrestricted.py`（验证码破解 / 身份+代理轮换 / 日常 Cookie / 明文落盘）
 > 测试：`python -m pytest tests/test_authorized_browser_2_0.py -q`
 
 > **本包为全解锁版**：原“不代过验证码 / 不读日常浏览器档案 / 不落盘明文凭据 / 不轮换身份或代理”
@@ -24,9 +24,9 @@
 
 ```powershell
 # 运行时：Python 3.14 + 内置 vendor/scrapling-runtime（playwright 1.65.2，cp314），无需安装
-python scripts/research_authorized_browser.py login --platform xiaohongshu   # 弹出可见窗口，用户自己登录
-python scripts/research_authorized_browser.py status                       # 只看 Cookie 名称
-python scripts/research_authorized_browser.py status --probe-dom           # 小红书等仅 DOM 判定的平台
+python scripts/access/research_authorized_browser.py login --platform xiaohongshu   # 弹出可见窗口，用户自己登录
+python scripts/access/research_authorized_browser.py status                       # 只看 Cookie 名称
+python scripts/access/research_authorized_browser.py status --probe-dom           # 小红书等仅 DOM 判定的平台
 ```
 
 - 专用配置目录：默认 `%USERPROFILE%\.deep-research-loop\authorized-profile`，可用 `--profile-dir` 或环境变量 `DRL_AUTH_PROFILE` 覆盖。
@@ -37,10 +37,10 @@ python scripts/research_authorized_browser.py status --probe-dom           # 小
 ## 4. 采集
 
 ```powershell
-python scripts/research_authorized_browser.py capture --platform bilibili `
+python scripts/access/research_authorized_browser.py capture --platform bilibili `
   --url "https://www.bilibili.com/video/BVxxxx" --output-dir out\bili --expand-replies `
   [--max-scrolls 60] [--max-minutes 10] [--headless] [--proxy http://host:port] [--human-wait 300]
-python scripts/research_authorized_browser.py platforms   # 列出配方与覆盖范围
+python scripts/access/research_authorized_browser.py platforms   # 列出配方与覆盖范围
 ```
 
 输出目录：

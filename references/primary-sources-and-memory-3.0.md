@@ -17,7 +17,7 @@
 
 ### 命令示例
 ```bash
-python scripts/research_citation_snowball.py \
+python scripts/engine/research_citation_snowball.py \
   --id "10.1038/nature14539" \
   --output-dir ./evidence/snowball-dl \
   --max-backward 20 \
@@ -34,7 +34,7 @@ python scripts/research_citation_snowball.py \
 ### 2.1 SEC EDGAR 财报与 XBRL 时间序列 (`sec-filings`)
 自动完成 `Ticker -> CIK10 -> submissions + companyfacts`，提取核心 US-GAAP 指标（营收、净利润、研发费用、营业利润、现金及等价物、总资产）的年度与季度时间序列，并生成直达 SEC 文档链接。
 ```bash
-python scripts/research_primary_sources.py sec-filings \
+python scripts/engine/research_primary_sources.py sec-filings \
   --ticker AAPL \
   --forms 10-K,10-Q,8-K \
   --limit 15 \
@@ -44,7 +44,7 @@ python scripts/research_primary_sources.py sec-filings \
 ### 2.2 GitHub 仓库考古 (`github-archaeology`)
 拉取仓库元数据、最近 Releases、最近 Commits，并可选按 `--query` 检索相关 Issue/PR；遇到匿名 HTTP 403/429 速率限制时优雅中止且不陷入重试循环。
 ```bash
-python scripts/research_primary_sources.py github-archaeology \
+python scripts/engine/research_primary_sources.py github-archaeology \
   --repo owner/repo \
   --query "regression" \
   --limit 15 \
@@ -54,7 +54,7 @@ python scripts/research_primary_sources.py github-archaeology \
 ### 2.3 世界银行宏观指标 (`worldbank`)
 调用 World Bank v2 API 拉取多国多年份指标，自动计算同比变化（YoY%）并输出 Markdown 对比表。
 ```bash
-python scripts/research_primary_sources.py worldbank \
+python scripts/engine/research_primary_sources.py worldbank \
   --indicator NY.GDP.MKTP.CD \
   --countries CHN,USA \
   --years 2015:2025 \
@@ -64,7 +64,7 @@ python scripts/research_primary_sources.py worldbank \
 ### 2.4 条款/段落级文本比对 (`text-diff`)
 适用于法规修订、服务条款（ToS）变更、白皮书版本对比。自动剥离 HTML（忽略 `<script>`/`<style>`）、按逻辑段落切分，使用 `difflib.SequenceMatcher` 精确列出新增、删除与修改条款，并对双份原始输入保留 SHA-256。
 ```bash
-python scripts/research_primary_sources.py text-diff \
+python scripts/engine/research_primary_sources.py text-diff \
   --old ./tos_v1.html \
   --new ./tos_v2.html \
   --output-dir ./evidence/tos-diff
@@ -91,20 +91,20 @@ python scripts/research_primary_sources.py text-diff \
 ### 常用命令
 ```bash
 # 初始化数据库
-python scripts/research_source_memory.py init
+python scripts/engine/research_source_memory.py init
 
 # 记录/更新信源信誉
-python scripts/research_source_memory.py upsert-source \
+python scripts/engine/research_source_memory.py upsert-source \
   --domain-or-org sec.gov \
   --tier primary_official \
   --category finance \
   --notes "US SEC EDGAR official filings"
 
 # 查询信源信誉
-python scripts/research_source_memory.py lookup --query finance
+python scripts/engine/research_source_memory.py lookup --query finance
 
 # 记录跨语种术语
-python scripts/research_source_memory.py add-term \
+python scripts/engine/research_source_memory.py add-term \
   --domain finance \
   --term-zh 研发费用 \
   --term-en ResearchAndDevelopmentExpense \
@@ -112,17 +112,17 @@ python scripts/research_source_memory.py add-term \
   --local-lang ja
 
 # 检索术语
-python scripts/research_source_memory.py search-terms --query 研发
+python scripts/engine/research_source_memory.py search-terms --query 研发
 
 # 注册权威一手数据库
-python scripts/research_source_memory.py add-db \
+python scripts/engine/research_source_memory.py add-db \
   --domain finance \
   --name "SEC EDGAR CompanyFacts API" \
   --url "https://data.sec.gov/api/xbrl/companyfacts/" \
   --access-mode public_api
 
 # 导出新任务领域简报（Markdown 或 JSON）
-python scripts/research_source_memory.py brief \
+python scripts/engine/research_source_memory.py brief \
   --domain finance \
   --format md \
   --output ./evidence/finance-brief.md

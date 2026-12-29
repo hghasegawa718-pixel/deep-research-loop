@@ -4,13 +4,13 @@
 
 ## 适配器
 
-`scripts/research_x_xcrap.py` 一次只发一个请求，保存原始字节 `api-response.json`，另外写 `x-xcrap-<mode>-result.json`：
+`scripts/adapters/x/research_x_xcrap.py` 一次只发一个请求，保存原始字节 `api-response.json`，另外写 `x-xcrap-<mode>-result.json`：
 
 ```text
-python scripts/research_x_xcrap.py --mode search --query "人工智能" --output-dir <receipt-dir>
-python scripts/research_x_xcrap.py --mode replies --url https://x.com/NASA/status/<id> --output-dir <receipt-dir>
-python scripts/research_x_xcrap.py --mode user_tweets --handle NASA --output-dir <receipt-dir>
-python scripts/research_x_xcrap.py --mode thread --url https://x.com/NASA/status/<id> --output-dir <receipt-dir>
+python scripts/adapters/x/research_x_xcrap.py --mode search --query "人工智能" --output-dir <receipt-dir>
+python scripts/adapters/x/research_x_xcrap.py --mode replies --url https://x.com/NASA/status/<id> --output-dir <receipt-dir>
+python scripts/adapters/x/research_x_xcrap.py --mode user_tweets --handle NASA --output-dir <receipt-dir>
+python scripts/adapters/x/research_x_xcrap.py --mode thread --url https://x.com/NASA/status/<id> --output-dir <receipt-dir>
 ```
 
 模式：`search`（q、feed、since/until、cursor）、`replies`（url、sort）、`tweet`、`thread`（max_tweets）、`user_tweets`（handle、count）。接口限制写在公开 OpenAPI 中：search 10 次/15 分钟，replies、thread、user_tweets 各 15 次/分钟，media/download 20 次/分钟。适配器零自动重试；遇到限流停止并记录。

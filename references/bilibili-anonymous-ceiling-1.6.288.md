@@ -19,7 +19,7 @@
 
 ## 弹幕：新增无浏览器直读适配器
 
-`scripts/research_bilibili_danmaku_direct_segments.py` 直接请求公开的 `x/v2/dm/web/seg.so`，逐段读取 protobuf 原文，按消息字节哈希去重，并把每段原文件与 SHA-256 留在回执目录。它不需要浏览器、不读任何 Cookie/令牌，也不使用持久化 profile；遇到 JSON 错误（如 `-352`）会明确记下接口码并停止，不把风控响应当成空弹幕段。
+`scripts/adapters/bilibili/research_bilibili_danmaku_direct_segments.py` 直接请求公开的 `x/v2/dm/web/seg.so`，逐段读取 protobuf 原文，按消息字节哈希去重，并把每段原文件与 SHA-256 留在回执目录。它不需要浏览器、不读任何 Cookie/令牌，也不使用持久化 profile；遇到 JSON 错误（如 `-352`）会明确记下接口码并停止，不把风控响应当成空弹幕段。
 
 与既有 `research_bilibili_all_layers.py` 的关系：后者用浏览器页面上下文读分段并合并 XML、BAS、互动命令；新适配器是无浏览器的独立复核入口，用于浏览器不可用或需要逐段原文字节的场景。两者都保持 `complete=false`，`stat.danmaku` 只作提示数。
 

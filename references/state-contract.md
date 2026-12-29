@@ -14,7 +14,7 @@
 }
 ```
 
-用 `python scripts/research_ledger.py init --question "问题" --out research-state.json` 建空状态；已有文件不会覆盖。
+用 `python scripts/tools/research_ledger.py init --question "问题" --out research-state.json` 建空状态；已有文件不会覆盖。
 
 保存时机：开始调查时建最小状态；核心证据、结论或路线改变后及时更新，再执行下一批动作。细节可以渐进补齐；长任务不能直到成稿才一次性重建轨迹。事后整理的日志应明确标为任务侧复盘，不冒充实时原始调用记录。
 
@@ -25,7 +25,7 @@
 有Python和文件工具时，可把合并后的提议稿另存，用以下工具提交已有状态：
 
 ```text
-python scripts/research_state.py research-state.json proposed-state.json --expected-sha256 <本次读取原文件的SHA256>
+python scripts/tools/research_state.py research-state.json proposed-state.json --expected-sha256 <本次读取原文件的SHA256>
 ```
 
 它校验当前字节哈希和已有记录ID、保存旧字节快照，再替换并核对写后字节。拒绝时重读并协调，不直接绕开覆盖或自动删锁。它只保护采用该工具的协作写入，不验证证据语义或所有并发/崩溃情形。没有该能力时，采用当前文档可用的版本记录和小范围追加，并明确续接边界。

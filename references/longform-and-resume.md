@@ -23,15 +23,15 @@
 
 检索阶段就建立文章计划，为合稿与复核保留预算。每章开始前读取同一份“原问题、总论点、术语与口径、已核验主张/来源、未决问题、本章职责、前章末段”。稳定来源 ID 用 `[S001]` 等标记，全文合成时再统一编号。章节草稿只承担写作职责，不能登记成新的外部证据。
 
-有代码工具时使用 `scripts/research_manuscript.py` 建立计划、提交真实章节文件、续接与合成。它保存章节版本和哈希，从台账来源登记表生成引用，检查缺章、引用缺失、文件变化、正文计数与重复章节；输出一个真实完整文稿和同版本清单。实际命令以 `--help` 为准。
+有代码工具时使用 `scripts/tools/research_manuscript.py` 建立计划、提交真实章节文件、续接与合成。它保存章节版本和哈希，从台账来源登记表生成引用，检查缺章、引用缺失、文件变化、正文计数与重复章节；输出一个真实完整文稿和同版本清单。实际命令以 `--help` 为准。
 
 ```text
-python -B scripts/research_manuscript.py --dir manuscript init --question "与台账一致的原问题" --title "文章标题" --ledger research-state.json --language zh
-python -B scripts/research_manuscript.py --dir manuscript commit opening --file opening.md --source-ids S001 --claim-ids C001
-python -B scripts/research_manuscript.py --dir manuscript status
-python -B scripts/research_manuscript.py --dir manuscript assemble
-python -B scripts/research_manuscript.py --dir manuscript proofread --review-file final-proofread.json
-python -B scripts/research_manuscript.py --dir manuscript check
+python -B scripts/tools/research_manuscript.py --dir manuscript init --question "与台账一致的原问题" --title "文章标题" --ledger research-state.json --language zh
+python -B scripts/tools/research_manuscript.py --dir manuscript commit opening --file opening.md --source-ids S001 --claim-ids C001
+python -B scripts/tools/research_manuscript.py --dir manuscript status
+python -B scripts/tools/research_manuscript.py --dir manuscript assemble
+python -B scripts/tools/research_manuscript.py --dir manuscript proofread --review-file final-proofread.json
+python -B scripts/tools/research_manuscript.py --dir manuscript check
 ```
 
 默认章节 ID 为 `opening`、`scope`、`analysis-1`、`analysis-2`、`analysis-3`、`conclusion`；可用 `--outline` 传入按问题设计的章节，避免套用默认标题。`--target-length` 是报告用软目标，不通过就扩写；只有用户明确设置 `--min-length` 才启用字数下限。`init` 返回值、工作台和结果清单分别显示默认值或用户显式值。证据有限且全篇章节已齐备时，可用 `assemble --partial-reason "具体未达成项"` 保存部分长文，不能借此宣称达到完整篇幅。合稿的 `[1][S001]` 引用在常规 Markdown 中显示为可点击的 `[1]`，仍保留台账 ID 供现有验收器检查。

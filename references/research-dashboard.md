@@ -3,7 +3,7 @@
 ## 每次调用的必做动作
 
 1. 为当前问题建立真实运行目录与 runtime.sqlite，或读取同一研究的现有绑定。新研究重新登记社区选择，同题续接沿用实际选择。
-2. 运行 `python scripts/research_workbench.py ensure --db 任务目录/runtime.sqlite --manuscript-dir 任务目录/manuscript`。读取返回的 `live_url` 与 `static_path`，核对 run/问题绑定。ensure会真实探测服务、复用健康实例或启动本机只读工作台；它不操作浏览器。
+2. 运行 `python scripts/tools/research_workbench.py ensure --db 任务目录/runtime.sqlite --manuscript-dir 任务目录/manuscript`。读取返回的 `live_url` 与 `static_path`，核对 run/问题绑定。ensure会真实探测服务、复用健康实例或启动本机只读工作台；它不操作浏览器。
 3. 通过宿主获准的浏览器工具打开实际入口，核实页面并保留为交付页。每次调用技能至少实际打开一次，同一轮无需为每次工具动作反复开标签。浏览器控制受限时说明实际情况，给可用的静态入口。
 4. 在每轮阶段答复和最终答复附 `[工作台入口](live_url)`。续接时先ensure/status确认地址，失活后刷新真实入口；静态后备同时保留。不要把随机端口写死在技能中。
 5. 研究动作与有用观察实际登记到执行器；通义全文取得并核对后，登记真实文稿。旧研究没有记录的过程不补造；没有通义回稿时文章页保持待交稿。
@@ -13,13 +13,13 @@
 `research_workbench.py status --db ...` 返回实际健康状态；`stop --db ...` 停止由此启动器拥有的实例。状态目录含本地控制绑定，不作为交付材料；只交静态工作台与筛选后的文稿。健康检查不认证研究质量或自动打开过浏览器。
 
 
-用户希望看到持续搜索、换词、工具返回和续接时，使用 `scripts/research_dashboard.py`。它读取当前任务的真实 `runtime.sqlite`，不为展示重跑搜索、不补写历史、不改变冻结试验输入。
+用户希望看到持续搜索、换词、工具返回和续接时，使用 `scripts/tools/research_dashboard.py`。它读取当前任务的真实 `runtime.sqlite`，不为展示重跑搜索、不补写历史、不改变冻结试验输入。
 
 先启动可选的本机只读页面，再把工具返回的实际 URL 在当前应用面板打开（环境支持时）；后续 `begin/finish/note` 等正常提交无需增加展示回调，页面每5秒读取一次新状态。进程必须真实保持运行；没有可持续本机进程时用静态导出，并明确快照日期。该页面不是 Codex 原生聊天内部 UI，也不会驱动研究者自动调用工具。
 
 ```text
-python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --serve
-python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --output 任务目录/研究过程.html
+python scripts/tools/research_dashboard.py --db 任务目录/runtime.sqlite --serve
+python scripts/tools/research_dashboard.py --db 任务目录/runtime.sqlite --output 任务目录/研究过程.html
 ```
 
 可加 `--title "本次研究的简短标题"`，只改变页面标题，不改变原问题。页面先呈现实际观察摘要、关键词和来源域名卡片；执行ID、策略标签、原件hash收在“查看执行凭据”。没有实际返回时只显示待定，不能为界面填造发现。
@@ -44,8 +44,8 @@ python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --output �
 可用 `--manuscript-dir` 明确指定本机文稿目录：
 
 ```text
-python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --serve --manuscript-dir 任务目录/manuscript
-python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --output 任务目录/研究工作台.html --manuscript-dir 任务目录/manuscript
+python scripts/tools/research_dashboard.py --db 任务目录/runtime.sqlite --serve --manuscript-dir 任务目录/manuscript
+python scripts/tools/research_dashboard.py --db 任务目录/runtime.sqlite --output 任务目录/研究工作台.html --manuscript-dir 任务目录/manuscript
 ```
 
 工作台有“长文报告”和“研究过程”两个页签。存在实际、已登记的组装文稿时默认显示报告；没有文稿时先显示过程。报告来自 `research_manuscript.py` 的 `result.json`，不从日志拼接文章，也不把计划、提纲或字数统计当作正文。页面始终把机械组装结果标为草稿；`assembled_partial` 明示部分交付及原因。原始观察摘要、回执字节核验和旧显示稿行为保留在过程页签。
@@ -57,7 +57,7 @@ python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --output �
 默认页面保持只读。只有显式加上 `--community-controls` 的本机实时服务，才允许在当前研究中登记社区来源选择和访问状态：
 
 ```text
-python scripts/research_dashboard.py --db 任务目录/runtime.sqlite --serve --community-controls --manuscript-dir 任务目录/manuscript
+python scripts/tools/research_dashboard.py --db 任务目录/runtime.sqlite --serve --community-controls --manuscript-dir 任务目录/manuscript
 ```
 
 每个新的待选择研究会显示本次问答：“是否自动遍历抖音、小红书、贴吧、哔哩哔哩、微博、X、YouTube，以获取更多信息？”七个平台初始勾选，只有点击“是，使用所选平台”才登记同意；可取消部分平台，也可“跳过”或“稍后决定”。稍后决定登记为 `unanswered`；普通来源研究继续，用户可重新选择。重新选择会轮换本次提示标识并撤销原有选择。选择绑定当前 run、问题哈希和提示标识，不跨研究保存，也不会从历史操作推断同意。

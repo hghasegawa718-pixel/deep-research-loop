@@ -12,7 +12,7 @@ Instagram 子回复若发现新 Relay operation，先分别做直接执行和页
 
 Instagram 匿名读取先把 `research_instagram_anon_comments.py --max-pages` 加到 `CURSOR_EXHAUSTED`，再用 `research_instagram_igwatcher_replies.py` 补子回复，最后用 `research_instagram_comment_union.py` 去重；代理只作出口配置，端点不持久化，样本始终 `complete=false`。详见 [Instagram 匿名恢复](./archive/instagram-proxy-recovery-1.6.359.md)。
 
-直连超时或 DNS 失败时，先运行 `scripts/research_public_egress_route.py --url <URL> --proxy <本机匿名出口>` 判断匿名出口是否可达；只有 `selected_route=proxy` 才把同一个代理传给已有平台适配器。代理只是出口配置，不读取 Cookie/令牌/profile、不绕验证码、不轮换身份；不可达时记录边界。详见 [匿名出口恢复](./archive/public-egress-recovery-1.6.358.md)。
+直连超时或 DNS 失败时，先运行 `scripts/runtime/research_public_egress_route.py --url <URL> --proxy <本机匿名出口>` 判断匿名出口是否可达；只有 `selected_route=proxy` 才把同一个代理传给已有平台适配器。代理只是出口配置，不读取 Cookie/令牌/profile、不绕验证码、不轮换身份；不可达时记录边界。详见 [匿名出口恢复](./archive/public-egress-recovery-1.6.358.md)。
 X 的 Nitter 路线用 [按能力就绪探测](./archive/nitter-capability-readiness-1.6.223.md) 分别检查 timeline、search、status：RSS 用公开 feed-reader UA 与新鲜度 canary，挑战页记 `BOT_CHECK`，不能把时间线可用的主机当成搜索可用。
 多查询搜索 RSS 同样使用 search 能力选路，并把已保存窗口做离线并集；[本轮并集](./archive/nitter-search-capability-union-1.6.224.md) 的 160 个状态仍是 `complete=false`。
 Tumblr 裸 `/post/<id>` 用 [嵌入外壳边界](./archive/tumblr-bare-embed-boundary-1.6.225.md) 记录：外壳和 oEmbed 可读，正文不可读；令牌字段去敏保存且不作为凭据使用。

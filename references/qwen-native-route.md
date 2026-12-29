@@ -8,7 +8,7 @@
 
 新任务可在登记来源根内生成模板：
 
-    python scripts/research_runtime.py --db task/runtime.sqlite writer-setup --output task/qwen-native-local.json --provider qwen --route-dir D:/actual/reviewed/route --model 实际模型 --mode 实际模式
+    python scripts/runtime/research_runtime.py --db task/runtime.sqlite writer-setup --output task/qwen-native-local.json --provider qwen --route-dir D:/actual/reviewed/route --model 实际模型 --mode 实际模式
 
 模板存在只表示结构已准备，不表示认证、模型或收发已通过。全部分段填好、当前浏览器重新绑定并完成一次真实公开正文收发后，才另行记录 route verified。
 

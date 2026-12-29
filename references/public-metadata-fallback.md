@@ -1,15 +1,15 @@
 # Known-post public metadata fallback
 
-Use `scripts/research_public_metadata.py` when the research already has a
+Use `scripts/adapters/misc/research_public_metadata.py` when the research already has a
 canonical public X, Reddit, YouTube or TikTok URL and the normal account-backed
 route is unavailable. It accepts only known public object URLs, performs no
 retry and never imports cookies, tokens, passwords or browser profiles.
 
 ```text
-python scripts/research_public_metadata.py --platform x --url https://x.com/OpenAI/status/2122123437141553630 --output-dir task/x-metadata
-python scripts/research_public_metadata.py --platform reddit --url https://www.reddit.com/r/example/comments/abc123/title/ --output-dir task/reddit-metadata
-python scripts/research_public_metadata.py --platform youtube --url https://www.youtube.com/watch?v=VIDEOID --output-dir task/youtube-metadata
-python scripts/research_public_metadata.py --platform tiktok --url https://www.tiktok.com/@account/video/123 --output-dir task/tiktok-metadata
+python scripts/adapters/misc/research_public_metadata.py --platform x --url https://x.com/OpenAI/status/2122123437141553630 --output-dir task/x-metadata
+python scripts/adapters/misc/research_public_metadata.py --platform reddit --url https://www.reddit.com/r/example/comments/abc123/title/ --output-dir task/reddit-metadata
+python scripts/adapters/misc/research_public_metadata.py --platform youtube --url https://www.youtube.com/watch?v=VIDEOID --output-dir task/youtube-metadata
+python scripts/adapters/misc/research_public_metadata.py --platform tiktok --url https://www.tiktok.com/@account/video/123 --output-dir task/tiktok-metadata
 ```
 
 The output is `public-metadata-result.json` plus the bounded public response.

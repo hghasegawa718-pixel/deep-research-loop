@@ -41,12 +41,12 @@
 
 ## 本地规划与窄 HTTP 小助手
 
-`scripts/research_social_search.py` 读取现有 runtime 数据库，每次核验本轮绑定、真实同意和访问状态。`plan` 只输出 `planned_not_executed` 动作，不联网、不派发。词表是平台 ID 到有序字符串数组的 JSON，例如 `{"bilibili":["主题名","英文别名","社群标签"],"x":["English name","local alias"]}`；只放本轮有价值的词。
+`scripts/runtime/research_social_search.py` 读取现有 runtime 数据库，每次核验本轮绑定、真实同意和访问状态。`plan` 只输出 `planned_not_executed` 动作，不联网、不派发。词表是平台 ID 到有序字符串数组的 JSON，例如 `{"bilibili":["主题名","英文别名","社群标签"],"x":["English name","local alias"]}`；只放本轮有价值的词。
 
 ```powershell
-python -X utf8 scripts/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> plan --terms <平台词表.json> --stage discovery --focus "<问题焦点>"
-python -X utf8 scripts/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> plan --terms <平台词表.json> --stage expand --focus "<问题焦点>"
-python -X utf8 scripts/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> read-public --url <已知公开规范链接>
+python -X utf8 scripts/runtime/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> plan --terms <平台词表.json> --stage discovery --focus "<问题焦点>"
+python -X utf8 scripts/runtime/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> plan --terms <平台词表.json> --stage expand --focus "<问题焦点>"
+python -X utf8 scripts/runtime/research_social_search.py --db <本轮数据库> --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> read-public --url <已知公开规范链接>
 ```
 
 候选URL可先保存为 `[{"title":"标题","url":"公开链接"}]`，用 `filter-results --platform <平台ID> --input <候选.json>` 检查域名、页面类型、追踪参数和重复项。它把商品/广告、账号/热点/搜索页和内容链接分开；B站规范HTTPS根域或www的`/opus/<正整数ID>`（可带尾斜杠，无query/fragment）独立标为`text_dynamic_permalink`，`read_route:host_public_text_or_normal_browser`且`public_reader:null`，交宿主公开文字页读取，不送BV元数据API；`needs_original_read` 仍是待读链接，不表示已读正文，也不判断观点真实性或主题相关性。筛选复用上面相同的数据库及三项绑定参数。 本轮把真实发现链接送入筛选后，13条TikTok商品/广告被排除，另1条标为重复；贴吧热点仍要求跟进具体帖子，X账号/趋势页也未算作原帖。
@@ -105,7 +105,7 @@ python -X utf8 scripts/research_social_search.py --db <本轮数据库> --run-id
 
 ## 本地内容 MCP：安装后先做内容验收
 
-`scripts/research_social_mcp.py` 使用官方 `mcp==1.26.0` SDK；标准库小助手仍可独立使用，启用 MCP 时再在隔离环境安装 `scripts/social-mcp-requirements.txt`。启动参数为 `--workspace <允许的研究目录> --receipts <独立回执目录> --max-http <每绑定HTTP上限>`，通过 STDIO 连接。客户端工具是否实际加载，以现场 `tools/list` 为准；注册配置与成功取数分别验收。
+`scripts/adapters/misc/research_social_mcp.py` 使用官方 `mcp==1.26.0` SDK；标准库小助手仍可独立使用，启用 MCP 时再在隔离环境安装 `scripts/social-mcp-requirements.txt`。启动参数为 `--workspace <允许的研究目录> --receipts <独立回执目录> --max-http <每绑定HTTP上限>`，通过 STDIO 连接。客户端工具是否实际加载，以现场 `tools/list` 为准；注册配置与成功取数分别验收。
 
 每项工具传本轮 `db/run_id/question_sha256/prompt_id`。数据库必须位于配置的研究目录，每次调用包括缓存读取都重查真实同意；原数据库只读。工具白名单：
 
@@ -138,11 +138,11 @@ YouTube播放器“字幕不可用”、官方caption API无编辑权限、公�
 
 B站或YouTube搜索、文案、字幕、MCP与浏览器正文路径有一项受阻而视频本身仍公开可访问时，先用 [视频下载回退](video-download-fallback.md) 的 yt-dlp 路径取得候选和实际媒体。保存 info JSON、字幕、文件哈希和 ffprobe 摘要；只下载相关视频或有界片段，不把播放列表或推荐流当作研究语料。登录、会员、年龄、验证码和地区限制仍按正常接手处理，下载成功也不证明画面或音频内容已经按研究问题审阅。
 
-X、Reddit、小红书、Instagram、Facebook 优先通过已接入的 Agent Reach 只读渠道读取。统一调用入口是 `scripts/research_agent_reach.py`，动作和参数由渠道目录实际声明，不自行构造站内私有接口。公开网页结果可提供发现或正文，但不保证完整帖子、评论树和回复；登录墙、验证码、限流和上游故障分别登记。
+X、Reddit、小红书、Instagram、Facebook 优先通过已接入的 Agent Reach 只读渠道读取。统一调用入口是 `scripts/access/research_agent_reach.py`，动作和参数由渠道目录实际声明，不自行构造站内私有接口。公开网页结果可提供发现或正文，但不保证完整帖子、评论树和回复；登录墙、验证码、限流和上游故障分别登记。
 
-已知 X、Reddit、YouTube 或 TikTok 规范链接另可用 `scripts/research_public_metadata.py` 读取有界公共元数据。X 单条 syndication、Reddit/YouTube oEmbed 和 TikTok 地区跳转各自登记；它们不能替代关键词搜索、完整正文、评论树或字幕。
+已知 X、Reddit、YouTube 或 TikTok 规范链接另可用 `scripts/adapters/misc/research_public_metadata.py` 读取有界公共元数据。X 单条 syndication、Reddit/YouTube oEmbed 和 TikTok 地区跳转各自登记；它们不能替代关键词搜索、完整正文、评论树或字幕。
 
-抖音、TikTok、贴吧、微博和 Tumblr 可先用 `scripts/research_public_browser.py` 的公开可见页读取。该脚本只打开已知公开 URL，等待页面渲染并可做有限滚动；保留可见正文、登录门和验证码状态。TikTok 地区跳转、Baidu/Tumblr 人机验证会明确标记，不能把跳转后的说明页误当作原视频或原帖。Tumblr 另有 `read_tumblr_feed` 的第一方 RSS 读取，优先于 HTML 浏览器回退。
+抖音、TikTok、贴吧、微博和 Tumblr 可先用 `scripts/runtime/research_public_browser.py` 的公开可见页读取。该脚本只打开已知公开 URL，等待页面渲染并可做有限滚动；保留可见正文、登录门和验证码状态。TikTok 地区跳转、Baidu/Tumblr 人机验证会明确标记，不能把跳转后的说明页误当作原视频或原帖。Tumblr 另有 `read_tumblr_feed` 的第一方 RSS 读取，优先于 HTML 浏览器回退。
 
 微博可见评论中，正文前可能有空图标或冒号span；先核对实际DOM子节点，避免把首个span的空值当作评论不存在。保留正文、显示时间与UI定位，页面未给评论ID时保持未知。搜索页的“智搜回答”与原帖、转载及评论分开。
 

@@ -1,6 +1,6 @@
 # 视频号评论：用户本机客户端桥路线（2.0）
 
-脚本：`scripts/research_wechat_channels_wxdl.py`（`probe` / `comments` / `setup-guide`）。结果标记 `access_mode: "user_client_bridge"`，**不计入匿名覆盖**。
+脚本：`scripts/adapters/wechat/research_wechat_channels_wxdl.py`（`probe` / `comments` / `setup-guide`）。结果标记 `access_mode: "user_client_bridge"`，**不计入匿名覆盖**。
 
 ## 为什么要客户端
 

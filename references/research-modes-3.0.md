@@ -54,7 +54,7 @@
 1. `python scripts/engine/research_info_gain.py gain --state research-state.json`（确认未陷入低增益死循环）
 2. **数据充分性闸门**：核对 SKILL.md「红队闭环闸门」清单（原件/哈希、关键主张逐句可溯、一手源已查、≥3竞争假说与证伪条件、反证/范围受限negative、机械审计回执、packet完整）。未过闸继续调查，**不得靠叫红队来补研究**。
 3. **最终交付长文成稿**：按 SKILL.md「最终交付长文闸门」用 `research_manuscript.py --dir manuscript init/commit/assemble/check` 装配可发布 article.md（开篇/结论、范围方法、≥3分析章节、反证/综合/未解/参考文献；默认目标约3000 Han/1200 Latin words，用户合同优先）。是连贯长文而非 packet/日志堆；claim→原件/回执→推理→反证→置信度逐环可追。
-4. `python scripts/research_grounding_audit.py audit --manuscript <装配后的article.md> --state research-state.json --red-team-packet red-team-packet-r{N}.json`
+4. `python scripts/engine/research_grounding_audit.py audit --manuscript <装配后的article.md> --state research-state.json --red-team-packet red-team-packet-r{N}.json`
 5. 派生独立 `red-team-auditor` **从摘要到参考文献审整篇长文**（packet仅索引），输出逐章论证图与 `manuscript_audit`；`pass` 要求长文完整、论证链无 open logical gaps 且 BLOCKER/MODERATE/MINOR_EVIDENCE=0；没有成稿直接 `not_ready_for_redteam`。
 6. **每轮红队后开启新一轮调查 r+1**：回原 URL/存档/API/包/计算核验，补原件/改结论/**重写长文并重新assemble**、更新packet；再派新的红队轮次 `red-team-audit-r(N+1).json`。不是改几句文字/追加日志就结案，也不允许只让原红队快速追认。
 7. 重复 5–6，直至最终红队对最终长文 `pass` 且无 open 项、无关键未测；没有红队/等待补证时只能标 `red_team_pending`/`blocked`，主代理不能自签通过。

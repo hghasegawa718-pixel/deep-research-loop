@@ -49,7 +49,7 @@ python scripts/research_official_api.py plan --platform youtube --target <url> -
 python scripts/research_official_api.py youtube-comments --video <id|url> --output-dir D --send
 python scripts/research_official_api.py reddit-thread --url <post url> --output-dir D --send
 python scripts/research_official_api.py x-conversation --tweet <id|url> --output-dir D --max-usd 2 --send
-python scripts/research_access_doctor.py --output-dir D   # 汇总当前可用的非匿名路线
+python scripts/access/research_access_doctor.py --output-dir D   # 汇总当前可用的非匿名路线
 ```
 
 本机无任何 key：plan/doctor 均为 `ready=false`（smoke 输出见 `research-plugins-v2/smoke/official/`）。

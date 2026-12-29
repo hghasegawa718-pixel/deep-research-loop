@@ -22,10 +22,10 @@
 
 ## 可选机械核对
 
-`scripts/research_social_compare.py` 读取研究者已经编码的短样本表，生成可审阅矩阵。它不联网、不自动判读帖子，也不认证作者、样本代表性或监管文件。正常台账仍保留事实和主张之间的语义关系。
+`scripts/adapters/misc/research_social_compare.py` 读取研究者已经编码的短样本表，生成可审阅矩阵。它不联网、不自动判读帖子，也不认证作者、样本代表性或监管文件。正常台账仍保留事实和主张之间的语义关系。
 
 ```powershell
-python -B -X utf8 scripts/research_social_compare.py check samples.json --output comparison-audit.json --matrix-markdown comparison-matrix.md
+python -B -X utf8 scripts/adapters/misc/research_social_compare.py check samples.json --output comparison-audit.json --matrix-markdown comparison-matrix.md
 ```
 
 输出采用新文件名，不覆盖现有原件。`mechanical_pass` 只说明记录格式没有被拒绝；警告与排除项仍需实际审阅。

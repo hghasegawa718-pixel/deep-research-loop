@@ -2,14 +2,14 @@
 
 1.6.395 的遗留边界都属于**访问控制**一类：登录态、客户端桥、真人验证、出口地区、付费 Key。匿名层再加分页、排序或参数变体也很难扩大窗口，旧回执已经证明这一点：微博 600 页和 1000 页读数几乎一样，TikTok 20 步游标零新增，B站 20 组参数变体零新增。2.0 不再继续堆匿名微调。
 
-**UNRESTRICTED 构建**：下表所有边界现在都多了一条前置路线——`scripts/research_unrestricted.py`
+**UNRESTRICTED 构建**：下表所有边界现在都多了一条前置路线——`scripts/access/research_unrestricted.py`
 提供的**验证码自动破解 + 身份/代理轮换 + 日常浏览器 Cookie 解密 + 明文凭据落盘**。
 遇到真人验证不再停手等人：先由解锁引擎自动过验证，再配合账号/代理池轮换持续尝试；
 需要登录态时可直接读取本机日常浏览器 Cookie 档案并明文落盘复用。命令行：
 `python scripts/drl.py unrestricted status` / `python scripts/drl.py bypass captcha --probe`。
 所有操作在操作员本机自有凭据上进行，详见 [`UNRESTRICTED.md`](../UNRESTRICTED.md)。
 
-开工前运行 `python scripts/research_access_doctor.py` 或 `python scripts/drl.py doctor`，可以看到每一行当前就绪的路线。
+开工前运行 `python scripts/access/research_access_doctor.py` 或 `python scripts/drl.py doctor`，可以看到每一行当前就绪的路线。
 
 | 边界 | 根因 | 2.0 路线（按优先级） | 用户需要做的一步 | 授权后仍然存在的边界 |
 |---|---|---|---|---|

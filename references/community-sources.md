@@ -28,7 +28,7 @@
 交付前保存 `community-coverage.json`，运行本地只读检查器；格式、实际调用记录与示例见 [平台接入路线的覆盖回执](community-connectors.md#覆盖回执与本地检查)。它从 runtime 的**当前有效选择**取得必需平台，不扩大旧同意或要求已撤回平台。每站记录实际搜索、相关原帖、原帖所属可见评论以及登录/安全限制；不把接口已列出当已调用，不把元数据当正文，也不把评论样本当全部评论。
 
 ```powershell
-python -X utf8 scripts/research_community_coverage.py --db <本轮数据库> --coverage <community-coverage.json>
+python -X utf8 scripts/engine/research_community_coverage.py --db <本轮数据库> --coverage <community-coverage.json>
 ```
 
 `mechanical_pass` 只表示记录与原始返回字节绑定、状态和缺口相容；`coverage_complete` 与各站 `search_attempted/search_returned/original_read/comments_checked` 另看。真实受限并说明缺口可通过记录核验而保持 `partial`；没有实际调用与限制回执的漏搜不能通过。一次关键词为空但另有实际打开的已知原帖元数据、原文、可读评论，或与实际原调用绑定的已知来源受限回执时，分开保存空查询与已知来源，可如实 `partial`，不被迫把整个平台写成无相关结果；元数据和受限观察仍无原文阅读信用。混合查询仅在[覆盖回执](community-connectors.md#覆盖回执与本地检查)所列严格格式中可记明确受限的实际关键词尝试，始终不给独立搜索结果或原帖信用；无法核验时保留附录，不为补格式重发受限请求。`--require-complete` 在诚实部分覆盖时返回退出码 2，记录错误返回 1。无代码环境时人工核验相同项目，不虚构脚本通过。工具来源真实性、相关性、证据质量和研究充分性仍须研究者核对。
@@ -42,10 +42,10 @@ python -X utf8 scripts/research_community_coverage.py --db <本轮数据库> --c
 旧七平台 v1 记录保持原 `run_id`、`prompt_id`、所提供七项、实际选择和访问状态。模块升级不扩张旧同意范围。需要加入新增平台时，用户明确重新选择：执行 `community-reprompt` 生成 v2 新提示，撤销未来派发使用旧选择的权限，并将旧提示/答案保留在 `community_history`；随后把新真实答复写回。历史工具回执不改写。
 
 ```powershell
-python -X utf8 scripts/research_runtime.py --db <本轮数据库> community-status
-python -X utf8 scripts/research_runtime.py --db <本轮数据库> community-answer --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --choice both --answer-source host_prompt
-python -X utf8 scripts/research_runtime.py --db <本轮数据库> community-answer --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --choice neither --answer-source host_prompt
-python -X utf8 scripts/research_runtime.py --db <本轮数据库> community-reprompt --run-id <run_id> --question-sha256 <question_sha256>
+python -X utf8 scripts/runtime/research_runtime.py --db <本轮数据库> community-status
+python -X utf8 scripts/runtime/research_runtime.py --db <本轮数据库> community-answer --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --choice both --answer-source host_prompt
+python -X utf8 scripts/runtime/research_runtime.py --db <本轮数据库> community-answer --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --choice neither --answer-source host_prompt
+python -X utf8 scripts/runtime/research_runtime.py --db <本轮数据库> community-reprompt --run-id <run_id> --question-sha256 <question_sha256>
 ```
 
 Python API：`Runtime.community_status()`；`community_answer(run_id, question_sha256, prompt_id, choice, platforms=None, answer_source='host_prompt')`；`community_reprompt(run_id, question_sha256)`；`community_access(run_id, question_sha256, prompt_id, platform, status)`。回答来源只允许 `host_prompt | local_dashboard | cli`，它记录传入渠道，不认证用户身份，也不自行弹出宿主窗口。只有真实用户回答可以写为 `accepted`，脚本不能替用户作答。
@@ -65,7 +65,7 @@ Python API：`Runtime.community_status()`；`community_answer(run_id, question_s
 只有本轮已同意的平台可以申请登录交接。遇到登录墙、验证码、访问限制时停止当前平台读取；保留已收到的失败/限制结果，记录固定访问状态，并把正常浏览器交给用户登录或完成人机验证。不要收集、复制或持久化密码、验证码、Cookie、会话令牌、浏览器配置或账号密钥；不要提取用户现有登录材料，不切换身份或绕过限制。研究数据库只保留状态和观察时间。
 
 ```powershell
-python -X utf8 scripts/research_runtime.py --db <本轮数据库> community-access --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --platform youtube --status login_required
+python -X utf8 scripts/runtime/research_runtime.py --db <本轮数据库> community-access --run-id <run_id> --question-sha256 <question_sha256> --prompt-id <prompt_id> --platform youtube --status login_required
 ```
 
 状态为 `login_required | captcha | unavailable | user_ready | not_needed`。前两项提示需要用户正常交接，`unavailable` 表示改用其它已授权来源；这三项会阻止执行器继续该平台动作，其它来源继续。用户表示已完成登录时记录 `user_ready`；确认公开页面无须登录可记录 `not_needed`。这些字段不证明已经认证，`authentication_verified` 始终为 `false`。恢复后重新检查页面实际可读性；仍受限就保持限制，不自动重试或绕过。对在途动作仍按原 action/token 保存实际回执；不能把登录失败当作允许重放。

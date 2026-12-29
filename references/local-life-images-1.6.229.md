@@ -16,5 +16,5 @@
 ## 用法
 
 ```text
-python scripts/research_media_full_read.py --url <public-image-url> --output-dir <out> --proxy http://127.0.0.1:7890
+python scripts/runtime/research_media_full_read.py --url <public-image-url> --output-dir <out> --proxy http://127.0.0.1:7890
 ```

@@ -4,4 +4,4 @@
 
 用 1.6.180 的 58 条回执与 1.6.185 的 40 条回执回算，增量依次为 58 与 20，确定性并集为 **78 条唯一状态**，与此前人工核对一致。并集回执在 `assets/live-receipts-1.6.186/nitter-rss-union/nitter-rss-union.json`，`complete=false`。
 
-用法：`python scripts/research_nitter_rss_union.py --receipts <回执1.json> <回执2.json> --output-dir <目录> --label <名称>`。同一目录已存在并集文件时拒绝覆盖，避免无声改写证据。
+用法：`python scripts/adapters/x/research_nitter_rss_union.py --receipts <回执1.json> <回执2.json> --output-dir <目录> --label <名称>`。同一目录已存在并集文件时拒绝覆盖，避免无声改写证据。
