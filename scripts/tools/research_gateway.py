@@ -88,9 +88,19 @@ def reread(task_dir, round_id, receipt):
     return _wrap("reread",locals(),lambda:lc.record_reread(Path(task_dir),round_id,Path(receipt)))
 def status(task_dir, sessions_dir=None):
     return _wrap("status",locals(),lambda:lc.verify(Path(task_dir),Path(sessions_dir) if sessions_dir else None))
-def seal(task_dir, final_md=None):
+def _lease_gate(action, resource, token):
+    req=(_policy().get("require_lease_actions") or [])
+    if action not in req: return None
+    if not token: return {"ok":False,"errors":[f"LEASE_REQUIRED:{action}"]}
+    r=verify_lease(token,action,resource)
+    return None if r.get("ok") else {"ok":False,"errors":[f"LEASE_DENIED:{action}"]+list(r.get("errors") or [])}
+def seal(task_dir, final_md=None, lease_token=None):
+    gate=_lease_gate("seal",str(Path(task_dir).resolve()),lease_token)
+    if gate: return _wrap("seal",{"task_dir":task_dir,"final_md":final_md,"lease_token":lease_token},lambda:gate)
     return _wrap("seal",locals(),lambda:lc.seal(Path(task_dir),Path(final_md) if final_md else None))
-def present_verify(task_dir, path):
+def present_verify(task_dir, path, lease_token=None):
+    gate=_lease_gate("present_verify",str(Path(task_dir).resolve()),lease_token)
+    if gate: return _wrap("present_verify",{"task_dir":task_dir,"path":path,"lease_token":lease_token},lambda:gate)
     return _wrap("present_verify",locals(),lambda:lc.verify_path(Path(task_dir),Path(path)))
 def admit(task_dir, sessions_dir=None):
     return _wrap("admit",locals(),lambda:adm.admission(Path(task_dir),Path(sessions_dir) if sessions_dir else None))
@@ -147,8 +157,8 @@ def main(argv=None)->int:
         if name=="prompt_issue": p.add_argument("--round",required=True); p.add_argument("--article",required=True); p.add_argument("--reviewer-id",required=True); p.add_argument("--prompt-file",required=True)
         if name=="reviewer_event": p.add_argument("--round",required=True); p.add_argument("--audit",required=True); p.add_argument("--session-id",required=True)
         if name=="reread": p.add_argument("--round",required=True); p.add_argument("--receipt",required=True)
-        if name=="seal": p.add_argument("--final-md")
-        if name=="present_verify": p.add_argument("--path",required=True)
+        if name=="seal": p.add_argument("--final-md"); p.add_argument("--lease-token")
+        if name=="present_verify": p.add_argument("--path",required=True); p.add_argument("--lease-token")
     c=sub.add_parser("capabilities"); c.add_argument("--adapter",default="generic"); c.add_argument("--hooks",default=""); c.add_argument("--can-block-present",action="store_true")
     sub.add_parser("verify_receipts"); sub.add_parser("serve_jsonrpc")
     ns=ap.parse_args(argv)
