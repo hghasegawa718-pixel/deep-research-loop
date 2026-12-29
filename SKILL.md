@@ -32,17 +32,22 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - 未完成回读与 `tool_plan`，不得调用 `web_search`、抓取工具、平台适配器、派红队或修改稿件。
 - 红队返回后的 **R+1** 第一步同样是回读 SKILL.md/ROLES，然后把每条 red-team finding（包括模糊处）映射到具体工具与原始来源重新调查；**只改措辞不算完成 R+1**。
 
-### RFC-0001 可靠性闸门（2026-12-28 实施）
+### RFC-0001–0004 可靠性/closure 闸门（2026-12-29 更新）
 
-本轮起以下闸门以工具回执为准，不再接受回复中的口头声明（详见 `docs/adapter-audit/skill-reliability-v1.md`）：
+以下闸门以工具回执为准，不再接受回复中的口头声明（详见 `docs/adapter-audit/skill-reliability-v1.md`、`docs/adapter-audit/redteam-audit-v2.schema.json`；RFC-0002/3/4 规则）：
 
-- **回读**：`python scripts/drl.py gate reread --round R+N --out receipts/reread-rN.json`；只写 `SKILL_REREAD=true` 不算回读；`gate reread-check` 验 hash/章节/stale。
-- **红队**：用 `python scripts/drl.py gate redteam prompt ...` 生成最小盲审 prompt（禁止上一轮 finding、修复清单、诱导性“是否”、促结案语）；`python scripts/drl.py redteam check <audit.json> --task-dir <case>` 校验 canonical schema、hash、composite 与 open logical gaps。
-- **findings/R+1**：`gate findings init/apply-audit/check` 维护 `findings-ledger.json`；`findings close` 必须有 verification receipt、changed file 或 evidence refutation、`--auditor-confirmed`；只改措辞不能关闭。
+- **回读**：每轮首个检索/抓取/子 Agent 调用之前必须 `python scripts/drl.py gate reread --round R+N --out receipts/reread-rN.json`；只写 `SKILL_REREAD=true` 不算回读；`gate reread-check` 验 hash/章节/stale。
+- **红队**：用 `python scripts/drl.py gate redteam prompt ...` 生成最小盲审 prompt（禁止上一轮 finding、修复清单、诱导性“是否”、促结案语）；`python scripts/drl.py redteam check <audit.json> --task-dir <case>`；新研究必须 `redteam-audit-v2`，检查 canonical schema、hash、composite、open logical gaps 与 findings-ledger hash。
+- **独立性**：`review_context` 必填 `reviewer_id` / `subagent_session_id` / `independent` / `blind` / `prior_audit_access` / `reviewer_continuation_of` / `prompt_sha256`；读过 `red-team-audit-r*.json`、旧 findings 或旧稿 diff 的 reviewer 不得标 `independent=true` 或 `blind=true`；同一 reviewer 的 `send_message` 续审必须标 `independent=false, blind=false, reviewer_continuation_of=<前轮>`，禁止把 self-recheck 写成“全新独立终审”。
+- **fresh_refetch**：`fresh_native_refetch_performed=true` 必须有 `fresh_refetch.sources_refetched[]`，每项至少 url/http_status/sha256/bytes/retrieved_at，且 sha256 必须是实际 HTTP 响应字节（或原样归档响应文件）的 hash；禁止用旧本地 store/research-state hash 冒充 fresh response；不同 URL 共用同一 hash 失败；`live_recheck_limited=true` 与 `scope=partial` 必须进入最终报告。
+- **findings/R+1**：`gate findings init/apply-audit/check` 维护 `findings-ledger.json`；所有 R1–Rn audits 必须 apply。`findings close` 必须带 `--confirmation-audit <audit.json>` 与逐 finding `resolves`/rationale/final_locator；禁止 `--auditor-confirmed` bool（会报 `AUDITOR_CONFIRMATION_BOOL_FORBIDDEN`），禁止裸 `"confirmed"` 批量关闭，禁止无逐 finding evidence 的 blanket closure。
+- **closure 交付**：`gate closure-attest --task-dir TASK --audit FINAL --out closure-attestation.json`、`gate closure-check --task-dir TASK --attestation ...`、`gate status-gen --task-dir TASK --out status.json [--grounding ...] [--attestation ...]`、`gate status-check`、`gate closure-delivery --task-dir TASK --audit ... --attestation ... --grounding ... --result ... --grade bounded|full`；closure-attest/check/closure-delivery 任一失败不得报 pass。
+- **RFC-0003 closure validator**：`drl.py closure independence|reread-timing|grounding|state|evidence|manifest-build|manifest-check|report-check|closure-delivery ...`；final grounding 必须绑定 final manuscript SHA；state 必须 settled（delivery 非 draft/researching）、sources 有 local_path/sha256/access/content、claims 有 quote/evidence；`quote-check` 空集（quotes_checked=0）必须失败 `NO_QUOTES_CHECKED`。
+- **RFC-0004 closure validator**：`drl.py closure4 packet|resolves|closure-receipts|fresh-refetch|claim-quotes|plan|proofreading|pack-coverage|closure-delivery ...`；packet 必须有 revision/manuscript_sha256/research_state_sha256/generated_at；R1–R12 packet 不得覆盖旧版本；closure receipt 必须是 final audit 或 canonical confirmation_audit；plan-history 必须含最终 revision；proofreading notes 与 known_limitations 不得矛盾；full closure pack 必须含 R1–Rn audits、closure-attestation、proofreading、plan、grounding、result、findings-ledger、final article。
 - **角色/fresh/quota**：主 Agent 持有 DRL + 红队派单；研究 worker 不可派红队；新案卷用 `drl.py start --fresh --as-of YYYY-MM-DD`；子 Agent 状态用 `gate agent start/finish/status`，failed/quota 先核对 running 状态，禁止重复派单。
-- **ledger/时间**：`gate ledger-check --task-dir <case>` 检查 as_of/retrieved_at/mtime、索引 tier 和 generic claim 警告。
-- **grounding/交付**：`gate grounding-delivery --grade full|bounded|partial`、`gate manuscript-delivery --result ... --grade ...`、`gate exemptions-check --task-dir ...`；strict_pass=false、snippet>0 或 target_met=false 不得写 full；`--apply-exemptions` 必须带 `--exemptions-manifest`。
-- **版本**：`research_manuscript.py --dir manuscript revise <section> --file ... --assemble` 追加 `vNNNN`；禁止 `rmtree(manuscript)`/重新 init 覆盖历史。
+- **ledger/时间**：`gate ledger-check --task-dir <case>` 检查 as_of/retrieved_at/mtime、索引 tier 和 generic claim 警告；最终 state 必须有 actions/open_gaps/questions（或有理由的空值声明）、sources local binding、claims quote，且 history 含最终快照。
+- **grounding/交付**：`gate grounding-delivery --grade full|bounded|partial`、`gate manuscript-delivery --result ... --grade ...`、`gate exemptions-check --task-dir ...`；strict_pass=false、snippet>0 或 target_met=false 不得写 full；`--apply-exemptions` 必须带 `--exemptions-manifest`；最终报告必须披露 `red_team_independence`、`live_recheck_limited`、`fresh_refetch.scope`、`grounding_hard_pass`、`grounding_strict_pass`、`quality_status`、`delivery_grade` 与 open editorial。
+- **版本/plan/proofreading**：`research_manuscript.py --dir manuscript revise <section> --file ... --assemble` 追加 `vNNNN`；禁止 `rmtree(manuscript)`/重新 init 覆盖历史；`result.plan_sha256` 必须等于当前 plan.json SHA，plan-history 必含最终 revision，assemble receipt 必须绑定 proofreading/ledger/audit；禁止直接重写 plan.json 绕过 manuscript commit。
 
 ### 第一步：进入方式
 - **DRL**：先加载 skill；再按下方“开工闸门”问用户选模式，未选定前不检索/抓取/写结论。DRL 内置完整 AWR 获取层，并额外提供研究、审计、计算与写作。
