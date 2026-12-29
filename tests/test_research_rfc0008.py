@@ -33,3 +33,14 @@ def test_verify_path_requires_seal(tmp_path):
 def test_events_append_only(tmp_path):
     t=tmp_path/"t"; (t/"receipts").mkdir(parents=True); lc.record_reread(t,"R1",t/"receipts") if False else None
     r=tmp_path/"rr.json"; r.write_text("{}",encoding="utf-8"); lc.record_reread(t,"R1",r); lc.record_reread(t,"R2",r); lines=(t/"receipts/lifecycle-events.jsonl").read_text().splitlines(); assert len(lines)==2
+
+
+def test_incident_replay_02_to_05(tmp_path):
+    # 02-like: closure false / no lifecycle events; cannot seal
+    t2=tmp_path/"02"; (t2/"receipts").mkdir(parents=True); v=lc.verify(t2); assert not v["ok"] and any("LIFECYCLE_EVENTS_MISSING" in e for e in v["errors"]) and v["sealed"] is False
+    # 04-like: no audit at all
+    t4=tmp_path/"04"; t4.mkdir(); v=lc.verify(t4); assert any("AUDIT_MISSING" in e for e in v["errors"])
+    # 03-like: mutate audit after delivery -> AUDIT_MUTATED
+    t3=tmp_path/"03"; a=mk(t3,"1",with_reread=True,ledger={"rounds":["R1"],"findings":[]}); d=json.loads(a.read_text()); d["findings"]=[{"id":"X"}]; a.write_text(json.dumps(d),encoding="utf-8"); v=lc.verify(t3); assert any("AUDIT_MUTATED:R1" in e for e in v["errors"])
+    # 05-like: pass + open findings + missing final round apply
+    t5=tmp_path/"05"; mk(t5,"5",verdict="pass",with_reread=True,ledger={"rounds":["R1","R2","R3","R4"],"findings":[{"id":"F01","status":"open"}]}); v=lc.verify(t5); assert any("FINAL_PASS_WITH_OPEN_FINDINGS" in e for e in v["errors"]) and any("LEDGER_MISSING_AUDIT_ROUND:R5" in e for e in v["errors"])
