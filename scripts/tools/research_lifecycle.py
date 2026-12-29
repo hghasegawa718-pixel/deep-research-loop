@@ -85,7 +85,7 @@ def verify(task_dir: Path, sessions_dir: Path | None=None) -> dict:
                 if pt > p.stat().st_mtime + 1: errors.append(f"PROMPT_EVENT_BACKFILLED:{rd}")
             except Exception: pass
         nxt=int(re.search(r"(\d+)$",rd).group(1))+1 if re.search(r"(\d+)$",rd) else None
-        if nxt is not None and str(nxt) not in {str(x) for x in rereads}: errors.append(f"REREAD_AFTER_AUDIT_MISSING:{rd}->R{nxt}")
+        if nxt is not None and not ({str(nxt), f"R{nxt}"} & {str(x) for x in rereads}): errors.append(f"REREAD_AFTER_AUDIT_MISSING:{rd}->R{nxt}")
     if final:
         p,a=final; rc=a.get("review_context") or {}
         if a.get("verdict")=="pass":
