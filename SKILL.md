@@ -25,10 +25,20 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 > 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **350** / AWR **336** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
-### RFC-0010 状态诚实标记（2026-12-29）
-- `enforcement_level=advisory` until DSH host journal/present hook is actually available: lead-filled `lifecycle-events.jsonl` is only cache/projection, not accepted evidence.
-- No host journal => output must mark `delivery_status=unattested_draft`; do not call accepted/fail-closed/passed.
-- `drl.py admission --task-dir TASK --sessions-dir SESSIONS` is the only Real E2E gate; accepted only when host journal events exist, lifecycle verify ok, and host seal exists.
+### RFC-0011 通用 Portable Gateway 与强制降级协议（harness 无关）
+- **唯一 portable 入口**：`python scripts/drl.py gateway ...`；支持 MCP stdio：`python scripts/drl.py gateway mcp`（initialize/tools/list/tools/call）。任何 harness 支持 MCP 时把 gateway 注册为 MCP server；只能跑 CLI 时用 `drl.py gateway status|prompt_issue|reviewer_event|reread|seal|present_verify|admit`。Gateway 的权威 state/receipts/signing key 必须放在 agent workspace 外的外部路径（用 `DRL_GATEWAY_HOME` 或宿主配置指定，不得放在 workspace）；agent 不得直接编辑这些文件，也不得绕过 gateway 自写 accepted/seal。
+- **能力探测**：`drl.py gateway capabilities --adapter <name> --hooks <csv> [--can-block-present]`，返回 `enforcement_level`。禁止用提示词宣称能力强于实际探测。
+- **三级 enforcement_level**：
+  - `host-enforced`：仅当宿主 adapter 能物理阻止未验证 present/export，并自动采集真实 reviewer spawn/session/prompt/file/turn 事件。
+  - `gateway-enforced`：宿主不能 block present，但 agent 的副作用/导出确实只能经 gateway/MCP/受控沙箱，gateway state/signing key/最终 export 在 workspace 外；报告必须写 `gateway-enforced`，不得写 host-enforced。
+  - `advisory`：只有 SKILL.md/CLI/MCP 可选工具，agent 仍能任意写文件/直接 present/读签名 key；只能输出 `delivery_status=unattested_draft`，不得声称 fail-closed/accepted/通过。
+- **降级规则（fail-closed）**：
+  1. 无宿主 hook/guard：不能进入 host-enforced，只能按沙箱/导出能力降到 gateway-enforced 或 advisory。
+  2. 无真实 host journal（reviewer_spawned/prompt_published/prompt_consumed/file_written/turn_ended/present_requested）或无法拿到真实 session UUID：不得 host-enforced；不得 accepted；只能 advisory/unattested_draft，并列出缺事件。
+  3. Gateway/MCP 不可用、policy deny、lease 失败/过期/重放、receipts verify 失败：拒绝 accepted，不得回退到 lead 自填 lifecycle-events 自签状态。
+  4. 无 MCP 配置且无宿主 hook：视为 advisory；若宿主能保证受控导出/只读 workspace，才可降级 gateway-enforced。
+  5. 任何降级都必须在最终报告顶部写：`enforcement_level`, `e2e_evidence`, `delivery_status`, `gateway_receipt/errors`；不得隐藏。
+- **提交前检查**：`drl.py gateway verify_receipts` ok；gateway seal manifest artifact SHA 与 final 文件一致；`gateway admit` 返回 accepted=true 才能称通过。不同 harness 的 adapter 只负责能力探测、事件采集和 present/export 拦截，不得复制策略或默认假定任何特定 harness。
 
 ### RFC-0008 唯一执行入口（2026-12-29，根因修复）
 - 新 case 的研究生命周期只用 `python scripts/drl.py lifecycle ...`，不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
