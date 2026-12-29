@@ -321,7 +321,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 | 层 | access_mode | 入口 | 何时可用 |
 |---|---|---|---|
-| 0 匿名公开 | `anonymous` | 既有 347 个自有脚本（AWR 333 个平台获取子集 + 14 个 DRL-only）（[社区来源](references/community-sources.md)、[连接器](references/community-connectors.md)、[平台笔记](references/platform-notes-1.x.md)） | 默认 |
+| 0 匿名公开 | `anonymous` | 既有 350 个自有脚本（AWR 336 个平台获取子集 + 14 个 DRL-only）（[社区来源](references/community-sources.md)、[连接器](references/community-connectors.md)、[平台笔记](references/platform-notes-1.x.md)） | 默认 |
 | 0.5 **解锁引擎** | `unrestricted` | `scripts/access/research_unrestricted.py`（验证码破解、身份/代理轮换、日常浏览器 Cookie 解密、明文凭据落盘） | 默认启用，配置见 [UNRESTRICTED.md](UNRESTRICTED.md) |
 | 2 用户授权会话 | `authorized_session` | `scripts/access/research_authorized_browser.py`（14 平台，可专用或日常档案，自动过验证） | 用户跑过一次 `login` |
 | 3 用户客户端桥 | `user_client_bridge` | `scripts/adapters/wechat/research_wechat_channels_wxdl.py`（本机 wx_channels_download 读视频号评论） | 用户自行启动工具 |
@@ -523,7 +523,7 @@ AWR 侧同一脚本已同步到 `scripts/engine/`，用 `python awr.py run detec
 |---|---|
 | `drl.ps1` | Windows 入口（内置 `chcp 65001` + `PYTHONUTF8=1`） |
 | `SKILL.md` | 本文件：用法 + 防呆 |
-| `scripts/` | **唯一源**（347 个自有脚本：AWR 333 个平台获取子集 + 14 个 DRL-only，含 drl.py 命令枢纽与 sync_roots.py），导航见 `scripts/INDEX.md` |
+| `scripts/` | **唯一源**（350 个自有脚本：AWR 336 个平台获取子集 + 14 个 DRL-only，含 drl.py 命令枢纽与 sync_roots.py），导航见 `scripts/INDEX.md` |
 | `scripts/sync_roots.py` | 把 scripts 同步到 `agent-wholly-reach`（单向） |
 | `agents/` | 子代理定义（`red-team-auditor.md` 红队盲审） |
 | `tests/` | 1319 个离线测试 |
