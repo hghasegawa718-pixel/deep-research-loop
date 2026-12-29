@@ -49,11 +49,11 @@ DRL 的最终交付是 `research_manuscript.py` 装配的完整长文，不是 p
 
 ### Red-Team 盲审包（Blind Verification Packet）
 
-传入 `--red-team-packet red_team_packet.json` 时，仅导出 `task.question`、`claims(id, text, decision, kind)`、`high_risk_sentences`、`flagged_drift_candidates` 和 `sources(id, title, url, locator, access)`——**刻意剥离主 Agent 的 `actions` 轨迹、中间推理链与 `resolution` 叙述**，确保 Red-Team 子 Agent 在无锚定偏误的条件下独立核验数字漂移与强结论。
+传入 `--red-team-packet red-team-packet-r{N}.json` 时，仅导出 `task.question`、`claims(id, text, decision, kind)`、`high_risk_sentences`、`flagged_drift_candidates` 和 `sources(id, title, url, locator, access)`——**刻意剥离主 Agent 的 `actions` 轨迹、中间推理链与 `resolution` 叙述**，确保 Red-Team 子 Agent 在无锚定偏误的条件下独立核验数字漂移与强结论。
 
 ### 强制红队闭环（2026-12-21）
 
-`red_team_packet.json` 只是入口，不是结案。**数据不够不派红队；派出后必须迭代到无可挑剔：**
+`red-team-packet-r{N}.json` 只是入口，不是结案。**数据不够不派红队；派出后必须迭代到无可挑剔：**
 
 1. **准入（Ready-for-redteam）**：原件/哈希/URL/日期、关键主张逐句可溯、该拿的一手源、≥3竞争假说与证伪条件、反证与范围受限negative、机械审计回执、packet均齐备。只拿到二手摘要/刚开题不得开红队；红队可判 `not_ready_for_redteam`。
 2. **首轮审计**：`red-team-auditor` 独立找反例、引用漂移与合成越界；所有未解决 BLOCKER/MODERATE/MINOR_EVIDENCE 都必须修，`pass` 只在剩余 open 硬/软问题为0且无关键未测项时成立。
@@ -68,7 +68,7 @@ python scripts/research_grounding_audit.py audit \
   --state research-state.json \
   --calibers calibers.json \
   --out-json grounding-audit.json \
-  --red-team-packet red_team_packet.json
+  --red-team-packet red-team-packet-r{N}.json
 ```
 
 ---
