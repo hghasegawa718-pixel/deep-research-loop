@@ -1,6 +1,6 @@
 ---
 name: deep-research-loop
-description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后，通用网页搜索与各目标平台的专用搜索（agent-wholly-reach/AWR 的 find/get/get-many/route/analyze/search/history/run 及平台适配器）必须同时并发、互补覆盖，不得只用通用搜索替代平台取数，也不得把二者串行替代；遇反爬（403/验证码/登录墙/JS壳）时先查并尝试该平台专用适配器或原生通道，仍解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具，并记录回执与 fallback_reason。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒四层取证、跨任务信源知识库与交互式证据图谱。每轮开工（R0/R+N/红队返回后的R+1）必须先回读SKILL.md执行流程与工具优先级；红队每个finding必须开R+1实质调查，只改措辞视为未修复。"
+description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后，通用网页搜索与各目标平台的专用搜索（agent-wholly-reach/AWR 的 find/get/get-many/route/analyze/search/history/run 及平台适配器）必须同时并发、互补覆盖，不得只用通用搜索替代平台取数，也不得把二者串行替代；遇反爬（403/验证码/登录墙/JS壳）时先查并尝试该平台专用适配器或原生通道，仍解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具，并记录回执与 fallback_reason。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒五层取证、跨任务信源知识库与交互式证据图谱。每轮开工（R0/R+N/红队返回后的R+1）必须先回读SKILL.md执行流程与工具优先级；红队每个finding必须开R+1实质调查，只改措辞视为未修复。"
 ---
 
 # 证据驱动研究循环（3.1）
@@ -23,7 +23,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 ## 每轮执行流程与分支处置（Agent 主规则，2026-12-27）
 
-> 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **347** / AWR **333** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
+> 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **350** / AWR **336** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
 ### 第 0 步：每轮开工前先回读 SKILL.md（硬闸门，R0 / R+N / 红队后 R+1 全部适用）
 
@@ -381,7 +381,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 | 6 | **lightpanda** | `research_lightpanda.py <url>` | 轻量 JS 渲染（省 10x 内存，WSL2） | 挑战页/需要持久会话 |
 | 7 | **cloakbrowser** | `scripts/access/research_authorized_browser.py` | 重反检测（登录墙前最后一档） | 需要交互操作 |
 | 8 | **camoufox** | `research_camoufox.py <url>` | Chromium 指纹被拉黑，换 Firefox 指纹 | 需要多步交互/推理 |
-| 10 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
+| 9 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
 
 **每档统一信封**：`--json` 输出 `{"ok": bool, "content"/"markdown": str, "error": str|null}`。
 **NEED_SETUP 不是失败**——是「这档没配好」，按提示装完重试同档，或降一档继续。
@@ -405,7 +405,7 @@ python scripts/runtime/research_camoufox.py --health     # camoufox 状态
 python scripts/runtime/research_crawl4ai.py --health     # chromium+patchright 状态
 ```
 
-## 七条工程防呆（踩过的坑，别再踩）
+## 八条工程防呆（踩过的坑，别再踩）
 
 0. **中文参数必须用 `.\drl.ps1`**：裸 `python scripts/drl.py start --question "中文"` 在 Windows 会落盘成乱码（`娴嬭瘯闂`）。PowerShell 里一律走 `./drl.ps1`。
 
@@ -448,7 +448,7 @@ vendor/
 | email | `research_holehe.py --email <addr> --output-dir <dir>` | 站点注册检测 |
 | email（头像） | `research_gravatar.py` | Gravatar 资料 |
 | domain/IP | `research_openosint.py shodan <ip>` | Shodan/VT/DNS 面 |
-| domain | `research_domain_recon.py` / `research_whois.py` | 子域枚举 + 注册信息 |
+| domain | `research_domain_recon.py`（或 `awr.py domain <name>`） | 子域枚举、主机/IP、MX 记录（无 API key；不是注册人 WHOIS） |
 | 批量 | `research_openosint.py multi <targets.txt>` | 多目标扫描 |
 
 ### 侦探三原则（必须遵守）
@@ -526,7 +526,7 @@ AWR 侧同一脚本已同步到 `scripts/engine/`，用 `python awr.py run detec
 | `scripts/` | **唯一源**（350 个自有脚本：AWR 336 个平台获取子集 + 14 个 DRL-only，含 drl.py 命令枢纽与 sync_roots.py），导航见 `scripts/INDEX.md` |
 | `scripts/sync_roots.py` | 把 scripts 同步到 `agent-wholly-reach`（单向） |
 | `agents/` | 子代理定义（`red-team-auditor.md` 红队盲审） |
-| `tests/` | 1319 个离线测试 |
+| `tests/` | 1351 个离线测试（`pytest --collect-only -q` 收集口径） |
 | `references/` | 研究模式/边界矩阵/反墙手册/历史报告 |
 | `assets/` | 运行时工具 + 历史凭证快照（打包排除） |
 | `vendor/` | 内置运行时（scrapling / curl_cffi 等） |
