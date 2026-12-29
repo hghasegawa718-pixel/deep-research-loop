@@ -32,7 +32,7 @@ def test_claim_quote_and_plan_binding_and_pack(tmp_path):
     res=task/"result.json"; res.write_text(json.dumps({"plan_sha256":hashlib.sha256((task/"manuscript/plan.json").read_bytes()).hexdigest()}),encoding="utf-8")
     assert v4.validate_plan_binding(task,res)["ok"] is True
     pack=task/"evidence-pack.json"; pack.write_text(json.dumps({"files":[{"path":"red-team-audit-r1.json"}]}),encoding="utf-8")
-    r=v4.validate_closure_pack_coverage(pack,task); assert "CLOSURE_PACK_MISSING:audits_r1_r12" in r["errors"]
+    r=v4.validate_closure_pack_coverage(pack,task); assert "CLOSURE_PACK_MISSING:closure_attestation" in r["errors"]
 
 def test_proofreading_contradiction(tmp_path):
     p=tmp_path/"p.json"; p.write_text(json.dumps({"notes":"不称年龄门","known_limitations":["因年龄门未取得"],"manuscript_sha256":"a"*64}),encoding="utf-8")
