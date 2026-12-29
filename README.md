@@ -125,13 +125,13 @@ deep-research-loop/
 ├── SKILL.md                  # Agent Skill 核心工作流规范（3.2）
 ├── docs/
 │   ├── README.md             # 文档总入口
-│   └── adapter-audit/        # 347/347 全量脚本审计（2026-12-27）
+│   └── adapter-audit/        # 347/347 历史脚本审计（2026-12-27 快照）
 │       ├── README.md         # 审计总则、平台组合、判读纪律
 │       ├── CAPABILITY_MATRIX.md  # 平台/层能力矩阵（当前实测摘要）
 │       ├── ANTI_MISTAKES.md  # 防呆清单（开工前先读）
-│       ├── CATALOG.md        # 347 脚本快速索引
+│       ├── CATALOG.md        # 347 脚本历史快速索引
 │       └── groups/           # 8 组逐脚本报告 + groups.json
-├── scripts/                  # drl.py 枢纽 + 347 个自有脚本（见 scripts/INDEX.md；按实际文件生成）
+├── scripts/                  # drl.py 枢纽 + 350 个自有脚本（见 scripts/INDEX.md；按实际文件生成）
 ├── agent_wholly_reach/       # AWR 同源 CLI 引擎
 ├── references/               # 研究模式、状态契约、平台边界与方法论手册
 ├── assets/                   # 桥接脚本、规则目录与校验清单
@@ -139,7 +139,7 @@ deep-research-loop/
 └── plugin.json / MANIFEST.md / setup_runtime.py / bootstrap.*  # 打包与运行时安装
 ```
 
-> **DRL vs AWR**：DRL 是 347 个自有脚本（平台获取 + 研究/写作/审计引擎）；AWR 是其中 333 个平台获取子集。14 个 DRL-only 脚本是研究/写作/台账工具与 `sync_roots.py`；别在 AWR 找它们。**防呆三问**：①我查了 `docs/adapter-audit/CAPABILITY_MATRIX.md` 对应平台吗？②我用的脚本是 LIVE 可用还是只通过了 CLI_HELP/COMPILE？③我是不是拿 0 评论样本/CLI帮助 当成了业务成功？
+> **DRL vs AWR**：当前 tracked 脚本为 DRL 350 / AWR 336（AWR 含 333 个平台获取/共享基础 + 3 个 gate/closure 工具）；差值 14 个 DRL-only 脚本是研究/写作/台账工具与 `sync_roots.py`。**防呆三问**：①我查了 `docs/adapter-audit/CAPABILITY_MATRIX.md` 对应平台吗？②我用的脚本是 LIVE 可用还是只通过了 CLI_HELP/COMPILE？③我是不是拿 0 评论样本/CLI帮助 当成了业务成功？
 
 ---
 
