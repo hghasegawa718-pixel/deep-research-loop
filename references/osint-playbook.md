@@ -32,7 +32,7 @@
 ### 3. 域名 / IP（domain / ip）
 ```
 第 1 步  research_domain_recon.py <domain>    子域枚举（theHarvester 链）
-第 2 步  research_whois.py <domain|ip>        WHOIS / 注册信息
+第 2 步  whois <domain>（系统命令；本包不提供 research_whois.py）  注册信息（隐私保护常见）
 第 3 步  research_openosint.py domain <domain> DNS/证书/Shodan 面（若已装）
 第 4 步  research_public_source_reader.py <url>  官网正文（主体识别）
 判定    WHOIS 隐私保护是常态——注册人不可得不算失败，改走「基础设施指纹」：

@@ -56,7 +56,7 @@ DRL 的最终交付是 `research_manuscript.py` 装配的完整长文，不是 p
 `red_team_packet.json` 只是入口，不是结案。**数据不够不派红队；派出后必须迭代到无可挑剔：**
 
 1. **准入（Ready-for-redteam）**：原件/哈希/URL/日期、关键主张逐句可溯、该拿的一手源、≥3竞争假说与证伪条件、反证与范围受限negative、机械审计回执、packet均齐备。只拿到二手摘要/刚开题不得开红队；红队可判 `not_ready_for_redteam`。
-2. **首轮审计**：`red-team-auditor` 独立找反例、引用漂移与合成越界；所有未解决 BLOCKER/MODERATE/NIT 都必须修，`pass` 只在剩余 open 硬/软问题为0且无关键未测项时成立。
+2. **首轮审计**：`red-team-auditor` 独立找反例、引用漂移与合成越界；所有未解决 BLOCKER/MODERATE/MINOR_EVIDENCE 都必须修，`pass` 只在剩余 open 硬/软问题为0且无关键未测项时成立。
 3. **新一轮调查（强制）**：每轮审计后回原URL/包/API/存档/计算补证或撤回错误，更新报告 `rN→rN+1`、packet、原件/哈希；只改措辞/只让原审查员快速追认不算。
 4. **新一轮红队（新文件/新回执）**：`red-team-audit-r{N+1}.json` 不覆盖旧审计，优先新红队实例；继续循环直到最终 pass 无可挑剔。未过闸只能标 `red_team_pending`/`blocked`，主代理不能自签通过。
 
