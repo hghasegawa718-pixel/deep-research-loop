@@ -25,6 +25,11 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 > 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **350** / AWR **336** 脚本，runtime **42**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
+### RFC-0010 状态诚实标记（2026-12-29）
+- `enforcement_level=advisory` until DSH host journal/present hook is actually available: lead-filled `lifecycle-events.jsonl` is only cache/projection, not accepted evidence.
+- No host journal => output must mark `delivery_status=unattested_draft`; do not call accepted/fail-closed/passed.
+- `drl.py admission --task-dir TASK --sessions-dir SESSIONS` is the only Real E2E gate; accepted only when host journal events exist, lifecycle verify ok, and host seal exists.
+
 ### RFC-0008 唯一执行入口（2026-12-29，根因修复）
 - 新 case 的研究生命周期只用 `python scripts/drl.py lifecycle ...`，不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
 - 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <UUID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
