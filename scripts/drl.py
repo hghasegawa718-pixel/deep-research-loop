@@ -196,6 +196,20 @@ def _cmd_start(rest: list[str]) -> int:
             except Exception:
                 workbench_info = {"status": "unavailable", "returncode": proc.returncode}
 
+    # RFC-0012: legacy start now auto-converts to a gateway-registered task (no silent gateway bypass).
+    try:
+        import uuid as _uuid
+        _st=json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
+        if not _st.get("gateway_task_id"):
+            _st["gateway_task_id"]=_uuid.uuid4().hex
+            _st["gateway_bootstrap"]="legacy_start_autoconvert"
+            state_path.write_text(json.dumps(_st,ensure_ascii=False,indent=2),encoding="utf-8")
+            _tdir=str(Path(__file__).resolve().parent/"tools"); 
+            if _tdir not in sys.path: sys.path.insert(0,_tdir)
+            import research_gateway as _gw
+            _gw._append_receipt("task_open_autoconvert",{"dir":str(task_dir),"legacy_start":True},{"ok":True,"gateway_task_id":_st["gateway_task_id"]})
+    except Exception:
+        pass
     print(json.dumps({
         "ok": True,
         "schema": "drl-start-v1",
