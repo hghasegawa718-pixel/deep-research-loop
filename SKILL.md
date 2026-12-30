@@ -182,14 +182,14 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
    - 先跑 `python awr.py resolve <URL>`、`awr route --platform <平台> --need <comments|profile|video|...>`、`awr boundaries`、`awr walls`；AWR `get` 会走平台适配器及内置传输链（直连→页内JSON→镜像→Wayback→CORS→缓存等）。
    - 例：B站评论走WBI/评论 adapter（`bilibili_wbi`、`research_bilibili_comments.py` 等）、贴吧走 `research_tieba_aiotieba.py` / aiotieba、Niconico走原始评论API、YouTube走字幕/评论适配器；平台明确时直接用其 adapter，不要拿通用浏览器硬爬。
    - 记录 `access_mode`（`anonymous` / `official_api` / `authorized_session` / `user_client_bridge` / `licensed_service`）与失败边界码（`WALL_CAPTCHA`、`WALL_SECURITY_CHECK`、`WALL_JS_SHELL`、`LOGIN_REQUIRED`、`RATE_LIMITED`、`UNREACHABLE_*` 等，按 `awr.py contract` 读真实字段）。
-2. **Tier 2｜通用反爬/渲染工具（平台适配器确实无解才升级）**：仅当 Tier 1 无适配器、或专用适配器/原生通道尝试后仍被反爬拦住，才按需升级以下通用工具（较重、较慢，注意其 venv/环境前置；看输出 title/正文是否真内容，不信 exit=0/status=ok）：
+2. **Tier 2｜通用反爬/渲染工具（平台适配器确实无解才升级）**：仅当 Tier 1 无适配器、或专用适配器/原生通道尝试后仍被反爬拦住，才按需升级以下通用工具（较重、较慢；仅在随包 runtime 已解包就绪时使用，例如 CloakBrowser 由 `research_agent_reach_setup.py` 从 skill 自带 wheelhouse/浏览器归档离线安装；看输出 title/正文是否真内容，不信 exit=0/status=ok）：
    - **Scrapling**（TLS指纹/ stealth / Cloudflare Turnstile）：
      `python scripts/runtime/research_scrapling.py --url "<URL>" --output-dir out --mode stealth --solve-cloudflare --impersonate chrome --timeout 180`
      （静态可用 `--mode fast`；JS页 `--mode js`；stealth需已装 scrapling venv）
    - **CloakBrowser**（隐身 Chromium，过机器人检测，最强浏览器档）：
      `python scripts/runtime/research_cloakbrowser.py --url "<URL>" --output-dir out --wait-ms 30000 --timeout 150`
      （等足约30s再看 title/正文；MidiShow 实测需等待）
-   - 其它通用渲染/反爬同级工具：`research_camoufox.py`（Firefox指纹）、`research_crawl4ai.py`（需要CDP模式）、`research_lightpanda.py`、`research_cloakbrowser.py` 的手工/行为层等；按目标站点适配选择。
+   - 其它通用渲染/反爬同级工具：`research_crawl4ai.py`（需要CDP模式）、`research_cloakbrowser.py` 的手工/行为层等；按目标站点适配选择。
 3. **Tier 3｜替代取证/边界**：Wayback/其它存档镜像、换平台账号、官方API、用户授权会话；仍拿不到就记录失败回执与边界，不循环重试、不把匿名层说成覆盖登录层。公开只读内容优先；不伪造登录。
 
 - **反爬升级记录**：`platform` → `platform_adapter_attempt`（命令/route/receipt）→ `generic_antibot_tier`（scrapling/cloakbrowser/...）→ `status/body_verified` → `fallback_reason`。
@@ -225,11 +225,11 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 4. **回译去找源头**：把中文说法翻回日文/英文等原生表达（如“友人”“作者”“亡くなった”“失踪”“掲示板”）在源平台搜索；同时查称呼变体、旧站外链、作者官网的BBS/Guestbook/日志。
 5. **分层记账**：证据卡标 `native_primary`（原生一手）/`native_secondary`（原语言二手）/`translation_secondary`（翻译/跨语言转述）；核心结论若只靠下游二手而源平台未做主要检索，不得 high/confirmed。报告必须显示“源平台查了什么、得到什么、哪些镜像只在本地圈流传”。
 
-## 🧰 通用爬虫工具矩阵（DRL/AWR；2026-12-26 全部拉取整合）
+## 🧰 通用爬虫工具矩阵（DRL/AWR；自包含 7 工具，2026-12-30 清理）
 
 
-- 调用统一为 `python scripts/runtime/research_<name>.py ... --json`（或 `python awr.py run <name> ...`），新脚本均有 `--health`（Scrapling/Firecrawl 按其实际参数/服务探测）。
-- 取舍层次：静态/轻量（extract/mdream）→ HTTP 指纹（scraptool/curl-impersonate/firecrawl）→ HTML 规则框架（autoscraper/scrapy/crawlee）→ JS/隐身浏览器（crawl4ai/Scrapling/CloakBrowser/camoufox/lightpanda）→ 文档（markitdown）。平台专用适配器始终优先于通用层；不要把所有页面都跑浏览器。
+- 调用统一为 `python scripts/runtime/research_<name>.py ... --json`（或 `python awr.py run <name> ...`），新脚本均有 `--health`（Scrapling 按其实际参数探测）。
+- 取舍层次：静态/轻量（extract/mdream）→ HTTP 指纹（scraptool/curl-impersonate）→ HTML 规则框架（autoscraper/scrapy/crawlee）→ JS/隐身浏览器（crawl4ai/Scrapling/CloakBrowser）→ 文档（markitdown）。平台专用适配器始终优先于通用层；不要把所有页面都跑浏览器。
 - 详细 commit、许可证、vendor 布局、命令、边界与 `setup_crawler_runtimes.py` 自检见 [references/crawler-toolchain.md](references/crawler-toolchain.md) 与 `vendor/README.md`。AWR 同步同一批适配器与 vendor junction。
 
 
@@ -421,7 +421,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 
 
-## 抓取九档决策链（拿到任何 URL 先读这段）
+## 抓取七档决策链（拿到任何 URL 先读这段）
 
 > 目标：**用最低成本拿到最高保真内容**。每档有明确的触发条件和升级信号，禁止跳档乱试。
 
@@ -432,10 +432,8 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 | 3 | **trafilatura** | `research_extract.py <url>` | 要「正文级」提取（去导航/广告/页脚） | 403/Cloudflare 页 |
 | 4 | **curl-cffi 梯子** | `research_scraptool.py <url>` | 有 TLS/UA 指纹风控（403/412） | 需要执行 JS |
 | 5 | **crawl4ai** | `research_crawl4ai.py <url>` | 页面必须 JS 渲染（SPA/懒加载） | 被指纹识别/挑战页 |
-| 6 | **lightpanda** | `research_lightpanda.py <url>` | 轻量 JS 渲染（省 10x 内存，WSL2） | 挑战页/需要持久会话 |
-| 7 | **cloakbrowser** | `scripts/access/research_authorized_browser.py` | 重反检测（登录墙前最后一档） | 需要交互操作 |
-| 8 | **camoufox** | `research_camoufox.py <url>` | Chromium 指纹被拉黑，换 Firefox 指纹 | 需要多步交互/推理 |
-| 9 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
+| 6 | **cloakbrowser** | `scripts/access/research_authorized_browser.py` | 重反检测（登录墙前最后一档） | 需要交互操作 |
+| 7 | **OSINT 侦探** | `scripts/adapters/misc/research_openosint.py username|email|shodan <t>` | 需要跨站身份/邮箱/IP 情报 | 深度画像→`research_maigret.py` |
 
 **每档统一信封**：`--json` 输出 `{"ok": bool, "content"/"markdown": str, "error": str|null}`。
 **NEED_SETUP 不是失败**——是「这档没配好」，按提示装完重试同档，或降一档继续。
@@ -444,8 +442,6 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 | 提示 | 一条命令修复 |
 |---|---|
-| `lightpanda: WSL 未安装` | 管理员 PowerShell：`wsl --install`（重启后自动可用） |
-| `camoufox 浏览器本体未安装` | `python scripts/runtime/research_camoufox.py --install`（2.4GB） |
 | `vendored chromium not found` | 从另一 skill 复制 `vendor/browser/chromium`（AWR 单装时） |
 | `mdream: node/mdream 缺失` | 重新解包插件（vendor/node/mdream + playwright driver 的 node.exe） |
 | `junction creation failed` | 删 `vendor/pw-browsers` 整个目录后重跑（适配器自动重建） |
@@ -454,8 +450,6 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ```bash
 python scripts/runtime/research_extract.py --html -   # 管道自测：有输出=第 2/3 档正常
-python scripts/runtime/research_lightpanda.py --health   # WSL 链路状态
-python scripts/runtime/research_camoufox.py --health     # camoufox 状态
 python scripts/runtime/research_crawl4ai.py --health     # chromium+patchright 状态
 ```
 
@@ -477,7 +471,7 @@ python scripts/runtime/research_crawl4ai.py --health     # chromium+patchright �
 ```
 vendor/
 ├── runtime/{crawl4ai,extract,scrapling}   三个 Python 栈（sys.path 顺序见 vendor/README.md）
-├── browser/{chromium,lightpanda,camoucat}  浏览器二进制
+├── browser/chromium                      浏览器二进制
 ├── node/mdream/                           JS 包（用 vendor 内 node.exe 跑）
 └── pw-browsers/                           playwright junction 层（自建）
 ```
