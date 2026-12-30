@@ -1,0 +1,52 @@
+{
+  "name": "drl-editorial",
+  "version": "1.0",
+  "colors": {
+    "primary": "1F3864",
+    "accent": "C0504D",
+    "ink": "222B35",
+    "muted": "5A6675",
+    "rule": "C9D2E0",
+    "rule_light": "DCE2EC",
+    "surface": "F2F5FA",
+    "surface_alt": "F4F7FB",
+    "callout": "F6F8FC",
+    "citation": "6C7FA0",
+    "white": "FFFFFF",
+    "tags": {
+      "事实": {"fg": "1F6F43", "bg": "E3F1E7"},
+      "推断": {"fg": "9C6500", "bg": "FBF0D5"},
+      "预测": {"fg": "1F4E79", "bg": "DCE9F7"},
+      "待验": {"fg": "5B3A87", "bg": "EDE4F6"},
+      "可检": {"fg": "4D4D4D", "bg": "E8E8E8"}
+    }
+  },
+  "fonts": {
+    "serif": "Noto Serif CJK SC",
+    "sans": "Noto Sans CJK SC",
+    "mono": "Consolas"
+  },
+  "sizes_pt": {
+    "body": 10.5,
+    "cover_label": 10,
+    "cover_title": 34,
+    "cover_subtitle": 19,
+    "cover_quote": 12.5,
+    "h1": 16,
+    "h2": 13,
+    "table_header": 8.8,
+    "table_body": 8.6,
+    "caption": 8.5,
+    "reference": 9.2,
+    "url": 7.8,
+    "citation": 7.5,
+    "tag": 8,
+    "header": 7.5,
+    "metric_number": 22,
+    "metric_label": 8.5
+  },
+  "page": {"width_cm": 21.0, "height_cm": 29.7, "left_cm": 2.0, "right_cm": 2.0, "top_cm": 2.2, "bottom_cm": 2.0, "content_width_cm": 16.0},
+  "paragraph": {"line_spacing": 1.6, "first_line_indent_chars": 2, "space_after_pt": 5, "alignment": "justify"},
+  "table": {"cell_margin_lr_dxa": 110, "cell_margin_tb_dxa": 70, "border_sz": 4, "max_rows_per_part": 12},
+  "verification": {"character_tolerance": 0.01}
+}

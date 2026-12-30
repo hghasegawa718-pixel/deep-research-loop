@@ -67,6 +67,15 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - 最终交付只允许 `lifecycle seal --task-dir TASK --final-md ...` 生成 `deliverables/lifecycle-manifest.json`；present 前必须 `lifecycle verify-path --task-dir TASK --path FILE` 返回 ok。未封签/错 SHA 的 deliverable 只能是 draft/legacy_invalid，不得称完成/通过。
 - 旧 `closure`/`closure3–7` 仅是诊断别名，不是新 case 的合法旁路；若 lifecycle verify 未 ok，不得 present、不得写“独立终审通过”。
 
+### Word 最终交付（3.3.0；正式交付必须是 Markdown + 精排 DOCX）
+
+- **最终交付成对给：`.md` 是内容源，`.docx` 是编辑级精排交付，两者都要给用户。** 只给 Markdown 链接、或把 `pandoc`/纯文本转 Word 冒充精排，均不算完成本交付规范。PDF 预览在 `--render auto` 能用 LibreOffice/Word COM 时作为校对附件同时产出，属于派生预览；用户要求的必需成品是 md + docx。
+- 唯一导出入口：`drl.py export-docx --task TASK --article manuscript/drafts/vNNNN/article.md --state research-state.json --out deliverables/DRL-<短标题>-精排版-v<版本>.docx`（可加 `--render auto|none`、`--metadata-json`、`--takeaway`）。实现为 `scripts/tools/research_docx_export.py`，主题令牌在 `assets/docx-theme.json`；不得在导出器里改结论、删注、改数字或直接改原稿/result。
+- 主题基线 `drl-editorial`：海军蓝 `#1F3864` + 砖红 `#C0504D`，正文思源宋体 10.5pt/行距1.60、首行缩进2字符；封面→一页读懂→真实页码目录→正文→参考文献→可选附录。固定顺序与验收细表见 `references/word-delivery.md`；题名/副标题/一句话结论/三层判断等编辑元数据放 `state.delivery`（`takeaway`、`judgment_layers`、`verdict`）或 `--metadata-json`/`--takeaway`，缺省必须留空/标未提供，不瞎编。
+- 导出必须读 `.export.json`：`ok=true`、`parity.within_1pct=true`、无 dangling/unused citations、无 raw markdown residue、core properties/主题色/表格/字体/超链接检查通过。`--render auto` 时 `toc.status=verified_pdf_two_pass` 且每章真实页码写 `*.toc_pages.json`，Word/LibreOffice 打不开或 TOC 未核验不得声称完成精排；无渲染器时 docx 仍可导出但必须披露 `toc.status=unverified_no_paginator`，不可伪造页码。
+- 归档与交付：导出在 `deliverables/` 生成 `DRL-…-精排版-v….docx`、同名 `.md`（原稿字节副本，不改原文）、`.export.json`；有 PDF 时同存并在最终答复注明页数。最终答复/交付卡同时列 Markdown 源与 DOCX 精排（可选 PDF 预览），并按当前 gateway/seal 规则如实标注 delivery_status；导出成功不等于研究或 canonical audit 通过。
+- 自动验收：`pytest tests/test_research_docx_export.py -q`；真实全稿渲染烟测同时检查 Word 能打开、PDF页数、目录页码、文档正文无 `[n][Sxxx]` 双编号残留、引文/参考对应、汉字 parity。任何失败退出码1，修导出器，不通过删改源稿规避。
+
 ### 第 0 步：每轮开工前先回读 SKILL.md（硬闸门，R0 / R+N / 红队后 R+1 全部适用）
 
 - **每轮第一次动作不是搜索/抓取/派红队，而是重新读取本文件 `SKILL.md` 的「每轮执行流程与分支处置」+「重点情况：豆瓣 IP 风控」；需要细表时再读 `docs/adapter-audit/ROLES.md` 和 `RUNTIME_CRAWLER_GUIDE.md`。**
@@ -397,6 +406,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 版本
 
+- **3.3.0 Word 精排交付版**：新增 `drl.py export-docx` / `research_docx_export.py` / `assets/docx-theme.json`，正式最终交付成对 Markdown + 编辑级 DOCX（封面/一页读懂/两遍真实页码目录/章节风格/证据胶囊/上标引用/三线固定表/重点框/页眉页脚/参考文献超链接），自动 OOXML 顺序与内容 parity 检查；操作规范见 `references/word-delivery.md`。
 - **3.2.0 反墙版**（依据一次真实研究事故的 14 条缺陷复盘）：
   - 搜索不再单点依赖托管端点：新增 `drl.py websearch`（18 provider、402/验证码/改写结果分类、`last_good` 提权、`probe` 可用性矩阵）。
   - 正文五级传输链：`drl.py fetch`（direct → 页内 JSON 状态 → jina → wayback → CORS 代理），实测把 36氪（200 + 56 字安全检测）与可灵（直连不可达）都拉回可读。

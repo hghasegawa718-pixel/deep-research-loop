@@ -7,6 +7,7 @@ clean entrypoint:
     python scripts/drl.py doctor
     python scripts/drl.py ach evaluate --file ach.json
     python scripts/drl.py audit --manuscript report.md --state research-state.json
+    python scripts/drl.py export-docx --task TASK --article manuscript/drafts/vNNNN/article.md --state research-state.json --out deliverables/DRL-short-精排版-v1.0.docx
     python scripts/drl.py gain --state research-state.json
     python scripts/drl.py diff --old old.json --new new.json
     python scripts/drl.py comments --input comments.jsonl --output-dir out/
@@ -53,13 +54,14 @@ def _find(name: str):
     hits = list(SCRIPTS.rglob(name))
     return hits[0] if hits else direct
 
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 SCRIPTS = Path(__file__).resolve().parent
 
 COMMANDS: dict[str, tuple[str, tuple[str, ...], str]] = {
     # Adversarial & verification
     "ach": ("research_ach.py", (), "Competing hypotheses (ACH) matrix & confidence calibration"),
     "audit": ("research_grounding_audit.py", ("audit",), "Sentence-level grounding, numeric drift & caliber audit"),
+    "export-docx": ("research_docx_export.py", (), "Editorial Markdown → DOCX + companion MD (DRL Word editorial theme, two-pass TOC, OOXML/parity checks)"),
     "gain": ("research_info_gain.py", ("gain",), "Per-round independent family gain & anti-spin monitor"),
     "diff": ("research_info_gain.py", ("diff",), "Living Research Diff between two state snapshots"),
     # Quantitative & computational

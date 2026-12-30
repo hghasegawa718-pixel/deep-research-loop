@@ -1,7 +1,7 @@
 [project]
 name = "deep-research-loop"
-version = "3.2.0"
-description = "High-rigor evidence-driven deep research skill: red-team blind audit, ACH, grounding audit, comment analytics, calc sandbox, primary sources, and interactive evidence graph."
+version = "3.3.0"
+description = "High-rigor evidence-driven deep research skill: red-team blind audit, ACH, grounding audit, comment analytics, calc sandbox, primary sources, interactive evidence graph, and editorial Markdown + DOCX delivery."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
