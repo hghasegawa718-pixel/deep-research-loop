@@ -40,6 +40,14 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
   5. 任何降级都必须在最终报告顶部写：`enforcement_level`, `e2e_evidence`, `delivery_status`, `gateway_receipt/errors`；不得隐藏。
 - **提交前检查**：`drl.py gateway verify_receipts` ok；gateway seal manifest artifact SHA 与 final 文件一致；`gateway admit` 返回 accepted=true 才能称通过。不同 harness 的 adapter 只负责能力探测、事件采集和 present/export 拦截，不得复制策略或默认假定任何特定 harness。
 
+### RFC-0012 单轨 Gateway 执行（优先于下方所有旧 start/gate 说明）
+- **新 case 只能 `drl.py gateway task_open` 建案**，生成 `gateway_task_id` + managed `manuscript/drafts/v0001/article.md`/plan/state + gateway receipt。旧 `drl.py start` 创建无 `gateway_task_id` 的 task 属 legacy，`lifecycle.verify` 报 `CASE_NOT_GATEWAY_OPENED`；不得当正式 case。
+- **报告只能写 managed manuscript**：禁止把根目录 `*-report.md` 当作交付；无 managed draft 但工作区有根报告报 `REPORT_OUTSIDE_MANAGED_MANUSCRIPT`。最终 artifact 必须来自 `gateway seal` 的 `deliverables/lifecycle-manifest.json`；手工 `Copy-Item` 到 deliverables 不算 seal。
+- **Reviewer 必须 gateway-issued prompt**：`gateway prompt_issue` 产生 prompt/receipt；reviewer 必须写 canonical `red-team-audit-rN.json` 并经 `gateway reviewer_event`。聊天 verdict（`PASS_WITH_MINOR`/`REVISE`/“修正后可交付”）不是 audit，不得据此改稿或交付。prompt 含“修订稿/上一轮/仍存在/prior findings”等 prior 线索而 audit 标 `blind=true` → `PRIOR_FINDINGS_PROMPT_REQUIRES_BLIND_FALSE`。
+- **每轮 grounding/state 门**：每次 draft 修改后必须重跑 grounding；`hard_pass=false` 或 `uncited_high_risk_count>0` 阻断 closure；`research-state` 必须 settled（非 draft/researching），claims/actions/sources 与 final report 同步；`grounding ok=true` 不等于 grounding pass。
+- **双出口 guard**：`present` 只允许 sealed artifact；最终答复中的 `.md` 链接也须经 gateway `final_guard`，未封签报告链接报 `UNSEALED_DELIVERY_LINK`，只能标 `enforcement_level=advisory`、`delivery_status=unattested_draft`，不得称完整研究报告/最终稿。无 hook harness 不能提供完整草稿链接交付，只能 blocked/advisory 声明。
+- **单轨**：下文旧 `start`/`gate reread`/`closure`/`research_manuscript` 说明仅为 legacy 诊断/历史兼容；新 case 只执行 `gateway task_open → prompt_issue → reviewer audit → reviewer_event → reread → closure/seal → present_verify/admit`。不要再以 `start --fresh` + 手工报告完成研究。
+
 ### RFC-0008 lifecycle（gateway 内部引擎/诊断入口，2026-12-29）
 - 新 case 的 portable 唯一入口是 RFC-0011 `python scripts/drl.py gateway ...`；gateway 内部调用 lifecycle 引擎。`python scripts/drl.py lifecycle ...` 只作 gateway 本地引擎/诊断入口，不是绕过 gateway 的第二入口；不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
 - 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <UUID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
