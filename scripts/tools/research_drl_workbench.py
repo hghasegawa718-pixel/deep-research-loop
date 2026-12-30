@@ -387,7 +387,7 @@ def op_review_request(task_id: str, revision: str = "", round_id: str = "") -> d
         _save_ticket(t)
         # Also record the gateway-issued prompt in the legacy lifecycle journal for interoperability.
         lc.issue_prompt(task, rd, art, "drl-controlled-reviewer", pp)
-        return {"ok": True, "ticket_id": tid, "round": rd, "revision": rev, "article_sha256": sha_now, "prompt": prompt, "next": f"Call drl_review_start with the prompt above, then mcp__drl__review_bind(ticket_id='{tid}', reviewer_session_id=<child session UUID returned by the spawn tool>)."}
+        return {"ok": True, "ticket_id": tid, "round": rd, "revision": rev, "article_sha256": sha_now, "prompt": prompt, "next": f"Call drl_review_start with the prompt above. The DSH host auto-binds this ticket to the real reviewer child when subagent/catalog is emitted. Do not search journals or call review_bind in the normal flow; wait for review completion, then check status/publish."}
 
     return gw._wrap("workbench_review_request", {"task_id": task_id, "revision": rev, "round": rd}, run)
 
@@ -423,12 +423,49 @@ def op_review_bind(ticket_id: str, reviewer_session_id: str) -> dict[str, Any]:
         return {"ok": False, "errors": ["TICKET_ALREADY_BOUND_TO_ANOTHER_REVIEWER"]}
     t["reviewer_session_id"] = sid
     t["bound_at"] = int(time.time())
+    t["binding_source"] = "main-agent-tool"
 
     def run():
         _save_ticket(t)
-        return {"ok": True, "ticket_id": ticket_id, "round": t["round"], "reviewer_session_id": sid, "revision": t["revision"]}
+        return {"ok": True, "ticket_id": ticket_id, "round": t["round"], "reviewer_session_id": sid, "revision": t["revision"], "binding_source": "main-agent-tool"}
 
     return gw._wrap("workbench_review_bind", {"ticket_id": ticket_id, "reviewer_session_id": sid}, run)
+
+
+def op_host_bind(ticket_id: str, reviewer_session_id: str, reviewer_name: str = "") -> dict[str, Any]:
+    """Trusted DSH host CLI: bind when the real `subagent/catalog` event announces the child.
+
+    This is intentionally not exposed as an MCP tool. The host guard invokes this
+    entrypoint from its session/event hook, so the reviewer never depends on the
+    parent model discovering or echoing a session UUID.
+    """
+    t, err = _load_ticket(ticket_id)
+    if err:
+        return {"ok": False, "errors": [err]}
+    assert t is not None
+    sid = str(reviewer_session_id or "").strip()
+    if not SESSION_ID_RE.fullmatch(sid):
+        return {"ok": False, "errors": ["REVIEWER_SESSION_ID_INVALID"]}
+    name = str(reviewer_name or "").strip()
+    if name and not re.fullmatch(r"[A-Za-z0-9._-]{1,96}", name):
+        return {"ok": False, "errors": ["REVIEWER_NAME_INVALID"]}
+    if t.get("status") != "issued":
+        return {"ok": False, "errors": ["TICKET_NOT_OPEN"]}
+    if t.get("reviewer_session_id"):
+        if t["reviewer_session_id"] == sid:
+            return {"ok": True, "already_bound": True, "ticket_id": ticket_id, "round": t["round"], "reviewer_session_id": sid, "revision": t["revision"], "binding_source": t.get("binding_source", "existing")}
+        return {"ok": False, "errors": ["TICKET_ALREADY_BOUND_TO_ANOTHER_REVIEWER"]}
+    t["reviewer_session_id"] = sid
+    t["bound_at"] = int(time.time())
+    t["binding_source"] = "dsh-host-subagent-catalog"
+    if name:
+        t["reviewer_name"] = name
+
+    def run():
+        _save_ticket(t)
+        return {"ok": True, "ticket_id": ticket_id, "round": t["round"], "reviewer_session_id": sid, "reviewer_name": name or None, "revision": t["revision"], "binding_source": "dsh-host-subagent-catalog"}
+
+    return gw._wrap("workbench_review_bind_host", {"ticket_id": ticket_id, "reviewer_session_id": sid, "reviewer_name": name}, run)
 
 
 def op_review_read(ticket_id: str) -> dict[str, Any]:
@@ -680,10 +717,18 @@ def serve() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="RFC-0016 DRL Controlled Workbench MCP server (stdio)")
     ap.add_argument("--self-test", action="store_true", help="print tool count/config roots and exit")
+    ap.add_argument("--host-bind", nargs=2, metavar=("TICKET_ID", "REVIEWER_SESSION_ID"), help="trusted DSH host hook: atomically bind a real child announced by subagent/catalog")
+    ap.add_argument("--reviewer-name", default="", help="reviewer child name recorded by host auto-bind")
     ns = ap.parse_args(argv)
     if ns.self_test:
         print(json.dumps({"ok": True, "schema": "drl-workbench-mcp-v1", "tools": [t["name"] for t in TOOLS], "root": str(_root()), "gateway_home": str(gw._home())}, ensure_ascii=False))
         return 0
+    if ns.host_bind:
+        try: sys.stdout.reconfigure(encoding="utf-8")
+        except Exception: pass
+        result = op_host_bind(ns.host_bind[0], ns.host_bind[1], ns.reviewer_name)
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        return 0 if result.get("ok") else 2
     return serve()
 
 

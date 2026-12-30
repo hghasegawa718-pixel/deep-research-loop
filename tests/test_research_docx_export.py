@@ -60,3 +60,19 @@ def test_long_table_split_and_toc_input(tmp_path):
     from docx import Document
     d=Document(str(out)); caps=[p.text for p in d.paragraphs if p.text.startswith("表 1")]
     assert "表 1　证据矩阵" in caps and "表 1　证据矩阵（续）" in caps
+
+
+def test_explicit_s_ledger_citations_and_lead_are_preserved(tmp_path):
+    art = tmp_path / "article.md"
+    art.write_text("# 真实来源样例\n\n这是一段带明确来源键的正文。[S001]\n\n## 核验结果\n\n结论正文。[S001]\n\n## 参考文献\n\n- [S001] 官方文档. https://example.org/source\n", encoding="utf-8")
+    sp = tmp_path / "research-state.json"; sp.write_text(json.dumps({"task": {"title": "真实来源样例", "question": "引用是否保留？", "mode": "academic-tech", "as_of": "2026-12-30"}, "sources": [{"id": "S001"}], "claims": []}, ensure_ascii=False), encoding="utf-8")
+    r, out, rep = _run(tmp_path, art, sp)
+    assert r.returncode == 0 and rep["ok"], r.stderr
+    assert rep["counts"]["chapters"] == 2
+    from docx import Document
+    d = Document(str(out)); text = "\n".join(p.text for p in d.paragraphs) + "\n" + "\n".join(c.text for t in d.tables for row in t.rows for c in row.cells)
+    assert "[S001]" in text and "一、核验结果" in text and "二、参考文献" in text
+    assert "一、前言" not in text and "一、__lead__" not in text
+    # Both body citation runs are real superscripts, not dropped/plain brackets.
+    sup = [run.text for p in d.paragraphs for run in p.runs if run.font.superscript]
+    assert len(sup) >= 2 and all(x == "[S001]" for x in sup)

@@ -406,6 +406,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 版本
 
+- **3.4.0 受控审稿原子绑定版**：DSH host guard 在真实 `subagent/catalog` 事件出现时，把 `drl_review_start` 的 reviewer name + prompt 内 ticket 关联到 childId，调用 gateway 认可的 `--host-bind` 自动绑定；主代理不再 grep 宿主日志、不再调用 `review_bind`，也不会发生 submit-before-bind。
 - **3.3.0 Word 精排交付版**：新增 `drl.py export-docx` / `research_docx_export.py` / `assets/docx-theme.json`，正式最终交付成对 Markdown + 编辑级 DOCX（封面/一页读懂/两遍真实页码目录/章节风格/证据胶囊/上标引用/三线固定表/重点框/页眉页脚/参考文献超链接），自动 OOXML 顺序与内容 parity 检查；操作规范见 `references/word-delivery.md`。
 - **3.2.0 反墙版**（依据一次真实研究事故的 14 条缺陷复盘）：
   - 搜索不再单点依赖托管端点：新增 `drl.py websearch`（18 provider、402/验证码/改写结果分类、`last_good` 提权、`probe` 可用性矩阵）。

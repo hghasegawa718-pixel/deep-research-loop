@@ -1,6 +1,6 @@
 [project]
 name = "deep-research-loop"
-version = "3.3.0"
+version = "3.4.0"
 description = "High-rigor evidence-driven deep research skill: red-team blind audit, ACH, grounding audit, comment analytics, calc sandbox, primary sources, interactive evidence graph, and editorial Markdown + DOCX delivery."
 readme = "README.md"
 license = {text = "MIT"}

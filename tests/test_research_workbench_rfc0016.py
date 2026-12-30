@@ -162,3 +162,35 @@ def test_ticket_bound_review_grounding_and_signed_publish(tmp_path, monkeypatch)
     assert stale["ok"] is False and stale["accepted"] is False
     assert "WORKBENCH_SEAL_REVISION_MISMATCH" in stale["errors"]
     assert w.gw.verify_receipts()["ok"] is True
+
+
+def test_dsh_host_autobind_cli_binds_real_child_before_reviewer_submit(tmp_path, monkeypatch):
+    w = _wb(tmp_path, monkeypatch, "main")
+    opened = w.op_task_open("Host auto-bind test?", "Host auto-bind", as_of="2026-12-30")
+    tid = opened["task_id"]
+    good = "# Protocol fixture\n\nA local workflow check.\n"
+    w.op_article_write(tid, "v0001", good)
+    assert w.op_ground(tid)["hard_pass"] is True
+    req = w.op_review_request(tid)
+    assert req["ok"] and "auto-binds" in req["next"] and "Do not search journals" in req["next"]
+    ticket = req["ticket_id"]
+    child = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    env = os.environ.copy(); env.update({"DRL_WORKBENCH_ROOT": str(tmp_path / "tasks"), "DRL_GATEWAY_HOME": str(tmp_path / "gateway"), "DRL_WORKBENCH_ROLE": "main", "PYTHONUTF8": "1"})
+    cp = subprocess.run([sys.executable, str(SCRIPT), "--host-bind", ticket, child, "--reviewer-name", "blind-reviewer-auto"], capture_output=True, text=True, encoding="utf-8", env=env, timeout=20)
+    assert cp.returncode == 0, cp.stderr + cp.stdout
+    out = json.loads(cp.stdout)
+    assert out["ok"] and out["reviewer_session_id"] == child and out["binding_source"] == "dsh-host-subagent-catalog"
+    stored, err = w._load_ticket(ticket); assert err is None
+    assert stored["reviewer_session_id"] == child and stored["reviewer_name"] == "blind-reviewer-auto"
+    assert stored["binding_source"] == "dsh-host-subagent-catalog"
+    # Replayed host event is idempotent; another child cannot steal the ticket.
+    again = w.op_host_bind(ticket, child, "blind-reviewer-auto")
+    assert again["ok"] and again.get("already_bound") is True
+    conflict = w.op_host_bind(ticket, "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff", "blind-reviewer-other")
+    assert conflict == {"ok": False, "errors": ["TICKET_ALREADY_BOUND_TO_ANOTHER_REVIEWER"]}
+    # Reviewer receives no UUID; it simply submits and the gateway validates canonical audit against the host binding.
+    w.ROLE = "reviewer"
+    assert w.op_review_submit(ticket, {"verdict": "pass", "summary": "protocol fixture only", "findings": []})["ok"] is True
+    audit = json.loads((tmp_path / "gateway" / "workbench-audits" / f"{tid}-R1-{ticket}.json").read_text(encoding="utf-8"))
+    assert audit["review_context"]["subagent_session_id"] == child
+    assert w.gw.verify_receipts()["ok"] is True

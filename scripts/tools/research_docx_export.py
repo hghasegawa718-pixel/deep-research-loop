@@ -254,14 +254,14 @@ class MarkdownParser:
                 mcap = re.match(r"^表\s*\d+[　\s、:：.-].{0,80}$", strip_inline(txt))
                 if mcap and len(txt) < 120 and (i + 1 < len(lines) and any(x.lstrip().startswith("|") for x in lines[i:i + 4])):
                     pending_caption = strip_inline(txt); return
-                if current is None: current = Chapter("前言"); self.chapters.append(current)
+                if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                 current.blocks.append(("para", txt))
         while i < len(lines):
             line = lines[i]
             if line.strip().startswith("```"):
                 flush(); lang = line.strip()[3:].strip(); code = []; i += 1
                 while i < len(lines) and not lines[i].strip().startswith("```"): code.append(lines[i]); i += 1
-                if current is None: current = Chapter("前言"); self.chapters.append(current)
+                if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                 current.blocks.append(("code", "\n".join(code), lang)); i += 1; continue
             if not line.strip(): flush(); i += 1; continue
             m = re.match(r"^(#{1,4})\s+(.+)$", line)
@@ -269,11 +269,13 @@ class MarkdownParser:
                 flush(); level = len(m.group(1)); h = strip_inline(m.group(2))
                 if level == 1 and not self.title: self.title = h
                 elif level <= 2:
-                    if re.match(r"^(参考文献|References|参考书目)$", h, re.I): self.has_refs_section = True; current = None
+                    if re.match(r"^(参考文献|References|参考书目)$", h, re.I):
+                        self.has_refs_section = True
+                        current = Chapter(h); self.chapters.append(current)
                     else:
                         current = Chapter(h); self.chapters.append(current)
                 else:
-                    if current is None: current = Chapter("前言"); self.chapters.append(current)
+                    if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                     current.blocks.append(("sub", h))
                 i += 1; continue
             if line.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:|-]+\|[\s:|-]*$", lines[i + 1]):
@@ -283,13 +285,13 @@ class MarkdownParser:
                 while i < len(lines) and lines[i].lstrip().startswith("|"): rows.append(cells(lines[i])); i += 1
                 self.table_count += 1
                 cap = pending_caption or f"表 {self.table_count}　数据表"; pending_caption = None
-                if current is None: current = Chapter("前言"); self.chapters.append(current)
+                if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                 current.blocks.append(("table", cap, rows)); continue
             m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", line.strip())
             if m:
                 flush()
                 if current is None:
-                    current = Chapter("前言"); self.chapters.append(current)
+                    current = Chapter("__lead__"); self.chapters.append(current)
                 current.blocks.append(("image", m.group(1) or f"图 {len(self.images)+1}", m.group(2))); self.images.append(m.group(2)); i += 1; continue
             if line.lstrip().startswith(">"):
                 flush(); q = []
@@ -298,14 +300,14 @@ class MarkdownParser:
                 qtxt = "\n".join(q).strip()
                 if not self.quote and not current: self.quote = strip_inline(qtxt)
                 else:
-                    if current is None: current = Chapter("前言"); self.chapters.append(current)
+                    if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                     current.blocks.append(("callout", qtxt))
                 continue
             m = re.match(r"^\s*(?:[-*+]|\d+[.)])\s+(.+)$", line)
             if m:
                 flush(); items = []
                 while i < len(lines) and (mm := re.match(r"^\s*(?:[-*+]|\d+[.)])\s+(.+)$", lines[i])): items.append(mm.group(1)); i += 1
-                if current is None: current = Chapter("前言"); self.chapters.append(current)
+                if current is None: current = Chapter("__lead__"); self.chapters.append(current)
                 for it in items: current.blocks.append(("list", it))
                 continue
             # horizontal rule / bare footnote definition already removed / TOC-like lines skip
@@ -352,6 +354,10 @@ class EditorialExporter:
 
     def add_inline(self, p, text: str, size: float | None = None, color: str | None = None, font: str | None = None, bold_default: bool = False):
         text = strip_emoji(text)
+        # Dual footnote/source markers are one citation in prose. A standalone
+        # [Sxxx] is kept as a labelled superscript when the manuscript supplies
+        # its own [Sxxx] reference list (no source marker may vanish).
+        text = re.sub(r"\[(\^\d+|\d+)\]\[S\d+\]", r"[\1]", text)
         size = size or self.s["body"]; color = color or self.c["ink"]; font = font or self.f["serif"]
         # token order: markdown link, bold, italic, inline code, footnote/citation, evidence tag
         pattern = re.compile(r"(\[[^\]^]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[\^\d+\]|\[S\d+\]|【[^】]+】|\[\d+\](?=\D|$))")
@@ -373,8 +379,9 @@ class EditorialExporter:
             elif tok.startswith("[^"):
                 n = tok[2:-1]; self.citation_used.append(n); r = p.add_run(f"[{n}]"); set_run_font(r, font, self.s["citation"], False, None, self.c["citation"]); r.font.superscript = True
             elif tok.startswith("[S"):
-                # Source ids are internal ledger addresses; the editorial DOCX keeps the numeric reference only.
-                pass
+                # Article-specific S-ledger citation: retain the explicit key
+                # in superscript when the article itself carries its mapping.
+                r = p.add_run(tok); set_run_font(r, font, self.s["citation"], False, None, self.c["citation"]); r.font.superscript = True
             elif tok.startswith("["):
                 n = tok[1:-1]; self.citation_used.append(n); r = p.add_run(f"[{n}]"); set_run_font(r, font, self.s["citation"], False, None, self.c["citation"]); r.font.superscript = True
             elif tok.startswith("【") and tok.endswith("】"):
@@ -400,7 +407,7 @@ class EditorialExporter:
     def cover(self, title, subtitle, quote, meta_rows, pills):
         self.para(self.meta.get("cover_label", "DEEP RESEARCH LOOP · 证据驱动研究"), first_indent=False, space_before=36, space_after=18, font=self.f["sans"], size=self.s["cover_label"], color=self.c["accent"], bold=True)
         self.body_plain.append(title)
-        if quote: self.body_plain.append(quote)
+        if quote and quote == getattr(self, "parity_source_quote", ""): self.body_plain.append(quote)
         self.para(title, first_indent=False, align=WD_ALIGN_PARAGRAPH.LEFT, space_before=24, space_after=10, font=self.f["serif"], size=self.s["cover_title"], color=self.c["primary"], bold=True, line_spacing=1.1)
         self.para(subtitle, first_indent=False, space_after=18, font=self.f["serif"], size=self.s["cover_subtitle"], color=self.c["ink"], line_spacing=1.25)
         rule = self.para("", first_indent=False, space_after=18); set_paragraph_bottom_border(rule, self.c["accent"], 12)
@@ -625,7 +632,10 @@ def main(argv=None) -> int:
     quote = meta_in.get("quote") or parser.quote or ""
     sources = len(state.get("sources") or []); claims = len(state.get("claims") or []); han = cjk_count(md)
     # Detect canonical audits without inventing verdicts.
-    audits = sorted(list(article.parent.glob("red-team-audit-r*.json")) + list((article.parent.parent.parent / "receipts").glob("red-team-audit-r*.json")) if task else [])
+    audit_candidates = list(article.parent.glob("red-team-audit-r*.json")) + list((article.parent.parent.parent / "receipts").glob("red-team-audit-r*.json"))
+    if task:
+        audit_candidates += list((task / "receipts").glob("red-team-audit-r*.json")) + list((task / "manuscript").rglob("red-team-audit-r*.json"))
+    audits = sorted({p.resolve() for p in audit_candidates if p.is_file()}, key=lambda p: (p.stat().st_mtime, p.name))
     verdict = ""; blockers = None; rounds = len(audits)
     if audits:
         try:
@@ -649,13 +659,15 @@ def main(argv=None) -> int:
     out = Path(ns.out).expanduser().resolve() if ns.out else ((task / "deliverables" if task else article.parent) / f"DRL-{re.sub(r'[\\/:*?\"<>|\\s]+', '-', title)[:32]}-精排版-{version}.docx"); out.parent.mkdir(parents=True, exist_ok=True)
     toc_pages = json.loads(Path(ns.toc_pages_json).read_text(encoding="utf-8")) if ns.toc_pages_json else {}
     chapters = parser.chapters
+    toc_chapters = [ch for ch in chapters if ch.title != "__lead__"]
 
     def build(toc_map):
-        ex = EditorialExporter(theme, meta, toc_map); ex.images_done = []; ex.cover(title, subtitle, quote, cover_meta, pills); ex.summary({"takeaway": takeaway, "cards": cards, "layers": layers}); ex.toc(chapters)
+        ex = EditorialExporter(theme, meta, toc_map); ex.images_done = []; ex.parity_source_quote = parser.quote or ""; ex.cover(title, subtitle, quote, cover_meta, pills); ex.summary({"takeaway": takeaway, "cards": cards, "layers": layers}); ex.toc(toc_chapters)
+        chapter_no = 0
         for ch in chapters:
-            ex.heading(re.sub(r"^[一二三四五六七八九十百]+、\s*", "", ch.title), num=len([x for x in ex.body_plain if False]) + (len([1 for _ in []]) or 0) + 0) if False else None
-            # chapter number is based on chapter order, not body text
-            idx = chapters.index(ch) + 1; ex.heading(re.sub(r"^[一二三四五六七八九十百]+、\s*", "", ch.title), num=idx)
+            if ch.title != "__lead__":
+                chapter_no += 1
+                ex.heading(re.sub(r"^[一二三四五六七八九十百]+、\s*", "", ch.title), num=chapter_no)
             for blk in ch.blocks:
                 kind = blk[0]
                 if kind == "para": ex.para_md(blk[1])
@@ -673,7 +685,7 @@ def main(argv=None) -> int:
         pdf_path = out.with_suffix(".pdf"); render_info = render_pdf(out, pdf_path)
         if render_info.get("ok") and not toc_pages:
             try:
-                toc_pages = extract_toc_pages(pdf_path, chapters); (out.parent / (out.stem + ".toc_pages.json")).write_text(json.dumps(toc_pages, ensure_ascii=False, indent=2), encoding="utf-8"); toc_status = "verified_pdf_two_pass" if toc_pages else "unmapped"; ex = build(toc_pages); render_info2 = render_pdf(out, pdf_path); render_info["second_pass"] = render_info2
+                toc_pages = extract_toc_pages(pdf_path, toc_chapters); (out.parent / (out.stem + ".toc_pages.json")).write_text(json.dumps(toc_pages, ensure_ascii=False, indent=2), encoding="utf-8"); toc_status = "verified_pdf_two_pass" if toc_pages else "unmapped"; ex = build(toc_pages); render_info2 = render_pdf(out, pdf_path); render_info["second_pass"] = render_info2
             except Exception as exc: toc_status = "render_extract_failed"; render_info["toc_error"] = str(exc)[:300]
     # Companion Markdown exact copy (source stays untouched).
     md_out = Path(ns.md_out).expanduser().resolve() if ns.md_out else out.with_suffix(".md")
@@ -683,7 +695,7 @@ def main(argv=None) -> int:
     for raw in [r"\*\*", r"\[\^\d+\]", r"\[S\d+\]"]:
         if re.search(raw, "\n".join(ex.body_plain), re.M): raw_residue.append(raw)
     src_chars = cjk_count(md); dst_chars = cjk_count("\n".join(ex.body_plain)); ratio = (abs(dst_chars - src_chars) / src_chars) if src_chars else 0.0
-    report = {"ok": len(raw_residue) == 0 and not dangling and not ex.raw_issues, "schema": "drl-docx-export-v1", "theme": ns.theme, "source": {"article": str(article), "sha256": sha256(article), "unchanged": True, "han": han, "visible_chars": visible_count(md)}, "docx": {"path": str(out), "sha256": sha256(out), "bytes": out.stat().st_size}, "markdown_copy": {"path": str(md_out), "sha256": sha256(md_out), "bytes": md_out.stat().st_size}, "pdf": {"path": str(pdf_path) if pdf_path and pdf_path.is_file() else None, "render": render_info}, "toc": {"status": toc_status, "pages": toc_pages}, "counts": {"chapters": len(chapters), "tables": parser.table_count, "images": len(parser.images), "footnotes": len(defined), "citation_refs": len(ex.citation_used), "tags_seen": ex.tags_seen}, "parity": {"source_han": src_chars, "docx_body_han": dst_chars, "relative_error": round(ratio, 6), "within_1pct": abs(dst_chars - src_chars) <= max(2, src_chars * theme["verification"]["character_tolerance"]), "dangling_citations": dangling, "unused_references": unused, "raw_markdown_residue": raw_residue, "issues": ex.raw_issues}, "metadata": {"title": title, "version": version, "subject": meta["audit_status"], "auditor": "Deep Research Loop"}}
+    report = {"ok": len(raw_residue) == 0 and not dangling and not ex.raw_issues, "schema": "drl-docx-export-v1", "theme": ns.theme, "source": {"article": str(article), "sha256": sha256(article), "unchanged": True, "han": han, "visible_chars": visible_count(md)}, "docx": {"path": str(out), "sha256": sha256(out), "bytes": out.stat().st_size}, "markdown_copy": {"path": str(md_out), "sha256": sha256(md_out), "bytes": md_out.stat().st_size}, "pdf": {"path": str(pdf_path) if pdf_path and pdf_path.is_file() else None, "render": render_info}, "toc": {"status": toc_status, "pages": toc_pages}, "counts": {"chapters": len(toc_chapters), "tables": parser.table_count, "images": len(parser.images), "footnotes": len(defined), "citation_refs": len(ex.citation_used), "tags_seen": ex.tags_seen}, "parity": {"source_han": src_chars, "docx_body_han": dst_chars, "relative_error": round(ratio, 6), "within_1pct": abs(dst_chars - src_chars) <= max(2, src_chars * theme["verification"]["character_tolerance"]), "dangling_citations": dangling, "unused_references": unused, "raw_markdown_residue": raw_residue, "issues": ex.raw_issues}, "metadata": {"title": title, "version": version, "subject": meta["audit_status"], "auditor": "Deep Research Loop"}}
     if not report["ok"] or not report["parity"]["within_1pct"]: report["ok"] = False
     (out.parent / (out.stem + ".export.json")).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2)); return 0 if report["ok"] else 1
