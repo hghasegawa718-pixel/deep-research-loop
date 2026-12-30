@@ -20,3 +20,19 @@ def test_reviewer_event_requires_gateway_prompt(tmp_path):
     a.write_text(json.dumps({"schema":"redteam-audit-v2","round":"R1","verdict":"pass","review_context":{"subagent_session_id":"x"},"audited_manuscript":{}}),encoding="utf-8")
     r=g.reviewer_event(str(t),"R1",str(a),"x")
     assert not r["ok"] and any("PROMPT_NOT_ISSUED" in e for e in r["errors"])
+
+
+def test_target_incident_replay_blocks_legacy_root_report(tmp_path):
+    from scripts.tools import research_lifecycle as lc
+    import json
+    t=tmp_path/"rpg-maker-horror-research"; (t/"receipts").mkdir(parents=True); (t/"manuscript").mkdir()
+    # target-like legacy state: no gateway_task_id, draft/researching, sources only
+    (t/"research-state.json").write_text(json.dumps({"version":1,"sources":[{"id":"S001"}],"claims":[],"actions":[],"delivery":{"status":"draft"},"task":{"phase":"researching"}}),encoding="utf-8")
+    root=tmp_path/"rpg-maker-horror-report.md"; root.write_text("# legacy root report",encoding="utf-8")
+    v=lc.verify(t)
+    assert not v["ok"]
+    for e in ["HOST_JOURNAL_MISSING","LIFECYCLE_EVENTS_MISSING","AUDIT_MISSING"]:
+        assert e in v["errors"], (e,v["errors"])
+    fg=g.final_guard(f"[report]({root.as_posix()})",str(t))
+    assert not fg["ok"] and any("UNSEALED_DELIVERY_LINK" in e for e in fg["errors"])
+    assert fg["delivery_status"]=="unattested_draft"
