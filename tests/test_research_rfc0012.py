@@ -31,7 +31,7 @@ def test_target_incident_replay_blocks_legacy_root_report(tmp_path):
     root=tmp_path/"rpg-maker-horror-report.md"; root.write_text("# legacy root report",encoding="utf-8")
     v=lc.verify(t)
     assert not v["ok"]
-    for e in ["HOST_JOURNAL_MISSING","LIFECYCLE_EVENTS_MISSING","AUDIT_MISSING"]:
+    for e in ["CASE_NOT_GATEWAY_OPENED","HOST_JOURNAL_MISSING","LIFECYCLE_EVENTS_MISSING","AUDIT_MISSING"]:
         assert e in v["errors"], (e,v["errors"])
     fg=g.final_guard(f"[report]({root.as_posix()})",str(t))
     assert not fg["ok"] and any("UNSEALED_DELIVERY_LINK" in e for e in fg["errors"])
