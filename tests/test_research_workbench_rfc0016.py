@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import round_support as cases
 import pytest
 import json
 import os
@@ -20,13 +21,14 @@ def _wb(tmp_path, monkeypatch, role="main"):
     monkeypatch.setenv("DRL_GATEWAY_HOME", str(tmp_path / "gateway"))
     monkeypatch.setenv("DRL_WORKBENCH_ROLE", role)
     import research_drl_workbench as w
+    monkeypatch.setattr(w.rounds.public, 'fetch_public', lambda url: cases.BODIES[url].encode())
     return importlib.reload(w)
 
 
 def test_tool_surface_is_only_semantic_allowlist(tmp_path, monkeypatch):
     w = _wb(tmp_path, monkeypatch, "main")
     names = [t["name"] for t in w.TOOLS]
-    assert names == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish"]
+    assert names == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "source_read", "restart_round"]
     forbidden = {"write", "edit", "pwsh", "bash", "terminal", "subagent", "present", "seal", "publish_any_path"}
     assert not (set(names) & forbidden)
     r = _wb(tmp_path, monkeypatch, "reviewer")
@@ -66,7 +68,7 @@ def test_semantic_effects_and_seal_gate(tmp_path, monkeypatch):
 
 def test_grounding_returns_real_failure_without_publishing(tmp_path, monkeypatch):
     w = _wb(tmp_path, monkeypatch)
-    r = w.op_task_open("Grounding test?", title="Grounding test", as_of="2026-12-30")
+    r = w.op_task_open("Grounding test?", title="Grounding test", mode="forensic", as_of="2026-12-30")
     tid = r["task_id"]
     w.op_article_write(tid, "v0001", "# Draft\n\nIn 2004 the first version was released and caused a global wave.\n")
     g = w.op_ground(tid)
@@ -103,8 +105,8 @@ def test_mcp_stdio_lists_semantic_tools_and_denies_publish(tmp_path, monkeypatch
         assert "no raw filesystem" in init["result"]["instructions"]
         rpc(None, "notifications/initialized", {})
         listed = rpc(2, "tools/list", {})
-        assert [t["name"] for t in listed["result"]["tools"]] == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish"]
-        opened = rpc(3, "tools/call", {"name": "task_open", "arguments": {"question": "MCP task?"}})
+        assert [t["name"] for t in listed["result"]["tools"]] == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "source_read", "restart_round"]
+        opened = rpc(3, "tools/call", {"name": "task_open", "arguments": {"question": "MCP task?", "mode": "forensic"}})
         assert opened["result"]["isError"] is False
         tid = json.loads(opened["result"]["content"][0]["text"])["task_id"]
         denied = rpc(4, "tools/call", {"name": "publish", "arguments": {"task_id": tid}})
@@ -120,13 +122,14 @@ def test_mcp_stdio_lists_semantic_tools_and_denies_publish(tmp_path, monkeypatch
 
 def test_ticket_bound_review_grounding_and_signed_publish(tmp_path, monkeypatch):
     w = _wb(tmp_path, monkeypatch, "main")
-    opened = w.op_task_open("Controlled positive smoke?", "Controlled positive smoke", as_of="2026-12-30")
+    opened = w.op_task_open("Controlled positive smoke?", "Controlled positive smoke", mode="forensic", as_of="2026-12-30")
     tid = opened["task_id"]
     # This protocol smoke checks mechanics only; hard_pass here is not a truth claim.
-    good = "# Smoke test\n\nA draft claim from memory.\n"
+    assert w.op_investigate(tid, cases.plan())['ok']
+    good = cases.paper()
     wr = w.op_article_write(tid, "v0001", good)
     assert wr["ok"] and wr["revision"] == "v0002"
-    g = w.op_ground(tid)
+    g = w.op_ground(tid, packet=cases.packet())
     assert g["ok"] and g["hard_pass"] is True
     req = w.op_review_request(tid)
     assert req["ok"] and req["round"] == "R1" and req["revision"] == "v0002"
@@ -138,6 +141,7 @@ def test_ticket_bound_review_grounding_and_signed_publish(tmp_path, monkeypatch)
     assert w.op_review_submit(ticket, {"verdict": "pass", "summary": "ok", "findings": []})["errors"] == ["TOOL_NOT_ALLOWED_FOR_ROLE"]
     w.ROLE = "reviewer"
     assert w.op_publish(tid)["errors"] == ["TOOL_NOT_ALLOWED_FOR_ROLE"]
+    monkeypatch.setenv('DRL_REVIEWER_SESSION_ID', fake_reviewer_session)
     snap = w.op_review_read(ticket)
     assert snap["ok"] and "Smoke test" in snap["snapshot"] and snap["article_sha256"] == wr["article_sha256"]
     denied = w.op_review_submit(ticket, {"verdict": "pass", "summary": "bad", "findings": [{"id": "F1", "severity": "BLOCKER", "claim": "bad"}]})
@@ -171,11 +175,12 @@ def test_bind_aliases_enforce_same_reviewer_contract(tmp_path, monkeypatch, host
     monkeypatch.setenv('DRL_HARNESS', host)
     monkeypatch.delenv('DRL_REVIEWER_SESSION_ID', raising=False)
     w = _wb(tmp_path, monkeypatch, "main")
-    opened = w.op_task_open("Host auto-bind test?", "Host auto-bind", as_of="2026-12-30")
+    opened = w.op_task_open("Host auto-bind test?", "Host auto-bind", mode="forensic", as_of="2026-12-30")
     tid = opened["task_id"]
-    good = "# Protocol fixture\n\nA local workflow check.\n"
+    assert w.op_investigate(tid, cases.plan())['ok']
+    good = cases.paper('Protocol fixture')
     w.op_article_write(tid, "v0001", good)
-    assert w.op_ground(tid)["hard_pass"] is True
+    assert w.op_ground(tid, packet=cases.packet())["hard_pass"] is True
     req = w.op_review_request(tid)
     assert req['ok'] and 'review_bind' in req['next'] and 'session ID' in req['next']
     ticket = req["ticket_id"]

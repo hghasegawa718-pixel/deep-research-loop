@@ -33,13 +33,14 @@ if (-not $task.ok -or -not $task.task_id) { throw ($task | ConvertTo-Json) }
   python scripts/drl.py cworkbench --call status --payload -
 ```
 
-使用分步审稿时，主代理依次 `article_write`（当前 `base_revision` 及完整 `content`）→ `ground` → `review_request`。将返回的原始 prompt 交给独立审稿会话，并绑定真实会话 ID。下例**只在独立审稿进程**执行；`$ticket` 来自本轮 prompt，`$audit` 是审稿人通读快照后独立形成的对象，包含 `verdict`、`summary` 和 `findings`，不是主代理预填的结论。
+使用分步审稿时，主代理执行 `investigate`（并发取原件）→ 按需 `source_read` → `article_write`（当前 `base_revision` 及完整 `content`）→ `ground`（含 `packet`，检查 `review_ready`）→ `review_request`。见[取证、复审与交付字段](research-rounds.md)。将返回的原始 prompt 交给独立审稿会话，并绑定真实会话 ID。下例**只在独立审稿进程**执行；`$ticket` 来自本轮 prompt，`$audit` 是审稿人通读快照后独立形成的对象，包含 `verdict`、`summary` 和 `findings`，不是主代理预填的结论。
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $env:PYTHONUTF8 = '1'
 $env:DRL_HARNESS = 'generic-cli'
 $env:DRL_WORKBENCH_ROLE = 'reviewer'
+$env:DRL_REVIEWER_SESSION_ID = Read-Host 'Bound reviewer session ID'
 $ticket = Read-Host 'Ticket ID'
 @{ticket_id=$ticket} | ConvertTo-Json -Compress |
   python scripts/drl.py cworkbench --call review_read --payload -
@@ -49,9 +50,9 @@ $audit = Read-Host 'Audit JSON' | ConvertFrom-Json
   python scripts/drl.py cworkbench --call review_submit --payload -
 ```
 
-每次 `--payload -` 都从 stdin 读取一个 JSON object；`--call NAME` 只能调用当前角色允许的 operation。main 角色负责 `task_open`、`article_write`、`ground`、`review_request`、`review_bind`、`status`、`publish`；reviewer 进程只能调用 `review_read` 与 `review_submit`。分步审稿时，控制器可用 `python scripts/drl.py cworkbench --bind TICKET SESSION_ID` 绑定独立审稿会话，或在 main 中调用 `review_bind`。两个绑定选项 `--bind` 和 `--host-bind` 走相同的权限检查和回执。绑定前读取与提交都立即返回 `REVIEWER_NOT_BOUND`。拿不到真实 ID 时保持待审，不用姓名、轮次或自行生成的值代替。仅靠切换环境变量不构成审稿独立性证明。
+每次 `--payload -` 都从 stdin 读取一个 JSON object；`--call NAME` 只能调用当前角色允许的 operation。main 角色负责 `task_open`、`investigate`、`source_read`、`article_write`、`ground`、`review_request`、`review_bind`、`restart_round`、`status`、`publish`；reviewer 进程只能调用 `review_read` 与 `review_submit`。分步审稿时，控制器可用 `python scripts/drl.py cworkbench --bind TICKET SESSION_ID` 绑定独立审稿会话，或在 main 中调用 `review_bind`。两个绑定选项 `--bind` 和 `--host-bind` 走相同的权限检查和回执。绑定前读取与提交都立即返回 `REVIEWER_NOT_BOUND`。拿不到真实 ID 时保持待审，不用姓名、轮次或自行生成的值代替。仅靠切换环境变量不构成审稿独立性证明。
 
-`publish` 是新版 managed-manuscript 的交付出口：只有 gateway 签名 seal 绑定当前 revision 且 grounding hard-pass 时才返回 `accepted=true`。旧 `start`、`lifecycle`、`admission` 流程仍可用于 legacy 诊断/兼容，但不能把 legacy task 或手工写入的报告当作新版 cworkbench publish 的 sealed artifact。
+`publish` 是受控工作台的交付出口。工作台复核当前稿、证据包、回读、grounding、逐轮审稿和独立回源回执，再生成 Markdown 与 Word；`status.seal_accepted` 仅验证封签，正式取文件看 `completed=true` 和 `bundle.files`。旧 `start`、`lifecycle`、`admission` 流程仍可用于 legacy 诊断/兼容，但不能把 legacy task 或手工写入的报告当作新版 cworkbench publish 的 sealed artifact。
 
 ### 原生客户端配置
 
@@ -79,7 +80,7 @@ env = { DRL_WORKBENCH_ROLE = "main", DRL_HARNESS = "codex" }
 
 需要宿主交付证明时，先以外部受信任策略和 review 阶段回执核验审稿，再封签制品。delivery 阶段的独立回执还须绑定最终 manifest 和展示路径。运行 `gateway admit` 查看结果。缺少任一阶段证明时保持 `advisory`。测试套件只在临时目录模拟签发。
 
-Claude Code 2.1.285 已实测 MCP 连接。Codex CLI 0.180.0 已实测两个 skill 的发现，以及 main 7 个工具和 reviewer 2 个工具的枚举。两项原生客户端测试均止于协议交互。纯 CLI 另以隔离进程验证建案、修订、审稿、封签和篡改拒绝。
+历史记录：Claude Code 2.1.285 测过 MCP 连接；Codex CLI 0.180.0 测过旧工具集。当前角色清单以 `cworkbench --self-test` 或 MCP `tools/list` 为准，主角色 10 项、审稿人仍为 2 项。共享 profile 是调用模板，并非完整工具清单。
 
 ## Host journal 与失败边界
 
@@ -110,7 +111,7 @@ pattern 必须匹配完整 record；可用命名捕获 `(?<url>https?://...)`，
 
 需要直接交付文件时，在下列命令末尾加 `--output final.md`。父目录须已存在。控制器核验本轮票据及稿件字节后原子替换目标文件，审稿失败时保留已有文件。客户端可直接展示此文件，省去主代理重写稿件的步骤。
 
-先在工作台创建任务、写入稿件并完成 `ground`。将下面的 `TASK_ID` 替换为该任务的 ID。启动命令的进程需要使用与工作台相同的状态目录。每次运行会创建新的审稿票据。
+先在工作台选模式建案、取证、写稿并使 `ground.review_ready=true`。将 `TASK_ID` 替换为实际任务 ID。控制器与工作台须共用状态目录，勿重复申请票据。加 `--bundle` 返回两份受控成品及校验报告的 JSON 清单；不与 `--output` 或 `--reader` 混用。命令失败先查 `status`：退修处理 `pending_findings`，导出失败在修复后重试工作台 `publish`，会话中断且不能恢复时才 `restart_round`。
 
 ```sh
 python scripts/drl.py controlled-review TASK_ID --adapter claude
@@ -126,7 +127,7 @@ Claude Code 2.1.285 的文件交付实测使用临时用户目录和本地 Messa
 
 Codex 原生交付回归（`tests/test_native_codex_delivery.py`）使用真实 app-server 和本地 Responses 端点。连续三个模型请求均仅收到两个审稿工具；真实工作台完成读取、提交和发布。客户端最后生成的私有文本未写入交付文件或标准输出。文件只含冻结稿件。
 
-**交付范围**：任意支持运行该命令的宿主都可以调用上述受控入口。`--output` 指定的文件（或由可信调用方直接显示的标准输出）是交付物。原生聊天 UI 并不因此自动受控；不得将 `DRL_HARNESS`、适配器名或这组测试当作整个宿主强制执行的证明。Claude 的 [Stop hook](https://code.claude.com/docs/en/hooks#stop) 决定是否继续回合，而非替换已生成的回复。
+**交付范围**：任意支持运行该命令的宿主都可以调用上述受控入口。`--output` 仅是附加的单文件或阅读页出口，双成品在 `bundle.files` 中；不带 `--bundle` 时也可通过工作台 `status` 读取清单。原生聊天 UI 并不因此自动受控；不得将 `DRL_HARNESS`、适配器名或这组测试当作整个宿主强制执行的证明。Claude 的 [Stop hook](https://code.claude.com/docs/en/hooks#stop) 决定是否继续回合，而非替换已生成的回复。
 
 ## 历史 RFC 的移植边界
 

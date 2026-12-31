@@ -29,9 +29,12 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 - **先确认用户选择的研究模式**。用 `python scripts/drl.py harness` 查看调用模板，用 `harness --harness generic-cli --render` 预览 CLI 用法。`DRL_HARNESS` 只选择调用提示，不授予权限，也不决定存储位置。详见[运行时适配与双角色示例](docs/runtime-adapters.md)。
 - **入口与隔离**：`python scripts/drl.py cworkbench` 启动 MCP stdio；根 `mcp.json` 只注册 `drl` 主角色。无 MCP 时使用 `python scripts/drl.py cworkbench --call NAME --payload -`，从 stdin 传 JSON 对象。独立的 `DRL_WORKBENCH_ROLE=reviewer` 进程仅提供 `review_read` 和 `review_submit`。两角色须指向相同的状态目录，默认使用 `~/.drl/gateway` 与 `~/.drl/workbench/tasks`；可通过 `DRL_STATE_HOME` 统一指定，或分别设置 `DRL_GATEWAY_HOME`、`DRL_WORKBENCH_ROOT`。
-- **新案卷**：主角色依次执行 `task_open`、`article_write`、`ground`。确认当前版本 `hard_pass=true` 后，选择下列一种审稿方式。修稿后重新核验并发起新一轮盲审。
-  - **受控审稿**：运行 `python scripts/drl.py controlled-review TASK_ID --adapter ADAPTER --output final.md`，将 `ADAPTER` 换成可用的 `claude`、`codex` 或 `cli`。使用 `cli` 时另传 `--base-url` 和 `--model`。控制器自行签发票据、绑定独立审稿会话、核验本轮封签并交付，不要再手动申请票据。命令失败时不要把同名旧文件当成本轮结果。
-  - **分步审稿**：用 `review_request` 冻结稿件，原样派发审稿提示。由控制器调用 `cworkbench --bind TICKET SESSION_ID` 或主角色调用 `review_bind` 绑定真实、稳定的审稿会话 ID。绑定成功后审稿人用 `review_read` 读取快照，再用 `review_submit` 提交；主角色不得代写审稿意见。没有可靠会话 ID 时保持待审。
+- **新案卷**：`task_open(question, mode)` 必须显式传入用户选择的模式。工作台在 R0、退修、重开与审稿返回后回读规则并保存摘要。程序读取不等于 Agent 理解，也不能证明用户意图。`investigate` 并发获取已找到的公开原件；`source_read` 按来源 ID 分页。它不会替你做上游搜索或证明已运行平台专用适配器。参数与故障恢复见[受控研究回合](docs/research-rounds.md)。
+- **送审条件**：`article_write` 追加当前稿，`ground` 传入 `packet`，核验引文、参考链接、局限披露、3–5 个竞争假说、反证与信息增益。尽调和舆情定量模式必须有引文支撑的计算。`ground` 不传包只诊断，只有当前版本 `review_ready=true` 才可选择以下一种方式送审。
+  - **受控审稿**：运行 `python scripts/drl.py controlled-review TASK_ID --adapter ADAPTER --bundle`，将 `ADAPTER` 换成可用的 `claude`、`codex` 或 `cli`。使用 `cli` 时另传 `--base-url` 和 `--model`。控制器自行签发票据、绑定独立审稿会话、核验本轮封签并交付，不要再手动申请票据。命令失败时不要把同名旧文件当成本轮结果。
+  - **分步审稿**：用 `review_request` 冻结稿件，原样派发审稿提示。由控制器调用 `cworkbench --bind TICKET SESSION_ID` 或主角色调用 `review_bind` 绑定真实、稳定的审稿会话 ID。绑定成功后将真实 ID 传入审稿进程的 `DRL_REVIEWER_SESSION_ID`；审稿人用 `review_read` 读取快照和本会话重新取得的公开原文片段，再用 `review_submit` 提交；主角色不得代写审稿意见。没有可靠会话 ID 时保持待审。
+- **退修**：`status.research.pending_findings` 逐项列出未解问题。工作台启动下一轮、回读并尝试并发复取。主角色须找新材料，用 `investigate` 取原件，追加新稿；`ground.packet.resolutions` 逐项绑定新证据、修正理由、正文定位。仅换措辞或复用旧内容不结案。复审必须使用新会话；审稿人据匿名定位项逐一核验并通过 `verified_checks` 确认，未解决则继续退修。
+- **双格式验收**：`publish` 或 `controlled-review --bundle` 仅在 `completed=true` 且 `bundle.files` 包含已校验的 `md`、`docx` 和 `verification` 后交付两份成品。导出失败先修依赖并重试 `publish`，不重复送审；分页状态另看 `bundle.toc_status`。`restart_round` 使旧票据失效，保留未解问题。
 - **发布与证明分开**：分步审稿时由主角色检查 `status` 并调用 `publish`。`acceptance_scope=workbench-seal` 时，`accepted` 和 `seal_accepted` 仅表示当前版本、正文摘要、审稿记录、grounding 和回执链通过封签校验。`status.ok`、审稿 `pass` 和本地封签都不是宿主端到端交付证明。CLI/MCP 无外部证明时保持 `e2e_accepted=false`、`delivery_status=unattested_draft`。旧案卷用 `gateway admit` 验证端到端交付；`hostjournal --schema auto` 只投影已有事件。
 
 ### RFC-0011 通用 Portable Gateway 与强制降级协议（legacy 文件案卷）
@@ -79,7 +82,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 ### Word 最终交付（3.3.0；正式交付必须是 Markdown + 精排 DOCX）
 
 - **最终交付成对给：`.md` 是内容源，`.docx` 是编辑级精排交付，两者都要给用户。** 只给 Markdown 链接、或把 `pandoc`/纯文本转 Word 冒充精排，均不算完成本交付规范。PDF 预览在 `--render auto` 能用 LibreOffice/Word COM 时作为校对附件同时产出，属于派生预览；用户要求的必需成品是 md + docx。
-- 唯一导出入口：`drl.py export-docx --task TASK --article manuscript/drafts/vNNNN/article.md --state research-state.json --out deliverables/DRL-<短标题>-精排版-v<版本>.docx`（可加 `--render auto|none`、`--metadata-json`、`--takeaway`）。实现为 `scripts/tools/research_docx_export.py`，主题令牌在 `assets/docx-theme.json`；不得在导出器里改结论、删注、改数字或直接改原稿/result。
+- 受控案卷由 `publish` 调用同一导出器，输出 `deliverables/<ticket_id>/report.{md,docx,export.json}`。以下独立排版命令不签发工作台交付凭据：`drl.py export-docx --task TASK --article manuscript/drafts/vNNNN/article.md --state research-state.json --out deliverables/DRL-<短标题>-精排版-v<版本>.docx`（可加 `--render auto|none`、`--metadata-json`、`--takeaway`）。实现为 `scripts/tools/research_docx_export.py`，主题令牌在 `assets/docx-theme.json`；不得在导出器里改结论、删注、改数字或直接改原稿/result。
 - 主题基线 `drl-editorial`：海军蓝 `#1F3864` + 砖红 `#C0504D`，正文思源宋体 10.5pt/行距1.60、首行缩进2字符；封面→一页读懂→真实页码目录→正文→参考文献→可选附录。固定顺序与验收细表见 `references/word-delivery.md`；题名/副标题/一句话结论/三层判断等编辑元数据放 `state.delivery`（`takeaway`、`judgment_layers`、`verdict`）或 `--metadata-json`/`--takeaway`，缺省必须留空/标未提供，不瞎编。
 - 导出必须读 `.export.json`：`ok=true`、`parity.within_1pct=true`、无 dangling/unused citations、无 raw markdown residue、core properties/主题色/表格/字体/超链接检查通过。`--render auto` 时 `toc.status=verified_pdf_two_pass` 且每章真实页码写 `*.toc_pages.json`，Word/LibreOffice 打不开或 TOC 未核验不得声称完成精排；无渲染器时 docx 仍可导出但必须披露 `toc.status=unverified_no_paginator`，不可伪造页码。
 - 归档与交付：导出在 `deliverables/` 生成 `DRL-…-精排版-v….docx`、同名 `.md`（原稿字节副本，不改原文）、`.export.json`；有 PDF 时同存并在最终答复注明页数。最终答复/交付卡同时列 Markdown 源与 DOCX 精排（可选 PDF 预览），并按当前 gateway/seal 规则如实标注 delivery_status；导出成功不等于研究或 canonical audit 通过。

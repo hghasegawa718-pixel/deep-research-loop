@@ -1,6 +1,7 @@
 """Opt-in actual Codex -> real workbench -> user artifact, no remote inference."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import round_support as cases
 import os
 from pathlib import Path
 import re
@@ -13,18 +14,19 @@ import pytest
 
 @pytest.mark.skipif(not os.getenv('DRL_TEST_CODEX_EXE'), reason='requires native Codex')
 def test_native_codex_delivery(tmp_path):
-    hub = Path(__file__).resolve().parents[1] / 'scripts/drl.py'
+    hub = cases.isolated_skill(tmp_path) / 'scripts/drl.py'
     env = dict(os.environ, DRL_HARNESS='codex', DRL_STATE_HOME=str(tmp_path),
                DRL_GATEWAY_HOME=str(tmp_path/'gateway'), DRL_WORKBENCH_ROOT=str(tmp_path/'tasks'), PYTHONUTF8='1')
     def call(op, **args):
         proc = subprocess.run([sys.executable, str(hub), 'cworkbench', '--call', op, '--payload', '-'],
                               input=json.dumps(args).encode(), cwd=tmp_path, env=env, capture_output=True, check=True, timeout=30)
         return json.loads(proc.stdout)
-    task = call('task_open', question='protocol test')
+    task = call('task_open', question='protocol test',mode='forensic')
     tid = task['task_id']
-    text = '交付字节\n'
+    text = cases.paper('交付字节')
+    assert call('investigate',task_id=tid,plan=cases.plan())['ok']
     call('article_write', task_id=tid, base_revision=task['current_revision'], content=text)
-    assert call('ground', task_id=tid)['hard_pass']
+    assert call('ground', task_id=tid, packet=cases.packet())['hard_pass']
     catalogs = []
     class Responses(BaseHTTPRequestHandler):
         def log_message(self, *_): pass
