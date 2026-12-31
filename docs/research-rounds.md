@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `task_open` | `question`、明确选择的 `mode`；可选 `title`、`as_of` | 无模式不建案；不得代替用户选择。旧案卷缺签名状态须按旧协议查阅或重新建案。 |
 | `investigate` | `task_id` 和 `plan`；每批 2–8 条公开 HTTPS 原件，含 `web` 以及 `primary` 或 `platform` | 失败尝试留在 `batch.attempts`。失败页面、搜索摘要、未获取的文件不能作为正文来源。 |
+| `artifact_submit` | `task_id`、`batch_id`、`object_url`、`need`、`raw_b64`、`receipt`；提交已声明的有界 AWR 材料 | `ok` 只表示本地接纳；查看 `coverage.gaps`。同一批次同一 URL/need 不得再次占槽。 |
 | `source_read` | `task_id`、`source_id`、可选十进制字符串 `offset` | 逐页读取已归档可见正文；以返回的 `next_offset` 续读。 |
 | `article_write` | `task_id`、`base_revision` 和完整 Markdown `content` | 只能追加。送审中若需要改稿，先取消旧票据，再取证。 |
 | `ground` | `task_id` 与 `packet`。需当前稿、已归档引文、来源链接、局限、反证、有效 ACH | 无包仅给诊断。`ok=true` 不是放行；必须检查 `review_ready=true`。 |
@@ -15,7 +16,46 @@
 | `review_bind` | `ticket_id` 和独立审稿端的真实 `reviewer_session_id` | 不接受其他绑定，不复用先前审稿会话。 |
 | `publish` | `task_id`；`completed=true` 才取 `bundle.files` | 缺依赖、摘要变化、引用异常等均不回传成功成品；已有文件被改动不会被自动覆盖。 |
 
-`mode` 取 `forensic`、`academic-tech`、`due-diligence`、`opinion-quant` 或 `detective`。每个案卷一个模式；切换必须另获确认。主角色须先执行通用检索与相应平台检索，取得公开原件地址。批量获取由工作台并发执行，不接受调用方上传的响应、路径、摘要或时间戳。`channel` 是计划分类；实际核验的是独立主机、响应、引文及批次，不证明上游检索、机构独立或内容真实性。暂不支持登录内容、PDF、图片或需渲染的网页；资料不足时保留缺口。
+`mode` 取 `forensic`、`academic-tech`、`due-diligence`、`opinion-quant` 或 `detective`。每个案卷一个模式；切换必须另获确认。主角色须先执行通用检索与相应平台检索，取得公开原件地址。公网正文由工作台并发获取，不把调用方上传的字节或时间戳当作网络响应；本地样本单独提交，不接受客户端文件路径。`channel` 是计划分类；实际核验的是独立主机、响应、引文及批次，不证明上游检索、机构独立或内容真实性。暂不支持登录内容、PDF、图片或需渲染的网页；资料不足时保留缺口。
+
+## 按 URL 核验取证覆盖
+
+`investigate.plan.sources[]` 可增加 `needs`。省略时按旧计划仅要求 `body`（公开可见正文）；显式传入时用非空数组，最多 32 个互异小写标识，单项匹配 `[a-z][a-z0-9_-]{0,63}`。例如把下方第一条改为 `{"url":"https://example.org/archive","title":"archive","channel":"web","needs":["body","thread"]}`，本仓 `capabilities/plan.py` 的 `expand` 会把 `thread` 展开为 `roots`、`replies`。工作台始终要求正文。公网正文执行器是 `public.fetch_public`，不是 AWR。提到评论的正文不等于评论原件。额外公网需求只有在受控响应原字节与同一 URL/need 的有效样本包完全相同时，才有 `scope=public-response-match`；它只证明取样当时该端点返回了这些字节，不证明平台创建、作者身份、抓取方法或全量。
+
+- `investigate.ok` 只表示该批公开正文是否全部取到。检查 `coverage.complete`、`requirements`、`gaps`、`evidence`（来源键、批次、时间、字节数、原始与可见文本 SHA-256）。`status.research.coverage`、`ground.coverage`、`review_request.coverage` 返回同一口径。`coverage.sha256` 还绑定版本、轮次、展开器指纹和覆盖规则版本；改稿、补取后应重新 `ground`。
+- 按规范 URL 对全部签名批次累计需求，含失败尝试；同 URL 的最新尝试决定正文是否有效。未引用、同 URL 改回默认、追加无关批次或 `restart_round` 都不删除缺口。`FETCH_FAILED` 要补取同一 URL；不支持的类型保持未满足，不视为零条。覆盖不是引用要求：未引用的计划原件也重核，稿件仍须独立通过下方引文与分析门槛。
+- `ground` 与送审重新读取归档字节、提取并校验可见文本，非完整覆盖阻断送审。冻结包缺少覆盖记录或版本不匹配时须按当前规则重新 `ground`；显式需求使用的规划器缺失或指纹变化时，先恢复匹配版本或重建案卷，不能静默降级为正文。旧计划仍可省略 `needs`。
+
+### 本地样本：单独声明、提交并复核
+
+`local_needs` 与 `needs` 独立，逐 URL 累计。`local_needs` 只用具体名：`comments`、`roots`、`replies`、`subtitles`、`frames`、`audio`（`task_open.local_need_options` 可查询）。本地字幕用 `subtitles`；不把它改名计入公网 `needs:["captions"]`。未声明本地范围时，不用自报 URL 的样本抵消公网缺口。`body` 始终由工作台直接获取。
+
+例如在计划的第一条来源上声明 `"local_needs":["comments"]`。以下在 DRL 根目录运行，用已有的 `TASK_ID`、该来源最新 `BATCH_ID` 和工作台给出的规范 URL 替换参数；纯本地演示不会从示例站点获取评论：
+
+```python
+import base64, json, subprocess, sys
+from pathlib import Path
+
+url = "https://example.org/archive"
+raw = json.dumps({"schema":"awr-evidence-v1", "need":"comments", "object_url":url,
+                  "rows":[{"object_url":url,"id":"demo-1","text":"本地演示文本"}]},
+                 ensure_ascii=False).encode("utf-8")
+path = Path("demo-comment-package.json")
+with path.open("xb") as out:
+    out.write(raw)
+receipt = json.loads(subprocess.check_output([sys.executable,"-X","utf8","awr.py","artifact",
+                                              str(path),"--need","comments","--object-url",url]))
+payload = {"task_id":"TASK_ID", "batch_id":"BATCH_ID", "need":"comments", "object_url":url,
+           "raw_b64":base64.b64encode(raw).decode("ascii"), "receipt":receipt}
+r = subprocess.run([sys.executable,"scripts/drl.py","cworkbench","--call","artifact_submit","--payload","-"],
+                   input=json.dumps(payload).encode(), capture_output=True)
+print(json.loads(r.stdout))
+```
+
+- **限额与版本**：原件为完整的 AWR JSON 包，不是文件路径、单独摘要、裸 VTT 或 WAV；每份最多 2 MiB，规范化回执最多 64 KiB，每案最多 256 份且累计原件最多 32 MiB。大样本先分成真实有界子样，不要宣称已接纳全量。原件和规范回执均另存为不可覆盖的新档；签名状态记录轮次、批次、URL、need、两个摘要及观察器版本。重复提交返回 `ARTIFACT_ALREADY_EXISTS`；修正须重新 `investigate` 取得同 URL 新批次。
+- **失败分支**：错配 URL/need、未知字段、修改 SHA/观察值均不能接纳。只提交回执不能过闸。新批次、重开轮次会使旧样本失去资格；可信观察器变化使既有样本报 `ARTIFACT_OBSERVER_CHANGED`，需新批次重交。冻结票据绑定覆盖摘要，修改归档原件或回执会阻止送审、审稿或发布。
+- **判读**：`coverage.artifacts` 是已复算的本地样本；`coverage.evidence`、`gaps` 按 `scope` 区分本地与公网。仅有本地样本时 `origin_verified=false`，可在 `local_needs` 下满足本地需求，但同名公网 `needs` 仍报 `PUBLIC_RESPONSE_MISMATCH`。一次受控 HTTPS 同 SHA 不能证明原作者或平台数据谱系。文本引文、两来源、计算等原有门槛均不降低。
+- **审稿**：`review_read.artifacts` 是归档材料的复算观察值；`public_artifact_matches` 是与受控取样当时的响应匹配的独立记录，不要混入 `fresh_sources`。观察器并不判断字幕准确、画面语义或音轨转写。正文必须与实际样本范围一致。
 
 ## 格式示例
 

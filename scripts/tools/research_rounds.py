@@ -1,11 +1,14 @@
-"""Controller-owned evidence rounds. No worker-provided files, timestamps or fetch receipts."""
+"""Controller-owned evidence rounds. Local samples are not public fetches."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
+import base64
+import binascii
 import hmac
+import importlib.util
 import json
 import math
 import os
@@ -32,6 +35,13 @@ from engine import research_calc_sandbox as calc
 MODES = ('forensic', 'academic-tech', 'due-diligence', 'opinion-quant', 'detective')
 MAX_BATCH = 8
 MAX_CITED = 12
+PLANNER = SCRIPTS.parent / 'capabilities/plan.py'
+COVERAGE_SCHEMA = 'drl-artifact-coverage-v2'
+OBSERVER = SCRIPTS.parent / 'agent_wholly_reach/artifact_evidence.py'
+MAX_ARTIFACT_BYTES = 2 * 1024 * 1024
+MAX_RECEIPT_BYTES = 64 * 1024
+MAX_CASE_ARTIFACT_BYTES = 32 * 1024 * 1024
+ARTIFACT_NEEDS = ('comments', 'roots', 'replies', 'subtitles', 'frames', 'audio')
 
 
 class Blocked(ValueError):
@@ -111,6 +121,7 @@ def load(task, task_id):
     flow = envelope['payload']
     require(hmac.compare_digest(envelope['signature'], gateway._lease_sign(encode(flow)))
             and flow['task_id'] == task_id and flow['root'] == str(task), 'ROUND_STATE_INVALID')
+    require(flow.get('schema') == 'drl-rounds-v1', 'ROUND_SCHEMA_INVALID')
     require(digest((task / 'research-state.json').read_bytes()) == flow['ledger_sha256'], 'RESEARCH_LEDGER_CHANGED')
     return flow
 
@@ -133,7 +144,9 @@ def archive(task, raw):
 def checked(task, ref):
     path = task / 'receipts/workbench' / ref['file']
     require(path.resolve() == path and path.is_file() and not path.is_symlink(), 'EVIDENCE_MISSING')
-    raw = path.read_bytes()
+    require(path.stat().st_size == ref['bytes'], 'EVIDENCE_CHANGED')
+    with path.open('rb') as stream:
+        raw = stream.read(ref['bytes'] + 1)
     require(digest(raw) == ref['sha256'] and len(raw) == ref['bytes'], 'EVIDENCE_CHANGED')
     return raw
 
@@ -209,22 +222,211 @@ def _parallel(rows):
         return list(pool.map(_fetch, rows))
 
 
+def _fingerprint(path):
+    return digest(path.read_bytes().replace(b'\r\n', b'\n'))
+
+
+def _declare(rows):
+    # Old portable clients ship without capabilities/. Their only contract is body.
+    if not any('needs' in row for row in rows):
+        return
+    require(PLANNER.is_file() and PLANNER.resolve() == PLANNER, 'COVERAGE_PLANNER_UNAVAILABLE')
+    version = _fingerprint(PLANNER)
+    spec = importlib.util.spec_from_file_location('drl_coverage_plan', PLANNER)
+    planner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(planner)
+    for row in rows:
+        if 'needs' not in row:
+            continue
+        needs = row['needs']
+        require(isinstance(needs, list) and 1 <= len(needs) <= 32 and all(
+            isinstance(n, str) and re.fullmatch('[a-z][a-z0-9_-]{0,63}', n) for n in needs)
+            and len(set(needs)) == len(needs), 'SOURCE_NEEDS_INVALID')
+        row.update(expanded_needs=planner.expand(needs), planner_sha256=version)
+    require(_fingerprint(PLANNER) == version, 'COVERAGE_PLANNER_CHANGED')
+
+
+def _observe(raw, need, url, expected_version=None):
+    # Only the deployment can select code. Load exact source, never a caller path or .pyc.
+    require(OBSERVER.is_file() and OBSERVER.resolve() == OBSERVER, 'ARTIFACT_OBSERVER_UNAVAILABLE')
+    code = OBSERVER.read_bytes()
+    version = digest(code.replace(b'\r\n', b'\n'))
+    require(expected_version is None or version == expected_version, 'ARTIFACT_OBSERVER_CHANGED')
+    namespace = {'__name__': 'drl_artifact_observer', '__file__': str(OBSERVER)}
+    exec(compile(code, str(OBSERVER), 'exec'), namespace)
+    try:
+        result = namespace['observe'](raw, need, url)
+    except ValueError as exc:
+        raise Blocked('ARTIFACT_INVALID') from exc
+    require(isinstance(result, dict) and result.get('scope') == 'local-artifact-only'
+            and result.get('remote_origin_verified') is False, 'ARTIFACT_OBSERVER_CONTRACT')
+    return {'schema': 'awr-artifact-v1', 'object_url': url, 'need': need,
+            'input_sha256': digest(raw), 'observation': result}, version
+
+
+def _requirements(flow):
+    required, local, latest = {}, {}, {}
+    for batch in flow['batches']:
+        for item in batch['attempts']:
+            url = item['url']
+            required.setdefault(url, {'body'}).update(item.get('expanded_needs', []))
+            local.setdefault(url, set()).update(item.get('local_needs', []))
+            latest[url] = (batch, item)
+    return required, local, latest
+
+
+def _artifact_view(task, record):
+    raw = checked(task, record['original'])
+    receipt = checked(task, record['receipt'])
+    observed, _ = _observe(raw, record['need'], record['url'], record['observer_sha256'])
+    require(encode(observed) == receipt, 'ARTIFACT_RECEIPT_MISMATCH')
+    return {'artifact_id': record['id'], 'scope': 'local', 'url': record['url'], 'need': record['need'],
+            'bytes': len(raw), 'sha256': digest(raw), 'receipt_sha256': digest(receipt),
+            'observer_sha256': record['observer_sha256'], 'batch': record['batch'], 'round': record['round'],
+            'observation': observed['observation'], 'origin_verified': False}
+
+
+def submit_artifact(task, flow, batch_id, object_url, need, raw_b64, receipt):
+    require(flow['phase'] in ('collect', 'draft', 'grounded', 'reinvestigate'), 'ROUND_NOT_COLLECTING')
+    verify_rules(task, flow)
+    required, local, latest = _requirements(flow)
+    require(isinstance(object_url, str) and object_url in latest, 'ARTIFACT_URL_UNDECLARED')
+    batch, _ = latest[object_url]
+    require(batch['id'] == batch_id and batch['round'] == flow['round'], 'ARTIFACT_STALE_BATCH')
+    require(isinstance(need, str) and need != 'body' and need in required[object_url] | local[object_url],
+            'ARTIFACT_NEED_UNDECLARED')
+    records = flow.setdefault('artifacts', [])
+    require(not any((r['batch'], r['url'], r['need']) == (batch_id, object_url, need) for r in records),
+            'ARTIFACT_ALREADY_EXISTS')
+    require(isinstance(raw_b64, str) and 0 < len(raw_b64) <= 4 * ((MAX_ARTIFACT_BYTES + 2) // 3),
+            'ARTIFACT_SIZE_INVALID')
+    try:
+        raw = base64.b64decode(raw_b64, validate=True)
+    except (ValueError, binascii.Error):
+        raise Blocked('ARTIFACT_INVALID_BASE64') from None
+    require(0 < len(raw) <= MAX_ARTIFACT_BYTES, 'ARTIFACT_SIZE_INVALID')
+    require(len(records) < 256 and sum(r['original']['bytes'] for r in records) + len(raw) <= MAX_CASE_ARTIFACT_BYTES,
+            'CASE_ARTIFACT_LIMIT')
+    require(isinstance(receipt, dict), 'ARTIFACT_RECEIPT_MISMATCH')
+    serialized = encode(receipt)
+    require(len(serialized) <= MAX_RECEIPT_BYTES, 'ARTIFACT_RECEIPT_TOO_LARGE')
+    observed, version = _observe(raw, need, object_url)
+    require(serialized == encode(observed), 'ARTIFACT_RECEIPT_MISMATCH')
+    record = {'id': f'A{len(records)+1:03d}', 'url': object_url, 'need': need, 'round': flow['round'],
+              'batch': batch_id, 'observer_sha256': version, 'original': archive(task, raw),
+              'receipt': archive(task, serialized)}
+    records.append(record)
+    invalidate(flow)
+    report = coverage(task, flow)
+    view = next((a for a in report['artifacts'] if a['artifact_id'] == record['id']), None)
+    require(view is not None, 'ARTIFACT_RECHECK_FAILED')
+    save(flow)
+    return {'ok': True, 'artifact': view, 'coverage': report, 'review_ready': False}
+
+
+def coverage(task, flow):
+    """Replay signed attempts, never the caller's packet or a cached success flag."""
+    required, local, latest = _requirements(flow)
+    planner_hash = None
+    for batch in flow['batches']:
+        for item in batch['attempts']:
+            if 'needs' in item:
+                if planner_hash is None:
+                    require(PLANNER.is_file() and PLANNER.resolve() == PLANNER, 'COVERAGE_PLANNER_UNAVAILABLE')
+                    planner_hash = _fingerprint(PLANNER)
+                require(item['planner_sha256'] == planner_hash, 'COVERAGE_PLANNER_CHANGED')
+    records = {(r['batch'], r['url'], r['need']): r for r in flow.get('artifacts', [])}
+    gaps, evidence, artifacts = [], [], []
+    for url, needs in required.items():
+        batch, item = latest[url]
+        key = {'url': url, 'batch': batch['id'], 'round': batch['round']}
+        matches = []
+        for need in sorted((needs | local[url]) - {'body'}):
+            record = records.get((batch['id'], url, need)) if batch['round'] == flow['round'] else None
+            view, reason = None, 'ARTIFACT_REQUIRED'
+            if record:
+                try:
+                    view = _artifact_view(task, record)
+                    artifacts.append(view)
+                except (ValueError, OSError) as exc:
+                    reason = str(exc) if isinstance(exc, Blocked) else 'ARTIFACT_INVALID'
+            if need in local[url]:
+                if view:
+                    evidence.append(view)
+                else:
+                    gaps.append({**key, 'scope': 'local', 'need': need, 'reason': reason})
+            if need in needs:
+                # A network binding refers only to these exact bytes at this URL and fetch time.
+                # The body proof below also reopens and checks the independent controller archive.
+                if view and item.get('id') and view['sha256'] == item['sha256']:
+                    matches.append({**view, 'scope': 'public-response-match', 'source_id': item['id'],
+                                     'retrieved_at': item['retrieved_at'], 'origin_verified': True})
+                else:
+                    gaps.append({**key, 'scope': 'public', 'need': need,
+                                 'reason': 'PUBLIC_RESPONSE_MISMATCH' if view else reason})
+        sid = item.get('id')
+        if not sid:
+            gaps.append({**key, 'need': 'body', 'reason': 'FETCH_FAILED'})
+            continue
+        require(sid in batch['source_ids'] and item == flow['sources'].get(sid)
+                and item['round'] == batch['round'], 'COVERAGE_SOURCE_MISMATCH')
+        try:
+            visible = ' '.join(public.extract_text(checked(task, item)).split())
+            require(len(visible) >= 20 and digest(visible.encode()) == item['text_sha256'], 'EVIDENCE_TEXT_CHANGED')
+        except (OSError, ValueError) as exc:
+            gaps.append({**key, 'need': 'body', 'source_id': sid,
+                         'reason': str(exc) if isinstance(exc, Blocked) else 'EVIDENCE_INVALID'})
+            continue
+        evidence.extend(matches)
+        evidence.append({**key, 'scope': 'public', 'need': 'body', 'source_id': sid, 'characters': len(visible),
+                         **{k: item[k] for k in ('sha256', 'bytes', 'text_sha256', 'retrieved_at')}})
+    report = {'schema': COVERAGE_SCHEMA, 'executor': 'public.fetch_public', 'planner_sha256': planner_hash,
+              'round': flow['round'], 'revision': flow['revision'], 'complete': bool(required) and not gaps,
+              'requirements': [{'url': url, 'needs': sorted(ns), 'local_needs': sorted(local[url])} for url, ns in required.items()],
+              'gaps': gaps, 'evidence': evidence, 'artifacts': artifacts}
+    return {**report, 'sha256': digest(encode(report))}
+
+
+class CoverageGap(Blocked):
+    def __init__(self, report):
+        super().__init__('EVIDENCE_COVERAGE_INCOMPLETE')
+        self.report = report
+
+
+def _verified_coverage(task, flow):
+    report = coverage(task, flow)
+    if not report['complete']:
+        raise CoverageGap(report)
+    return report
+
+
 def collect(task, flow, plan, *, automatic=False):
     require(flow['phase'] in ('collect', 'draft', 'grounded', 'reinvestigate'), 'ROUND_NOT_COLLECTING')
     verify_rules(task, flow)
+    require(isinstance(plan, dict) and set(plan) <= {'sources', 'objective'}, 'PLAN_FIELDS_INVALID')
     entries = plan.get('sources')
     require(isinstance(entries, list) and 2 <= len(entries) <= (MAX_CITED if automatic else MAX_BATCH), 'SOURCE_BATCH_SIZE')
     rows = []
     for item in entries:
-        require(isinstance(item, dict) and set(item) == {'url', 'title', 'channel'}, 'SOURCE_FIELDS_INVALID')
+        require(isinstance(item, dict) and set(item) - {'needs', 'local_needs'} == {'url', 'title', 'channel'}, 'SOURCE_FIELDS_INVALID')
         channel = item['channel']
         require(channel in ('web', 'primary', 'platform'), 'SOURCE_CHANNEL_INVALID')
         rows.append({'title': text(item['title'], 'SOURCE_TITLE_INVALID', maximum=250),
                      'url': public.validate_url(item['url']), 'channel': channel})
+        if 'needs' in item:
+            rows[-1]['needs'] = item['needs']
+        if 'local_needs' in item:
+            local = item['local_needs']
+            require(isinstance(local, list) and 1 <= len(local) <= len(ARTIFACT_NEEDS)
+                    and all(n in ARTIFACT_NEEDS for n in local) and len(set(local)) == len(local), 'LOCAL_NEEDS_INVALID')
+            rows[-1]['local_needs'] = local
+    _declare(rows)
     require(len({r['url'] for r in rows}) == len(rows), 'DUPLICATE_SOURCE_URL')
     require('web' in {r['channel'] for r in rows} and any(r['channel'] != 'web' for r in rows), 'PARALLEL_CHANNELS_REQUIRED')
     objective = text(plan.get('objective'), 'INVESTIGATION_OBJECTIVE_REQUIRED', 4)
     require(len(flow['sources']) + len(rows) <= 500, 'CASE_SOURCE_LIMIT')
+    require(len({a['url'] for b in flow['batches'] for a in b['attempts']} | {r['url'] for r in rows}) <= 500,
+            'CASE_SOURCE_LIMIT')
     outputs = _parallel(rows)
     invalidate(flow)
     batch = {'id': 'B' + str(len(flow['batches']) + 1), 'round': flow['round'], 'objective': objective,
@@ -240,9 +442,10 @@ def collect(task, flow, plan, *, automatic=False):
             previews.append({'id': sid, 'url': item['url'], 'text': visible[:4000], 'characters': len(visible)})
         batch['attempts'].append(item)
     flow['batches'].append(batch)
+    report = coverage(task, flow)
     save(flow)
     ok = len(previews) == len(rows)
-    return {'ok': ok, 'errors': [] if ok else ['FETCH_INCOMPLETE'], 'batch': batch, 'previews': previews,
+    return {'ok': ok, 'errors': [] if ok else ['FETCH_INCOMPLETE'], 'batch': batch, 'previews': previews, 'coverage': report,
             'phase': flow['phase'], 'pending_findings': flow['pending']}
 
 
@@ -300,6 +503,7 @@ def _validate_references(article, body, sources):
 def evaluate(task, flow, article, packet):
     """Require actual archived support, not a successful process or an empty audit."""
     verify_rules(task, flow)
+    report = _verified_coverage(task, flow)
     doc = json.loads((task / 'research-state.json').read_bytes())
     body = grounding.strip_reference_section(article)
     sents = grounding.split_sentences(body)
@@ -394,11 +598,11 @@ def evaluate(task, flow, article, packet):
     ledger(task, flow, doc)
     frozen = {'revision': flow['revision'], 'round': flow['round'], 'article_sha256': digest(article.encode()),
               'ledger_sha256': flow['ledger_sha256'], 'rules_sha256': flow['rules']['sha256'], 'matrix': matrix,
-              'claims': records, 'sources': sources, 'resolutions': resolutions, 'gain': metrics, 'ach': result,
+              'coverage': report, 'claims': records, 'sources': sources, 'resolutions': resolutions, 'gain': metrics, 'ach': result,
               'calculation': calc_result, 'limitations': limitations, 'generated_at': now()}
     flow['packet'] = archive(task, encode(frozen))
     flow['packet_sha256'] = flow['packet']['sha256']
-    flow['analysis'] = {'top_hypotheses': result['top_hypotheses'], 'diagnostic_evidence': result['summary']['diagnostic_evidence_count'],
+    flow['analysis'] = {'coverage_sha256': report['sha256'], 'top_hypotheses': result['top_hypotheses'], 'diagnostic_evidence': result['summary']['diagnostic_evidence_count'],
                         'information_gain': metrics['totals'], 'cited_sources': len(ids), 'calculation': calc_result}
     save(flow)
     return frozen
@@ -412,6 +616,11 @@ def verify_history(task, flow):
         original = gateway._home() / 'workbench-audits' / (flow['task_id'] + '-' + row['audit_round'] + '-' + row['ticket_id'] + '.json')
         require(original.is_file() and digest(original.read_bytes()) == row['audit_sha256'], 'AUDIT_HISTORY_CHANGED')
         old_packet = json.loads(checked(task, row['packet']))
+        for artifact in old_packet.get('coverage', {}).get('artifacts', []):
+            record = next((r for r in flow.get('artifacts', []) if r['id'] == artifact['artifact_id']), None)
+            require(record is not None, 'ARTIFACT_HISTORY_MISSING')
+            checked(task, record['original'])
+            checked(task, record['receipt'])
         for old in old_packet['sources']:
             checked(task, old)
         for old in row['fresh']['sources']:
@@ -428,6 +637,9 @@ def frozen_packet(task, flow):
     require(flow['packet_sha256'] == flow['packet']['sha256'] and packet['round'] == flow['round']
             and packet['revision'] == flow['revision'] and packet['rules_sha256'] == flow['rules']['sha256']
             and packet['ledger_sha256'] == flow['ledger_sha256'], 'PACKET_BINDING_CHANGED')
+    report = _verified_coverage(task, flow)
+    require(packet.get('coverage') == report and flow['analysis'].get('coverage_sha256') == report['sha256'],
+            'COVERAGE_CHANGED_REGROUND')
     rev = flow['revision']
     article = task / 'manuscript/drafts' / rev / 'article.md'
     require(article.resolve() == article and digest(article.read_bytes()) == packet['article_sha256'], 'ARTICLE_CHANGED')
@@ -455,6 +667,9 @@ def fresh_read(task, flow, ticket):
             if raw is None:
                 failures.append('REFETCH_FAILED:' + meta['id'])
                 continue
+            if any(r.get('scope') == 'public-response-match' and r['url'] == meta['url']
+                   and r['sha256'] != digest(raw) for r in packet['coverage']['evidence']):
+                failures.append('REFETCH_ARTIFACT_CHANGED:' + meta['id'])
             quotes = [c['quote'] for c in packet['claims'] if c['source_id'] == meta['id']]
             if not all(q in visible for q in quotes):
                 failures.append('REFETCH_QUOTE_CHANGED:' + meta['id'])
