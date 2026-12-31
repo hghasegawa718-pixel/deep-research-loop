@@ -84,6 +84,7 @@ description: "深度研究、技术综述、事实核查、尽调、舆情和公
 ### RFC-0016 受控工作台（所有运行环境通用，优先于旧案卷命令）
 
 - **先确认用户选择的研究模式**。用 `python scripts/drl.py harness` 查看调用模板，用 `harness --harness generic-cli --render` 预览 CLI 用法。`DRL_HARNESS` 只选择调用提示，不授予权限，也不决定存储位置。详见[运行时适配与双角色示例](docs/runtime-adapters.md)。
+- **搜索与观测**：建案后可先调用 `search` 获得签名查询回执和去重候选；默认 Google + SearXNG，任一不可用时才用 Bing 补位，搜索链不并发，再按 `candidate_id` 调 `investigate`；`workflow.live_url` 提供本机只读实时研究面板。外部宿主搜索导入时明确标记 `external_unverified`，不计为受控搜索；URL 取件、原文阅读、复取和审稿事件分开显示。
 - **入口与隔离**：`python scripts/drl.py cworkbench` 启动 MCP stdio；根 `mcp.json` 只注册 `drl` 主角色。无 MCP 时使用 `python scripts/drl.py cworkbench --call NAME --payload -`，从 stdin 传 JSON 对象。独立的 `DRL_WORKBENCH_ROLE=reviewer` 进程仅提供 `review_read` 和 `review_submit`。两角色须指向相同的状态目录，默认使用 `~/.drl/gateway` 与 `~/.drl/workbench/tasks`；可通过 `DRL_STATE_HOME` 统一指定，或分别设置 `DRL_GATEWAY_HOME`、`DRL_WORKBENCH_ROOT`。
 - **新案卷**：`task_open(question, mode)` 必须显式传入用户选择的模式。工作台在 R0、退修、重开与审稿返回后回读规则并保存摘要。程序读取不等于 Agent 理解，也不能证明用户意图。`investigate` 并发获取已找到的公开原件；`source_read` 按来源 ID 分页。它不会替你做上游搜索或证明已运行平台专用适配器。参数与故障恢复见[受控研究回合](docs/research-rounds.md)。
 - **送审条件**：`article_write` 追加当前稿，`ground` 传入 `packet`，核验引文、参考链接、局限披露、3–5 个竞争假说、反证与信息增益。尽调和舆情定量模式必须有引文支撑的计算。`ground` 不传包只诊断，只有当前版本 `review_ready=true` 才可选择以下一种方式送审。

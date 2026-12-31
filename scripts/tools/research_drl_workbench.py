@@ -28,6 +28,9 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import research_rounds as rounds
+import research_discovery as discovery
+import research_monitor as monitor
+import research_monitor_server as monitor_server
 import research_bundle as bundle
 import research_harness as harness
 import research_gateway as gw  # noqa: E402
@@ -202,7 +205,11 @@ def _guarded(role, *, by_ticket=False):
                 else:
                     task_id = key
                 with rounds.locked(task_id):
-                    result = fn(*args, **kwargs)
+                    with monitor.operation(task_id, fn.__name__) as observed:
+                        result = fn(*args, **kwargs)
+                        observed['value'] = result
+                    if fn.__name__ == 'op_status' and result.get('ok'):
+                        result['dashboard'] = monitor_server.ensure(task_id)
                 if not result.get('ok') and result.get('errors'):
                     result['errors'] = [str(e).removeprefix('GATEWAY_ERROR:Blocked:') for e in result['errors']]
                 return result
@@ -244,11 +251,13 @@ def op_task_open(question: str, title: str = "", mode: str | None = None, as_of:
         state = rounds.create(task_dir, tid, mode, rev)
     except (OSError, ValueError, KeyError):
         return _error('INITIAL_RULES_RECEIPT_FAILED')
-    return {'ok': True, 'task_id': tid, 'mode': mode, 'title': title or question[:60], 'current_revision': rev,
+    monitor.event(tid, 'task_open', mode)
+    return {'ok': True, 'task_id': tid, 'dashboard': monitor_server.ensure(tid),
+            'search_providers': list(discovery.PROVIDERS), 'mode': mode, 'title': title or question[:60], 'current_revision': rev,
             'current_sha256': _sha_bytes(body), 'gateway_receipt': res.get('gateway_receipt'), 'research': state,
             'mode_contract': rounds.mode_contract(mode), 'delivery_blocked': True,
             'source_policy': {'default': 'required', 'lead': 'exploratory', 'promotion': 'investigate.plan.promote'},
-            'tools': [tool['name'] for tool in MAIN_TOOLS], 'local_need_options': list(rounds.ARTIFACT_NEEDS), 'next': 'investigate',
+            'tools': [tool['name'] for tool in MAIN_TOOLS], 'local_need_options': list(rounds.ARTIFACT_NEEDS), 'next': 'search',
             'investigate_requires': '2-8 distinct public HTTPS URLs; web plus primary or platform. '
                                     'If fetch fails notify the user immediately; no silent downgrade.'}
 
@@ -259,6 +268,42 @@ def _with_case(task_id, action, args, callback):
         return err
     return gw._wrap('workbench_' + action, {'task_id': task_id, **args},
                     lambda: callback(task, rounds.load(task, task_id)))
+
+
+def _monitor_case(task_id):
+    rounds.require(ROLE == 'main' and gw._policy_allow('workbench_monitor')[0]
+                   and gw._policy_allow('workbench_status')[0], 'MONITOR_DENIED')
+    task, err = _resolve(task_id)
+    rounds.require(not err, 'UNKNOWN_MONITOR_CASE')
+    return task, rounds.load(task, task_id)
+
+
+def monitor_state(task_id):
+    # Atomic signed snapshots; do not acquire the writer lock or append gateway receipts on polling.
+    task, flow = _monitor_case(task_id)
+    sealed = False
+    if flow['phase'] in ('approved', 'delivered'):
+        rev, article = _pick_revision(task)
+        if rev == flow['revision'] and article:
+            seal, errors = _valid_seal(task_id, rev, _sha_bytes(article.read_bytes()))
+            sealed = bool(seal and not errors)
+    return monitor.project(task, flow, sealed)
+
+
+def monitor_source(task_id, source_id, offset):
+    task, flow = _monitor_case(task_id)
+    rounds.require(gw._policy_allow('workbench_source_read')[0], 'MONITOR_SOURCE_DENIED')
+    page = rounds.page(task, flow, source_id, str(offset))
+    return {k: page[k] for k in ('text','next_offset','characters')}
+
+
+@_guarded('main')
+def op_search(task_id: str, plan: dict):
+    def run(task, flow):
+        result = discovery.execute(task, flow, plan, lambda kind, detail: monitor.event(task_id, kind, detail))
+        result['stop_urls'] = rounds.blocking_stops(flow)
+        return result
+    return _with_case(task_id, 'search', {'plan': plan}, run)
 
 
 @_guarded('main')
@@ -365,6 +410,9 @@ def op_status(task_id: str) -> dict[str, Any]:
                   or g.get('article_sha256') != sha_now):
             g = None
         research = rounds.summary(flow)
+        research['search_summary'] = discovery.summary(flow)
+        research['search_history'] = flow.get('searches', [])
+        research['excluded'] = flow.get('excluded', {})
         step = {'collect': 'investigate', 'draft': 'ground', 'reinvestigate': 'investigate',
                 'grounded': 'review_request', 'approved': 'publish', 'delivered': 'verify_bundle',
                 'review': 'review_read' if flow.get('session') else 'review_bind'}[flow['phase']]
@@ -1017,7 +1065,7 @@ MAIN_TOOLS: list[dict[str, Any]] = [
         "description": "Verify the current signed review and publish paired Markdown and DOCX. Check completed and bundle.files; this is not a host attestation.",
         "inputSchema": {"type": "object", "properties": {"task_id": {"type": "string"}}, "required": ["task_id"], "additionalProperties": False},
     },
-    {'name': 'investigate', 'description': 'Fetch 2-8 public HTTPS sources concurrently, archive originals and return IDs. Provide objective and sources [{title,url,channel,purpose?,needs?,local_needs?}]; purpose defaults to required. Set exploratory before fetching leads. Stop access even for optional failures. Promote current successful leads offline via plan {objective,promote:[source IDs]} without sources; include web plus primary or platform. needs defaults to ["body"]. Submit local_needs via artifact_submit (comments, roots, replies, subtitles, frames, audio). Public needs still require controlled response bytes. Inspect coverage.complete. On FETCH_INCOMPLETE report failed attempts and reason codes to the user immediately; no silent downgrade.',
+    {'name': 'investigate', 'description': 'Fetch 2-8 public HTTPS sources concurrently, archive originals and return IDs. Provide objective and sources [{title,url,channel,candidate_id?,purpose?,needs?,local_needs?}]; purpose defaults to required. Set exploratory before fetching leads. Stop access even for optional failures. Promote current successful leads offline via plan {objective,promote:[source IDs]} without sources; include web plus primary or platform. needs defaults to ["body"]. Submit local_needs via artifact_submit (comments, roots, replies, subtitles, frames, audio). Public needs still require controlled response bytes. Inspect coverage.complete. On FETCH_INCOMPLETE report failed attempts and reason codes to the user immediately; no silent downgrade.',
      'inputSchema': {'type':'object', 'properties':{'task_id':{'type':'string'}, 'plan':{'type':'object'}}, 'required':['task_id','plan'], 'additionalProperties':False}},
     {'name': 'artifact_submit', 'description': 'Submit one bounded base64 original and its AWR receipt for a declared URL and need in the latest batch. Local needs prove only the submitted sample. For public needs the controlled HTTPS response must match the original bytes.',
      'inputSchema': {'type': 'object', 'properties': {**{k: {'type': 'string'} for k in ('task_id','batch_id','object_url','need','raw_b64')}, 'receipt': {'type':'object'}},
@@ -1027,19 +1075,27 @@ MAIN_TOOLS: list[dict[str, Any]] = [
     {'name': 'restart_round', 'description': 'Invalidate an interrupted review and reread current rules. Outstanding findings persist. New evidence is required.',
      'inputSchema': {'type':'object', 'properties':{'task_id':{'type':'string'}}, 'required':['task_id'], 'additionalProperties':False}},
 ]
+MAIN_TOOLS.append({
+    'name': 'search', 'description': 'Discover candidate URLs before investigate. plan={query,language?,providers?,limit?} '
+        'executes one deterministic provider chain; default Google + SearXNG; Bing is a sequential substitute only. No concurrent providers. Allowed: ' + ', '.join(discovery.PROVIDERS) +
+        '. Or {query,language?,external:{tool,results:[{url,title}]}} records unverified external leads only; '
+        '{exclude:{"Q001.1":"reason"}} logs exclusions. Use candidate_id with its exact URL in investigate. '
+        'Only retrieved originals are evidence. Respect search_summary.stopped_providers.',
+    'inputSchema': {'type':'object', 'properties':{'task_id':{'type':'string'}, 'plan':{'type':'object'}},
+                    'required':['task_id','plan'], 'additionalProperties':False}})
 REVIEW_TOOLS: list[dict[str, Any]] = [
     {"name": "review_read", "description": "Reviewer-only: read the frozen manuscript, freshly retrieved anonymous public excerpts and blind checks. No caller-controlled URL or path.", "inputSchema": {"type": "object", "properties": {"ticket_id": {"type": "string"}}, "required": ["ticket_id"], "additionalProperties": False}},
     {"name": "review_submit", "description": "Reviewer-only: submit verdict, summary and findings for an issued ticket. Gateway writes the canonical audit under the real bound child session; no file path is accepted.", "inputSchema": {"type": "object", "properties": {"ticket_id": {"type": "string"}, "audit": {"type": "object", "description": "Canonical opinion: verdict pass|revise_required|major_rework, summary string, findings array with severity and claim/evidence/required_fix; pass requires claim_checks per review_read plus verified_checks covering all check IDs"}}, "required": ["ticket_id", "audit"], "additionalProperties": False}},
 ]
 TOOLS: list[dict[str, Any]] = REVIEW_TOOLS if ROLE == "reviewer" else MAIN_TOOLS
-MAIN_OPS: dict[str, Callable[..., dict[str, Any]]] = {"task_open": op_task_open, "article_write": op_article_write, "status": op_status, "ground": op_ground, "publish": op_publish, "review_request": op_review_request, "review_bind": op_review_bind, "investigate": op_investigate, "artifact_submit": op_artifact_submit, "source_read": op_source_read, "restart_round": op_restart_round}
+MAIN_OPS: dict[str, Callable[..., dict[str, Any]]] = {"task_open": op_task_open, "article_write": op_article_write, "status": op_status, "ground": op_ground, "publish": op_publish, "review_request": op_review_request, "review_bind": op_review_bind, "investigate": op_investigate, "artifact_submit": op_artifact_submit, "source_read": op_source_read, "restart_round": op_restart_round, "search": op_search}
 REVIEW_OPS: dict[str, Callable[..., dict[str, Any]]] = {"review_read": op_review_read, "review_submit": op_review_submit}
 OPS: dict[str, Callable[..., dict[str, Any]]] = REVIEW_OPS if ROLE == "reviewer" else MAIN_OPS
 
 INSTRUCTIONS = (
     "DRL Controlled Workbench provides no raw filesystem or arbitrary shell tool. "
     + ("Use only review_read and review_submit with the issued ticket." if ROLE == "reviewer"
-       else 'Ask for a mode, task_open, investigate, source_read, article_write, ground with an evidence packet. Only review_ready permits review. ' + harness.render_profile(_route_profile(None, 'stdio')))
+       else 'Ask for a mode, task_open, show workflow.live_url to the local user, search, investigate, source_read, article_write, ground with an evidence packet. Only review_ready permits review. ' + harness.render_profile(_route_profile(None, 'stdio')))
 )
 
 
@@ -1106,7 +1162,9 @@ def _workflow_result(name, args, result):
         if action == 'article_write' and not report.get('complete'):
             action = 'investigate'
     elif name == 'task_open' or name == 'restart_round':
-        action = 'investigate'
+        action = 'search'
+    elif name == 'search':
+        action = 'investigate' if result.get('discovery', {}).get('candidates') else 'check_status'
     elif result.get('promoted'):
         action = 'check_status'
     elif name in ('investigate','artifact_submit') and report.get('complete') is True:
@@ -1138,6 +1196,8 @@ def _workflow_result(name, args, result):
             'gaps': len(gaps) if report else None, 'stop_count': len(stops) if report or stops else None,
             'failure_codes': sorted({g.get('detail') or g.get('reason') or 'UNKNOWN_GAP' for g in gaps})[:12]
                              or (errors[:3] if not ok else [])}
+    if name in ('status','task_open') and result.get('dashboard', {}).get('live_url'):
+        card['live_url'] = result['dashboard']['live_url']
     if exploration:
         card.update(exploratory_candidates=len(exploration['candidates']),
                     exploratory_failures=len(exploration['failures']), exploratory_stops=len(exploration['stop_urls']))
@@ -1199,7 +1259,7 @@ def handle(req: dict[str, Any]) -> dict[str, Any] | None:
     try:
         if method == "initialize":
             # Echo a supported protocol revision; the client falls back to a common revision.
-            res: Any = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "drl-controlled-workbench", "version": "0.2.0"}, "instructions": INSTRUCTIONS}
+            res: Any = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "drl-controlled-workbench", "version": "0.3.0"}, "instructions": INSTRUCTIONS}
         elif method == "ping":
             res = {}
         elif method == "tools/list":

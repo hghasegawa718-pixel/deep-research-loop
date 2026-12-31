@@ -551,10 +551,17 @@ def collect(task, flow, plan, *, automatic=False):
     require(isinstance(plan, dict) and set(plan) <= {'sources', 'objective'}, 'PLAN_FIELDS_INVALID')
     entries = plan.get('sources')
     require(isinstance(entries, list) and len(entries) >= 2 and (automatic or len(entries) <= MAX_BATCH), 'SOURCE_BATCH_SIZE')
+    from research_discovery import index
+    from research_monitor import event
+    leads = index(flow)
+    by_url = defaultdict(list)
+    for cid, lead in leads.items():
+        if cid not in flow.get('excluded', {}):
+            by_url[lead['url']].append(cid)
     rows, issues = [], []
     required, _, _, candidates = _selection(flow)
     for index, item in enumerate(entries, 1):
-        require(isinstance(item, dict) and set(item) - {'needs', 'local_needs', 'purpose'} == {'url', 'title', 'channel'}, 'SOURCE_FIELDS_INVALID')
+        require(isinstance(item, dict) and set(item) - {'needs', 'local_needs', 'purpose', 'candidate_id'} == {'url', 'title', 'channel'}, 'SOURCE_FIELDS_INVALID')
         channel = item['channel']
         require(channel in ('web', 'primary', 'platform'), 'SOURCE_CHANNEL_INVALID')
         try:
@@ -565,6 +572,12 @@ def collect(task, flow, plan, *, automatic=False):
             continue
         rows.append({'title': text(item['title'], 'SOURCE_TITLE_INVALID', maximum=250),
                      'url': url, 'channel': channel})
+        if 'candidate_id' in item:
+            cid = item['candidate_id']
+            require(isinstance(cid, str) and cid in by_url[url], 'CANDIDATE_URL_MISMATCH')
+            rows[-1].update(candidate_ids=[cid], link_type='explicit')
+        elif by_url.get(url):
+            rows[-1].update(candidate_ids=by_url[url], link_type='url_match')
         purpose = item.get('purpose', 'required')
         require(purpose in ('required', 'exploratory'), 'SOURCE_PURPOSE_INVALID')
         require(not automatic or purpose == 'required', 'AUTOMATIC_SOURCE_MUST_BE_REQUIRED')
@@ -609,6 +622,7 @@ def collect(task, flow, plan, *, automatic=False):
     if not fetchable:
         return {'ok': False, 'errors': ['EXPLORATION_ACCESS_STOP'], 'attempted': False,
                 'skipped_exploratory': skipped, 'coverage': coverage(task, flow), 'next': 'status'}
+    event(flow['task_id'], 'fetch.start', f'{len(fetchable)} 个原件 · {objective}')
     outputs = _fetch_windows(fetchable)
     invalidate(flow)
     batch = {'id': 'B' + str(len(flow['batches']) + 1), 'round': flow['round'], 'objective': objective,
@@ -626,6 +640,7 @@ def collect(task, flow, plan, *, automatic=False):
             if not automatic:
                 previews.append({'id': sid, 'url': item['url'], 'text': visible[:4000], 'characters': len(visible),
                                  'purpose': item.get('purpose', 'required')})
+        event(flow['task_id'], 'fetch', (item.get('id') or item.get('reason', 'FAILED')) + ' · ' + item['url'])
         batch['attempts'].append(item)
     flow['batches'].append(batch)
     report = coverage(task, flow)
@@ -942,9 +957,14 @@ def evaluate(task, flow, article, packet):
     for b in flow['batches']:
         evidence_ids = [i for i in b['source_ids'] if i in formal]
         if evidence_ids:
-            actions.append({'id': b['id'], 'kind': 'search', 'status': 'completed', 'result_source_ids': evidence_ids})
+            actions.append({'id': b['id'], 'kind': 'fetch', 'status': 'completed', 'result_source_ids': evidence_ids})
+    # The shared gain engine accepts search/read actions. Its unit here is the controller's
+    # verified body read, not an upstream query. Never count discovery hits as new facts.
+    reads = [{**a, 'kind': 'read'} for a in actions]
     metrics = gain.compute_info_gain({'sources': [row for i, row in flow['sources'].items() if i in formal],
-                                      'claims': records, 'actions': actions})
+                                      'claims': records, 'actions': reads})
+    doc['discovery'] = [{'id': q['id'], 'origin': q['origin'], 'sha256': q['sha256']} for q in flow.get('searches', [])]
+    doc['excluded_candidates'] = flow.get('excluded', {})
     require(not metrics['stagnant'], 'PIVOT_REQUIRED_NO_INFORMATION_GAIN')
     doc.update(claims=records, sources=[{**s, 'purpose': 'required', 'local_path': str(task / 'receipts/workbench' / s['file'])} for s in sources],
                actions=actions, open_gaps=flow['pending'])
@@ -1032,7 +1052,9 @@ def fresh_read(task, flow, ticket):
         for evidence in packet['coverage']['evidence']:
             if evidence.get('scope') == 'public-response-match':
                 matches[evidence['url']].add(evidence['sha256'])
+        from research_monitor import event
         for meta, raw, visible in _fetch_windows([{k: s[k] for k in ('id', 'url')} for s in packet['sources']]):
+            event(flow['task_id'], 'refetch', meta['id'] + ' · ' + meta.get('reason', 'HTTP 200'))
             if raw is None:
                 if meta.get('reason') in HARD_STOPS:
                     flow.setdefault('refetch_stops', []).append(meta['url'])

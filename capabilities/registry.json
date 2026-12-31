@@ -20993,7 +20993,7 @@
     },
     {
       "path": "scripts/tools/research_drl_workbench.py",
-      "sha256": "f2063eb94c1e3cf3a46f7964064d9a81cf689b4c50af27f626aab37efd51b7d5",
+      "sha256": "f7d5ba2a0f5c0d15fb4c3ca6ed057a32209f00cf8606d46c4485ce88cfb13a3e",
       "scope": "tools",
       "role": "internal",
       "purpose": "RFC-0016 DRL Controlled Workbench MCP server.",
@@ -21248,7 +21248,7 @@
     },
     {
       "path": "scripts/tools/research_harness.py",
-      "sha256": "65e1bcd4e62f9c66b4e301a8bd221f0b86f36a90814f637b9ef68b4b82a1afab",
+      "sha256": "3ad09ec6af142744242c8a7e110b319280a850fbd0ab4f3a3a116f98e3914c7a",
       "scope": "tools",
       "role": "internal",
       "purpose": "Portable DRL runtime hints. Selecting a profile never proves host enforcement.",
@@ -21758,7 +21758,7 @@
     },
     {
       "path": "scripts/tools/research_rounds.py",
-      "sha256": "dea918fa853134aaa4e50aa51f4ee9c256f13a22a6e48ddb7302c4ffea693f98",
+      "sha256": "b2d6f7322099aab2ce4f5be66e63347439cec13b4060149c63c2fe92d748b441",
       "scope": "tools",
       "role": "internal",
       "purpose": "Controller-owned evidence rounds. No worker-provided files, timestamps or fetch receipts.",
@@ -21958,6 +21958,159 @@
         "empty": "Report no stage output; do not advance the lifecycle.",
         "partial": "Preserve partial artifacts and leave the stage uncommitted.",
         "not_applicable": "This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow."
+      }
+    },
+    {
+      "path": "scripts/tools/research_discovery.py",
+      "sha256": "a65425d849cd78ea5d07679bb91854361b99a2e6aa8838a1d65a2f328ca0b9c1",
+      "scope": "tools",
+      "role": "internal",
+      "purpose": "Controller-owned anonymous discovery with signed backend attempts; discovery is not evidence.",
+      "trigger": "仅在所属工作流阶段由控制器管理",
+      "needs": [],
+      "requires": [
+        "controller-stage"
+      ],
+      "target": [],
+      "verify": "离线测试、签名事件和只读路由检查；不单独判定研究通过。",
+      "priority": 0,
+      "history": "not_tested",
+      "audit": null,
+      "facets": [
+        "internal"
+      ],
+      "category": "workflow-tools-discovery",
+      "input_modes": [
+        {
+          "name": "controller-stage",
+          "requires": [
+            "controller-stage"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "workflow-record",
+          "schema": "workflow-stage.v1",
+          "locator": "controller-owned record"
+        }
+      ],
+      "dependencies": {
+        "local_scripts": [],
+        "optional": []
+      },
+      "exclusive_group": null,
+      "exclude_facts": [],
+      "local_only": true,
+      "failure_branches": {
+        "input": "Controller blocks this stage and reports missing prerequisites.",
+        "boundary": "Preserve failed stage and stop dependent controller stages.",
+        "runtime": "Fail owning stage with typed error; no success receipt.",
+        "empty": "Report no stage output; do not advance lifecycle.",
+        "partial": "Preserve partial artifacts and leave stage uncommitted.",
+        "not_applicable": "Only controller invokes this internal support component."
+      }
+    },
+    {
+      "path": "scripts/tools/research_monitor.py",
+      "sha256": "dc402d1d104f433ba2bee82a18f9939c429d26a1cdf313e82d58f4f7046a1376",
+      "scope": "tools",
+      "role": "internal",
+      "purpose": "Signed read-only research event projection for the local dashboard.",
+      "trigger": "仅在所属工作流阶段由控制器管理",
+      "needs": [],
+      "requires": [
+        "controller-stage"
+      ],
+      "target": [],
+      "verify": "离线测试、签名事件和只读路由检查；不单独判定研究通过。",
+      "priority": 0,
+      "history": "not_tested",
+      "audit": null,
+      "facets": [
+        "internal"
+      ],
+      "category": "workflow-tools-monitor",
+      "input_modes": [
+        {
+          "name": "controller-stage",
+          "requires": [
+            "controller-stage"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "workflow-record",
+          "schema": "workflow-stage.v1",
+          "locator": "controller-owned record"
+        }
+      ],
+      "dependencies": {
+        "local_scripts": [],
+        "optional": []
+      },
+      "exclusive_group": null,
+      "exclude_facts": [],
+      "local_only": true,
+      "failure_branches": {
+        "input": "Controller blocks this stage and reports missing prerequisites.",
+        "boundary": "Preserve failed stage and stop dependent controller stages.",
+        "runtime": "Fail owning stage with typed error; no success receipt.",
+        "empty": "Report no stage output; do not advance lifecycle.",
+        "partial": "Preserve partial artifacts and leave stage uncommitted.",
+        "not_applicable": "Only controller invokes this internal support component."
+      }
+    },
+    {
+      "path": "scripts/tools/research_monitor_server.py",
+      "sha256": "fcd813f7c400178c113d0d6c1c9bc09deccb12d9df304000e73bebce14b44b78",
+      "scope": "tools",
+      "role": "internal",
+      "purpose": "Loopback-only read-only dashboard server with case isolation.",
+      "trigger": "仅在所属工作流阶段由控制器管理",
+      "needs": [],
+      "requires": [
+        "controller-stage"
+      ],
+      "target": [],
+      "verify": "离线测试、签名事件和只读路由检查；不单独判定研究通过。",
+      "priority": 0,
+      "history": "not_tested",
+      "audit": null,
+      "facets": [
+        "internal"
+      ],
+      "category": "workflow-tools-monitor",
+      "input_modes": [
+        {
+          "name": "controller-stage",
+          "requires": [
+            "controller-stage"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "workflow-record",
+          "schema": "workflow-stage.v1",
+          "locator": "controller-owned record"
+        }
+      ],
+      "dependencies": {
+        "local_scripts": [],
+        "optional": []
+      },
+      "exclusive_group": null,
+      "exclude_facts": [],
+      "local_only": true,
+      "failure_branches": {
+        "input": "Controller blocks this stage and reports missing prerequisites.",
+        "boundary": "Preserve failed stage and stop dependent controller stages.",
+        "runtime": "Fail owning stage with typed error; no success receipt.",
+        "empty": "Report no stage output; do not advance lifecycle.",
+        "partial": "Preserve partial artifacts and leave stage uncommitted.",
+        "not_applicable": "Only controller invokes this internal support component."
       }
     }
   ]

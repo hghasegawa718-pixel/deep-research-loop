@@ -1,6 +1,6 @@
 # 全量脚本分类与工作合同
 
-登记版本：DRL；共 400 个逐路径合同。由 `capabilities/registry.json` 确定性生成。
+登记版本：DRL；共 403 个逐路径合同。由 `capabilities/registry.json` 确定性生成。
 
 ## 选型规则
 
@@ -3968,7 +3968,7 @@
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
 - **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `afc3d901863bab18fcd81b92cc54785ebb25e2caed8dfcc93e8a214c29a2adf6`。
 
-## internal（35）
+## internal（38）
 
 ### `scripts/adapters/misc/research_cooperative_ledger.py`
 
@@ -4168,6 +4168,17 @@
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
 - **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`historical_only`；SHA-256 `10ec1e1576077ce580a703ae7f408aa8bb86be577489e1d2c84aedbf358b74c2`。
 
+### `scripts/tools/research_discovery.py`
+
+- **Category / scope / role**：`workflow-tools-discovery` / `tools` / `internal`；target：`通用/未限定`。
+- **职责与触发**：Controller-owned anonymous discovery with signed backend attempts; discovery is not evidence.；仅在所属工作流阶段由控制器管理
+- **Needs / input modes**：`无独立业务 need`；controller-stage[controller-stage]
+- **Outputs**：workflow-record workflow-stage.v1 @ controller-owned record
+- **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
+- **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
+- **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve failed stage and stop dependent controller stages.；runtime: Fail owning stage with typed error; no success receipt.；empty: Report no stage output; do not advance lifecycle.；partial: Preserve partial artifacts and leave stage uncommitted.；not_applicable: Only controller invokes this internal support component.
+- **验收 / history**：离线测试、签名事件和只读路由检查；不单独判定研究通过。；`not_tested`；SHA-256 `a65425d849cd78ea5d07679bb91854361b99a2e6aa8838a1d65a2f328ca0b9c1`。
+
 ### `scripts/tools/research_docx_export.py`
 
 - **Category / scope / role**：`workflow-tools-docx-export` / `tools` / `internal`；target：`通用/未限定`。
@@ -4188,7 +4199,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `f2063eb94c1e3cf3a46f7964064d9a81cf689b4c50af27f626aab37efd51b7d5`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `f7d5ba2a0f5c0d15fb4c3ca6ed057a32209f00cf8606d46c4485ce88cfb13a3e`。
 
 ### `scripts/tools/research_e2e_admission.py`
 
@@ -4221,7 +4232,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `65e1bcd4e62f9c66b4e301a8bd221f0b86f36a90814f637b9ef68b4b82a1afab`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `3ad09ec6af142744242c8a7e110b319280a850fbd0ab4f3a3a116f98e3914c7a`。
 
 ### `scripts/tools/research_host_evidence.py`
 
@@ -4278,6 +4289,28 @@
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
 - **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`version_changed`；SHA-256 `2f20e52ddc150724a611e6c6e036a4a030826411e60dbbe42ff34b6dde7d4e42`。
 
+### `scripts/tools/research_monitor.py`
+
+- **Category / scope / role**：`workflow-tools-monitor` / `tools` / `internal`；target：`通用/未限定`。
+- **职责与触发**：Signed read-only research event projection for the local dashboard.；仅在所属工作流阶段由控制器管理
+- **Needs / input modes**：`无独立业务 need`；controller-stage[controller-stage]
+- **Outputs**：workflow-record workflow-stage.v1 @ controller-owned record
+- **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
+- **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
+- **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve failed stage and stop dependent controller stages.；runtime: Fail owning stage with typed error; no success receipt.；empty: Report no stage output; do not advance lifecycle.；partial: Preserve partial artifacts and leave stage uncommitted.；not_applicable: Only controller invokes this internal support component.
+- **验收 / history**：离线测试、签名事件和只读路由检查；不单独判定研究通过。；`not_tested`；SHA-256 `dc402d1d104f433ba2bee82a18f9939c429d26a1cdf313e82d58f4f7046a1376`。
+
+### `scripts/tools/research_monitor_server.py`
+
+- **Category / scope / role**：`workflow-tools-monitor` / `tools` / `internal`；target：`通用/未限定`。
+- **职责与触发**：Loopback-only read-only dashboard server with case isolation.；仅在所属工作流阶段由控制器管理
+- **Needs / input modes**：`无独立业务 need`；controller-stage[controller-stage]
+- **Outputs**：workflow-record workflow-stage.v1 @ controller-owned record
+- **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
+- **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
+- **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve failed stage and stop dependent controller stages.；runtime: Fail owning stage with typed error; no success receipt.；empty: Report no stage output; do not advance lifecycle.；partial: Preserve partial artifacts and leave stage uncommitted.；not_applicable: Only controller invokes this internal support component.
+- **验收 / history**：离线测试、签名事件和只读路由检查；不单独判定研究通过。；`not_tested`；SHA-256 `fcd813f7c400178c113d0d6c1c9bc09deccb12d9df304000e73bebce14b44b78`。
+
 ### `scripts/tools/research_public_sources.py`
 
 - **Category / scope / role**：`workflow-tools-public-sources` / `tools` / `internal`；target：`通用/未限定`。
@@ -4331,7 +4364,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `dea918fa853134aaa4e50aa51f4ee9c256f13a22a6e48ddb7302c4ffea693f98`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `b2d6f7322099aab2ce4f5be66e63347439cec13b4060149c63c2fe92d748b441`。
 
 ### `scripts/tools/research_state.py`
 

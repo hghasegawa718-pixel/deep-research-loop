@@ -15,6 +15,14 @@ $payload | python -B -X utf8 scripts/drl.py cworkbench --call investigate --payl
 
 首次取件失败立即报告；查 `failure_codes`、`failed_count`、`coverage.gaps[].detail`。`DNS_HTTPS_FAILED` 不接纳不可信解析，`TLS_CERTIFICATE_INVALID` 不忽略证书，`HTTP_403` 等停止该路径。旧案规则有变先依 `restart_round` 重读，缺口仍需同 URL 取回；先查当前 `status`，不得静默放弃旧案。`article_write` 在有未修复的取件失败时拒绝新增稿件。普通抓取结果不导入为受控原件；本机或其他聊天窗口的自由文本输出不受工作台强制拦截。
 
+## 受控搜索与实时观测
+
+`search` 是受控工作台的正式发现入口，与 `investigate` 取件分离。`search` 默认顺序调用 Google 和 SearXNG；两者中任一条不可用时，才顺序调用 Bing 补位。没有任何并发，Bing 永远是候补。可在 `plan.providers` 指定最多 4 个公开后端：`searxng`、`bing_cn`、`google`、`ddg_html`、`github`、`hn`、`wikipedia`、`openalex`、`crossref`；显式指定时才按指定集合并行。每次记录查询语言、后端真实开始/结束时间、字节响应摘要、错误分类、结果数量和去重候选；`search` 结果永远不是证据，候选必须把精确 `candidate_id` 和 URL 一起提交给 `investigate`。工作台只接受 HTTPS 公共端点，不读 Cookie、不接收凭据、不执行任意搜索 URL。宿主 `web_search` 或其他外部工具可通过 `plan.external={"tool":"web_search","results":[{"url":"https://…","title":"…"}]}` 导入，但标记 `external_unverified`，不会冒充受控执行；只有工具真实回执接入后才会标记 `controlled`。
+
+搜索结果的选用/排除、URL→来源绑定、取件成功/失败、source_read、ground、审稿复取与发布均写入签名事件流。`fetch` 批次不再伪装为 `search` 动作，信息增益只计算正式来源的已验证正文读取。
+
+`task_open`、`status` 和搜索/取件返回的 `workflow.live_url` 是本案只读实时面板入口。它是本机 `127.0.0.1` 随机端口和随机路径，面板约每 2 秒轮询签名状态，仅显示已归档元数据、搜索回执、来源 SHA、主张关联、复取/审稿状态和本地原文快照；不显示密钥、票据提示词、宿主内部思维或任意文件。若 `DRL_DASHBOARD=off`，工作台仍完整运行，只不启动面板。面板断线保留旧数据并明确标过期，不把缓存当实时结果。
+
 ## 双轨取证：先探索，后承诺
 
 `investigate.plan.sources[].purpose` 只能是 `required` 或 `exploratory`。省略（包括旧案历史）始终是 required。若 99 条正式原件已齐，另 1 条事先标明的可选线索失败，只记探索失败；同一条若是必需证据，则照常阻断。用途与 `channel`、`needs`、`local_needs` 独立。按问题的重要性而不是成功概率选用途：指定来源、关键依赖、重要反证不得降格。关键信息因探索失败而无法支持时，继续取证或向用户说明范围限制，不可声称已证实。

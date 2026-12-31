@@ -28,7 +28,7 @@ def _wb(tmp_path, monkeypatch, role="main"):
 def test_tool_surface_is_only_semantic_allowlist(tmp_path, monkeypatch):
     w = _wb(tmp_path, monkeypatch, "main")
     names = [t["name"] for t in w.TOOLS]
-    assert names == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "artifact_submit", "source_read", "restart_round"]
+    assert names == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "artifact_submit", "source_read", "restart_round", "search"]
     forbidden = {"write", "edit", "pwsh", "bash", "terminal", "subagent", "present", "seal", "publish_any_path"}
     assert not (set(names) & forbidden)
     r = _wb(tmp_path, monkeypatch, "reviewer")
@@ -105,7 +105,7 @@ def test_mcp_stdio_lists_semantic_tools_and_denies_publish(tmp_path, monkeypatch
         assert "no raw filesystem" in init["result"]["instructions"]
         rpc(None, "notifications/initialized", {})
         listed = rpc(2, "tools/list", {})
-        assert [t["name"] for t in listed["result"]["tools"]] == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "artifact_submit", "source_read", "restart_round"]
+        assert [t["name"] for t in listed["result"]["tools"]] == ["task_open", "article_write", "status", "ground", "review_request", "review_bind", "publish", "investigate", "artifact_submit", "source_read", "restart_round", "search"]
         opened = rpc(3, "tools/call", {"name": "task_open", "arguments": {"question": "MCP task?", "mode": "forensic"}})
         assert opened["result"]["isError"] is False
         tid = json.loads(opened["result"]["content"][0]["text"])["task_id"]
