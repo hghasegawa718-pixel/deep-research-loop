@@ -15,7 +15,7 @@ import research_drl_workbench as wb
 from agent_wholly_reach.artifact_evidence import SUPPORTED_NEEDS, observe
 
 URL = cases.plan()['sources'][0]['url']
-PASS = {'verdict': 'pass', 'summary': 'Cited claims are supported.', 'findings': []}
+PASS = {'claim_checks':cases.checks(), 'verdict': 'pass', 'summary': 'Cited claims are supported.', 'findings': []}
 
 
 @pytest.fixture

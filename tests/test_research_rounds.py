@@ -10,7 +10,7 @@ import round_support as cases
 sys.path.insert(0, str(cases.ROOT / 'scripts/tools'))
 import research_drl_workbench as wb
 
-PASS = {'verdict': 'pass', 'summary': 'The cited material supports the text.', 'findings': []}
+PASS = {'claim_checks': cases.checks(), 'verdict': 'pass', 'summary': 'The cited material supports the text.', 'findings': []}
 REVISE = {'verdict': 'revise_required', 'summary': 'Two issues need investigation.', 'findings': [
     {'id': 'F1', 'severity': 'BLOCKER', 'claim': 'Verify the author.'},
     {'id': 'F2', 'severity': 'EDITORIAL', 'claim': 'Check the publication series.'}]}
@@ -119,12 +119,24 @@ def test_failed_ground_invalidates_prior_pass(setup):
 
 def test_quantitative_receipt_and_number_origin(setup):
     setup.setattr(wb.rounds.public, 'fetch_public', lambda u: (cases.BODIES[u]+' Inventory: 24 entries.').encode())
-    tid = draft('opinion-quant')
+    tid = wb.op_task_open('Study the archive.', mode='opinion-quant')['task_id']
+    plan = cases.plan()
+    plan['sources'][1]['local_needs'] = ['comments']
+    assert wb.op_investigate(tid, plan)['ok']
+    import base64
+    url = plan['sources'][1]['url']
+    raw = json.dumps({'schema':'awr-evidence-v1','object_url':url,'need':'comments','rows':[
+        {'id':str(i),'text':t,'object_url':url,'likes':i} for i,t in enumerate(('Low', 'The index describes a publication', 'High'))]}).encode()
+    receipt,_ = wb.rounds._observe(raw, 'comments', url)
+    assert wb.op_artifact_submit(tid,'B1',url,'comments',base64.b64encode(raw).decode(),receipt)['ok']
+    assert wb.op_article_write(tid,'v0001',cases.paper())['ok']
     p = cases.packet()
     assert wb.op_ground(tid, packet=p)['errors'] == ['CALCULATION_REQUIRED']
     p['calculation'] = {'expression': 'count / 2', 'inputs': {'count': {'source_id':'S001', 'value':24}}}
     assert wb.op_ground(tid, packet=p)['errors'] == ['CALCULATION_INPUT_NOT_IN_QUOTE']
     p['claims'][0]['quote'] = 'Inventory: 24 entries'
+    p['mode_evidence']={'sample':'C2','bias':'C1','comment_artifact':'A001','sample_size':3,'median_id':'1'}
+    assert not wb.op_ground(tid,packet={**p,'mode_evidence':{**p['mode_evidence'],'sample_size':4}})['ok']
     g = wb.op_ground(tid, packet=p)
     assert g['review_ready'] and g['analysis']['calculation']['result'] == 12
     assert g['analysis']['information_gain']['unique_fact_signatures'] == 2
@@ -211,7 +223,7 @@ def test_two_findings_live_recheck_revisions_and_fresh_confirmations(setup):
     assert 'Verify the author.' not in json.dumps(view) and len(view['checks']) == 2
     assert wb.op_review_submit(t2,PASS)['errors'] == ['REVIEW_CHECKS_INCOMPLETE']
     assert not wb.op_review_submit(t2,{**PASS,'verified_checks':['Q1']})['ok']
-    sub = wb.op_review_submit(t2,{**PASS, 'verified_checks':['Q1','Q2']})
+    sub = wb.op_review_submit(t2,{**PASS, 'claim_checks':cases.checks(True), 'verified_checks':['Q1','Q2']})
     assert sub['sealed'],sub
     setup.setattr(wb,'ROLE','main')
     assert not wb.op_status(tid)['research']['pending_findings']
@@ -348,7 +360,7 @@ def test_two_round_cli_manifest(tmp_path):
         def do_POST(self):
             msg = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             messages.append(msg['messages'][-1]['content'])
-            opinion = {**PASS, 'verified_checks': ['Q1', 'Q2']}
+            opinion = {**PASS, 'claim_checks':cases.checks(True), 'verified_checks': ['Q1', 'Q2']}
             choice = {'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': json.dumps(opinion)}}
             data = json.dumps({'choices': [choice]}).encode()
             self.send_response(200)

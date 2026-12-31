@@ -25,7 +25,7 @@ def paper(title='Smoke test'):
 
 
 def packet():
-    return {'limitations': 'Scope limitation: coverage is restricted to the cited records.', 'hypotheses': [{'text': title, 'falsification': condition} for title, condition in [
+    return {'mode_evidence': {'origin': 'C2', 'crosscheck': 'C1'}, 'limitations': 'Scope limitation: coverage is restricted to the cited records.', 'hypotheses': [{'text': title, 'falsification': condition} for title, condition in [
         ('A single letter', 'A distinct printed work is located'),
         ('Two related works', 'An inventory proves the works identical'),
         ('Unrelated works', 'A contemporary record explicitly connects the works')]],
@@ -34,6 +34,15 @@ def packet():
              'ratings': ['consistent', 'consistent', 'neutral']},
             {'source_id': 'S002', 'quote': 'a separate publication', 'text': 'The index describes a publication',
              'ratings': ['inconsistent', 'consistent', 'neutral']}]}
+
+
+def checks(revised=False):
+    rows = [('S005', 'the original correspondent', 'The corrected archive identifies the correspondent.'),
+            ('S006', 'a later series of letters', 'The collection records a later series.')] if revised else [
+            ('S001', 'a handwritten letter', 'The catalog names a manuscript letter.'),
+            ('S002', 'a separate publication', 'The index distinguishes a printed work.')]
+    return [{'claim_id': f'C{i}', 'source_id': sid, 'quote': q, 'assessment': reason}
+            for i, (sid, q, reason) in enumerate(rows, 1)]
 
 
 def isolated_skill(tmp_path):

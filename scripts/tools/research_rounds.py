@@ -169,7 +169,7 @@ def verify_rules(task, flow):
 
 
 def create(task, task_id, mode, revision):
-    flow = {'schema': 'drl-rounds-v1', 'task_id': task_id, 'root': str(task), 'mode': mode,
+    flow = {'author_sessions': sorted(lead_sessions()), 'schema': 'drl-rounds-v1', 'task_id': task_id, 'root': str(task), 'mode': mode,
             'phase': 'collect', 'round': 0, 'revision': revision, 'sources': {}, 'batches': [],
             'history': [], 'pending': [], 'sessions': [], 'rereads': [], 'ticket': None,
             'ledger_sha256': digest((task / 'research-state.json').read_bytes())}
@@ -178,8 +178,42 @@ def create(task, task_id, mode, revision):
     return summary(flow)
 
 
+POLICY = 'drl-evidence-v2'
+MODE_ROLES = {
+    'forensic': ('origin', 'crosscheck'),
+    'academic-tech': ('foundation', 'comparison', 'corrections'),
+    'due-diligence': ('filing', 'risk'),
+    'opinion-quant': ('sample', 'bias'),
+    'detective': ('provenance', 'alternative'),
+}
+HARD_STOPS = frozenset(('ACCESS_GATE', 'EMPTY_OR_ACCESS_GATE', 'HTTP_401', 'HTTP_403',
+                        'HTTP_429', 'HTTP_402', 'NON_PUBLIC_ADDRESS', 'TLS_CERTIFICATE_INVALID'))
+
+
+def lead_sessions():
+    return {os.environ[k] for k in ('DRL_LEAD_SESSION_ID','CODEX_THREAD_ID','DSH_SESSION_ID') if os.environ.get(k)}
+
+
+def mode_contract(mode):
+    return {'policy': POLICY, 'mode': mode, 'roles': list(MODE_ROLES[mode]),
+            'binding': 'packet.mode_evidence: role -> claim ID (C1, C2, ... in claims order)',
+            'extra': {'academic-tech': 'track: papers|software|history; papers: core, backward, forward; software: release, commit, issue; history: exclusion',
+                      'due-diligence': 'calculation + sensitivity: variable, low, high (quoted endpoints)',
+                      'opinion-quant': 'calculation + comment_artifact, median_id, sample_size',
+                      'detective': 'trace: exact anchor from provenance quote',
+                      'forensic': 'origin and crosscheck from different hosts; primary/platform required'}[mode]}
+
+
+def stop_urls(flow):
+    stops = set(flow.get('refetch_stops', []))
+    for batch in flow['batches']:
+        stops.update(a['url'] for a in batch['attempts'] if a.get('reason') in HARD_STOPS)
+    return sorted(stops)
+
+
 def summary(flow):
-    return {'phase': flow['phase'], 'research_round': flow['round'], 'mode': flow['mode'],
+    return {'mode_contract': mode_contract(flow['mode']), 'stop_urls': stop_urls(flow),
+            'phase': flow['phase'], 'research_round': flow['round'], 'mode': flow['mode'],
             'mode_selection': 'explicit_input', 'user_intent_attested': False,
             'pending_findings': flow['pending'], 'round_receipt_sha256': flow['rules']['sha256'],
             'batches': len(flow['batches']), 'review_count': len(flow['history']),
@@ -208,13 +242,33 @@ def restart(task, flow):
 
 def _fetch(source):
     result = {**source, 'started_at': now()}
-    try:
-        raw = public.fetch_public(source['url'])
-        visible = ' '.join(public.extract_text(raw).split())
-        require(len(visible) >= 20, 'SOURCE_EMPTY')
-        return {**result, 'retrieved_at': now(), 'text_sha256': digest(visible.encode())}, raw, visible
-    except (OSError, ValueError, UnicodeError, TimeoutError) as exc:
-        return {**result, 'retrieved_at': now(), 'error': type(exc).__name__}, None, ''
+    with public.fetch_trace() as trace:
+        try:
+            raw = public.fetch_public(source['url'])
+            visible = ' '.join(public.extract_text(raw).split())
+            require(len(visible) >= 20, 'SOURCE_EMPTY')
+            return {**result, 'retrieved_at': now(), 'text_sha256': digest(visible.encode()),
+                    'transport': trace}, raw, visible
+        except (OSError, ValueError) as exc:
+            return {**result, 'retrieved_at': now(), 'error': type(exc).__name__,
+                    'reason': public.failure_code(exc), 'transport': trace}, None, ''
+
+
+def fetch_recovery(report):
+    failed = [g for g in report['gaps'] if g['reason'] == 'FETCH_FAILED']
+    if not failed:
+        return {}
+    codes = sorted({g.get('detail', 'UNKNOWN_FETCH_FAILURE') for g in failed})
+    stopped = [g['url'] for g in failed if g.get('detail') in HARD_STOPS]
+    return {'next': 'investigate', 'review_ready': False, 'delivery_blocked': True,
+            'stop_urls': stopped,
+            'notify_user_now': True, 'failed_count': len(failed), 'failure_codes': codes,
+            'recovery': 'Report failed sources and codes now. Stop requests for stop_urls. '
+                        'For transient failures retry only the missing URLs plus the required complementary channel. '
+                        'Do not deliver a draft without explicit consent.',
+            'dns_hint': ('For public hostnames only: DRL_TUN_DNS=alidns or google in the '
+                         'workbench and reviewer processes, or restore real DNS in the VPN.'
+                         if 'DNS_FAKE_IP' in codes or 'DNS_HTTPS_FAILED' in codes else None)}
 
 
 def _parallel(rows):
@@ -366,7 +420,8 @@ def coverage(task, flow):
                                  'reason': 'PUBLIC_RESPONSE_MISMATCH' if view else reason})
         sid = item.get('id')
         if not sid:
-            gaps.append({**key, 'need': 'body', 'reason': 'FETCH_FAILED'})
+            gaps.append({**key, 'need': 'body', 'reason': 'FETCH_FAILED',
+                         'detail': item.get('reason', 'UNKNOWN_FETCH_FAILURE')})
             continue
         require(sid in batch['source_ids'] and item == flow['sources'].get(sid)
                 and item['round'] == batch['round'], 'COVERAGE_SOURCE_MISMATCH')
@@ -403,16 +458,23 @@ def _verified_coverage(task, flow):
 def collect(task, flow, plan, *, automatic=False):
     require(flow['phase'] in ('collect', 'draft', 'grounded', 'reinvestigate'), 'ROUND_NOT_COLLECTING')
     verify_rules(task, flow)
+    require(len(flow['batches']) < 250, 'CASE_BATCH_LIMIT')
     require(isinstance(plan, dict) and set(plan) <= {'sources', 'objective'}, 'PLAN_FIELDS_INVALID')
     entries = plan.get('sources')
     require(isinstance(entries, list) and 2 <= len(entries) <= (MAX_CITED if automatic else MAX_BATCH), 'SOURCE_BATCH_SIZE')
-    rows = []
-    for item in entries:
+    rows, issues = [], []
+    for index, item in enumerate(entries, 1):
         require(isinstance(item, dict) and set(item) - {'needs', 'local_needs'} == {'url', 'title', 'channel'}, 'SOURCE_FIELDS_INVALID')
         channel = item['channel']
         require(channel in ('web', 'primary', 'platform'), 'SOURCE_CHANNEL_INVALID')
+        try:
+            url = public.validate_url(item['url'])
+        except ValueError as exc:
+            code = 'HTTPS_REQUIRED' if str(exc) == 'HTTPS required' else 'INVALID_PUBLIC_URL'
+            issues.append({'source_number': index, 'code': code})
+            continue
         rows.append({'title': text(item['title'], 'SOURCE_TITLE_INVALID', maximum=250),
-                     'url': public.validate_url(item['url']), 'channel': channel})
+                     'url': url, 'channel': channel})
         if 'needs' in item:
             rows[-1]['needs'] = item['needs']
         if 'local_needs' in item:
@@ -420,13 +482,25 @@ def collect(task, flow, plan, *, automatic=False):
             require(isinstance(local, list) and 1 <= len(local) <= len(ARTIFACT_NEEDS)
                     and all(n in ARTIFACT_NEEDS for n in local) and len(set(local)) == len(local), 'LOCAL_NEEDS_INVALID')
             rows[-1]['local_needs'] = local
+    channels = {item['channel'] for item in entries}
+    if 'web' not in channels or not channels.intersection({'primary', 'platform'}):
+        issues.append({'code': 'PARALLEL_CHANNELS_REQUIRED'})
+    if issues:
+        return {'ok': False, 'errors': list(dict.fromkeys(issue['code'] for issue in issues)),
+                'issues': issues, 'stage': 'preflight', 'next': 'investigate', 'attempted': False,
+                'recovery': 'Use verified HTTPS URLs and genuine web plus primary/platform sources. '
+                            'Correct the plan before retrying. No source was fetched.'}
     _declare(rows)
     require(len({r['url'] for r in rows}) == len(rows), 'DUPLICATE_SOURCE_URL')
-    require('web' in {r['channel'] for r in rows} and any(r['channel'] != 'web' for r in rows), 'PARALLEL_CHANNELS_REQUIRED')
     objective = text(plan.get('objective'), 'INVESTIGATION_OBJECTIVE_REQUIRED', 4)
     require(len(flow['sources']) + len(rows) <= 500, 'CASE_SOURCE_LIMIT')
     require(len({a['url'] for b in flow['batches'] for a in b['attempts']} | {r['url'] for r in rows}) <= 500,
             'CASE_SOURCE_LIMIT')
+    blocked = sorted({row['url'] for row in rows}.intersection(stop_urls(flow)))
+    if blocked:
+        return {'ok': False, 'errors': ['SOURCE_ACCESS_STOP'], 'stop_urls': blocked,
+                'attempted': False, 'notify_user_now': True, 'delivery_blocked': True,
+                'next': 'resolve_access_boundary'}
     outputs = _parallel(rows)
     invalidate(flow)
     batch = {'id': 'B' + str(len(flow['batches']) + 1), 'round': flow['round'], 'objective': objective,
@@ -446,7 +520,7 @@ def collect(task, flow, plan, *, automatic=False):
     save(flow)
     ok = len(previews) == len(rows)
     return {'ok': ok, 'errors': [] if ok else ['FETCH_INCOMPLETE'], 'batch': batch, 'previews': previews, 'coverage': report,
-            'phase': flow['phase'], 'pending_findings': flow['pending']}
+            'phase': flow['phase'], 'pending_findings': flow['pending'], **fetch_recovery(report)}
 
 
 def page(task, flow, source_id, offset):
@@ -457,6 +531,14 @@ def page(task, flow, source_id, offset):
     return {'ok': True, 'source_id': source_id, 'url': flow['sources'][source_id]['url'],
             'text': body[i:i+8000], 'characters': len(body),
             'next_offset': str(i+8000) if i+8000 < len(body) else None}
+
+
+def _has_number(quote, value):
+    # Do not turn dates, decimal fragments, negative signs or list separators into inputs.
+    import decimal
+    normalized = quote.replace('−', '-')
+    tokens = re.findall(r'(?<![\d.+-])[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d|\.\d)', normalized)
+    return any(decimal.Decimal(n.replace(',', '')) == decimal.Decimal(str(value)) for n in tokens)
 
 
 def _calculation(packet, claims, mode):
@@ -471,16 +553,142 @@ def _calculation(packet, claims, mode):
         require(re.fullmatch('[a-zA-Z][a-zA-Z0-9_]{0,31}', name) and isinstance(item, dict), 'CALCULATION_INPUT_INVALID')
         value = item.get('value')
         require(type(value) in (int, float) and math.isfinite(value), 'CALCULATION_VALUE_INVALID')
-        require(any(c['source_id'] == item.get('source_id') and re.search(
-            r'(?<![\d.])' + re.escape(str(value)) + r'(?![\d.])', c['quote'].replace(',', '')) for c in claims),
+        require(any(c['source_id'] == item.get('source_id') and _has_number(c['quote'], value)
+                    for c in claims),
             'CALCULATION_INPUT_NOT_IN_QUOTE')
         values[name] = float(value)
     expr = text(spec.get('expression'), 'CALCULATION_EXPRESSION_REQUIRED', maximum=250)
     require(all(re.search(r'\b' + name + r'\b', expr) for name in values), 'UNUSED_CALCULATION_INPUT')
     require('**' not in expr and len(expr) <= 128, 'CALCULATION_EXPRESSION_INVALID')
-    result = calc.safe_eval_expr(expr, values)
+    import ast
+    try:
+        tree = ast.parse(expr, mode='eval')
+        require({n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in values} == set(values),
+                'UNUSED_CALCULATION_INPUT')
+        result = calc.safe_eval_expr(expr, values)
+    except (ArithmeticError, SyntaxError, TypeError, ValueError) as exc:
+        if isinstance(exc, Blocked):
+            raise
+        raise Blocked('CALCULATION_EXPRESSION_INVALID') from exc
     require(math.isfinite(result), 'CALCULATION_RESULT_INVALID')
     return {'expression': expr, 'inputs': spec['inputs'], 'result': result}
+
+
+def mode_receipt(task, flow, packet, records, sources, report, body, calculation):
+    mode = flow['mode']
+    supplied = packet.get('mode_evidence')
+    require(isinstance(supplied, dict), 'MODE_EVIDENCE_REQUIRED:' + mode)
+    allowed = set(MODE_ROLES[mode])
+    claims = {c['id']: c for c in records}
+    by_source = {s['id']: s for s in sources}
+    def claim(key):
+        cid = supplied.get(key)
+        require(isinstance(cid, str) and cid in claims, 'MODE_CLAIM_REQUIRED:' + key)
+        return claims[cid]
+    def source(c):
+        return by_source[c['source_id']]
+    def primary(c):
+        require(source(c)['channel'] in ('primary', 'platform'), 'MODE_PRIMARY_REQUIRED')
+    def disclosed(key):
+        value = text(supplied.get(key), 'MODE_DISCLOSURE_REQUIRED:' + key, 12, 700)
+        require(value in ' '.join(body.split()), 'MODE_DISCLOSURE_NOT_IN_ARTICLE:' + key)
+    bound = [claim(k) for k in MODE_ROLES[mode]]
+    require(len({c['id'] for c in bound}) == len(bound), 'MODE_DISTINCT_CLAIMS_REQUIRED')
+    require(source(bound[0])['origin_family'] != source(bound[1])['origin_family'], 'MODE_DISTINCT_ORIGINS_REQUIRED')
+    primary(bound[0])
+    derived = {}
+    if mode == 'academic-tech':
+        track = supplied.get('track')
+        require(track in ('papers', 'software', 'history'), 'ACADEMIC_TRACK_REQUIRED')
+        allowed.add('track')
+        if track == 'papers':
+            allowed.update(('core', 'backward', 'forward'))
+            core = supplied.get('core')
+            require(isinstance(core, list) and 2 <= len(core) <= 5 and all(isinstance(k, str) and k in claims for k in core),
+                    'ACADEMIC_CORE_REQUIRED')
+            require(len({claims[c]['source_id'] for c in core}) == len(core), 'ACADEMIC_CORE_NOT_DISTINCT')
+            for k in core:
+                primary(claims[k])
+            for key in ('backward', 'forward', 'corrections'):
+                claim(key)
+            require(len({supplied[k] for k in ('backward','forward','corrections')}) == 3, 'ACADEMIC_TRACE_INCOMPLETE')
+        elif track == 'software':
+            allowed.update(('release', 'commit', 'issue'))
+            entries = [claim(k) for k in ('release', 'commit', 'issue')]
+            for c in entries:
+                primary(c)
+            require(len({c['source_id'] for c in entries}) == 3, 'SOFTWARE_RECORDS_NOT_DISTINCT')
+        else:
+            allowed.add('exclusion')
+            disclosed('exclusion')
+    elif mode == 'detective':
+        allowed.add('trace')
+        marker = text(supplied.get('trace'), 'PROVENANCE_ANCHOR_REQUIRED', 4, 180)
+        require(marker in bound[0]['quote'] and marker in body, 'PROVENANCE_ANCHOR_NOT_BOUND')
+    elif mode == 'due-diligence':
+        allowed.add('sensitivity')
+        spec = supplied.get('sensitivity')
+        require(isinstance(spec, dict) and set(spec) == {'variable','low','high'}, 'SENSITIVITY_REQUIRED')
+        name = spec['variable']
+        inputs = calculation['inputs']
+        require(isinstance(name, str) and name in inputs, 'SENSITIVITY_VARIABLE_INVALID')
+        values = {k: v['value'] for k, v in inputs.items()}
+        require(all(type(spec[k]) in (int,float) and math.isfinite(spec[k]) for k in ('low','high'))
+                and spec['low'] < values[name] < spec['high'], 'SENSITIVITY_RANGE_INVALID')
+        scenarios = {'base': calculation['result']}
+        for key in ('low','high'):
+            require(any(c['source_id'] == inputs[name]['source_id'] and _has_number(c['quote'],spec[key])
+                        for c in records), 'SENSITIVITY_VALUE_NOT_QUOTED')
+            try:
+                result = calc.safe_eval_expr(calculation['expression'], {**values, name: spec[key]})
+                require(type(result) in (int,float) and math.isfinite(result), 'SENSITIVITY_INVALID')
+            except (ArithmeticError, TypeError, ValueError) as exc:
+                raise Blocked('SENSITIVITY_INVALID') from exc
+            scenarios[key] = result
+        require(len(set(scenarios.values())) > 1, 'SENSITIVITY_NO_EFFECT')
+        derived['scenarios'] = scenarios
+    elif mode == 'opinion-quant':
+        allowed.update(('comment_artifact', 'sample_size', 'median_id'))
+        views = [a for a in report['artifacts'] if a['artifact_id'] == supplied.get('comment_artifact')
+                 and a['need'] == 'comments' and a['url'] == source(bound[0])['url']]
+        require(len(views) == 1, 'COMMENT_ARTIFACT_REQUIRED')
+        ref = next(a for a in flow['artifacts'] if a['id'] == views[0]['artifact_id'])
+        rows = json.loads(checked(task, ref['original']))['rows']
+        require(type(supplied.get('sample_size')) is int and supplied['sample_size'] == len(rows)
+                and len(rows) >= 3 and len({str(row['id']) for row in rows}) == len(rows), 'COMMENT_SAMPLE_INVALID')
+        require(all(type(row.get('likes')) is int and 0 <= row['likes'] <= 10**12 for row in rows), 'COMMENT_LIKES_REQUIRED')
+        ordered = sorted(rows, key=lambda row: (row['likes'], str(row['id'])))
+        median = ordered[(len(rows)-1)//2]
+        require(supplied.get('median_id') == str(median['id']) and median['text'].strip() in body,
+                'MEDIAN_COMMENT_NOT_IN_ARTICLE')
+        derived.update(scope='sample-only', count=len(rows), median_likes=median['likes'],
+                       likes_sum=sum(row['likes'] for row in rows), unique_texts=len({row['text'].strip() for row in rows}))
+    require(set(supplied) == allowed, 'MODE_EVIDENCE_FIELDS_INVALID')
+    return {'policy': POLICY, 'mode': mode, 'bindings': supplied, 'derived': derived,
+            'source_hashes': {s['id']:s['sha256'] for s in sources}, 'scope': 'evidence-binding-not-tool-execution'}
+
+
+def review_claims(packet):
+    return [{'claim_id':c['id'], 'source_id':c['source_id'], 'text':c['text'], 'quote':c['quote']}
+            for c in packet['claims']]
+
+
+def check_opinion(packet, audit):
+    rows = audit.get('claim_checks')
+    expected = {c['id']: c for c in packet['claims']}
+    require(isinstance(rows, list) and len(rows) == len(expected), 'REVIEW_CLAIMS_INCOMPLETE')
+    reasons = set()
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == {'claim_id','source_id','quote','assessment'}, 'REVIEW_CLAIM_INVALID')
+        cid = row['claim_id']
+        require(isinstance(cid,str) and cid in expected, 'REVIEW_CLAIM_DUPLICATE_OR_UNKNOWN')
+        claim = expected.pop(cid)
+        require(row['source_id'] == claim['source_id'] and row['quote'] == claim['quote'], 'REVIEW_QUOTE_MISMATCH')
+        reason = text(row['assessment'], 'REVIEW_ASSESSMENT_REQUIRED', 8, 1000).casefold()
+        require(reason not in reasons and reason not in (claim['text'].casefold(), claim['quote'].casefold()),
+                'REVIEW_ASSESSMENT_REPEATED')
+        reasons.add(reason)
+    return digest(encode(rows))
 
 
 def _validate_references(article, body, sources):
@@ -519,6 +727,8 @@ def evaluate(task, flow, article, packet):
                 i in ids and flow['sources'][i]['channel'] == 'web' for i in b['source_ids'])
                 for b in flow['batches']),
             'CURRENT_ROUND_EVIDENCE_MISSING')
+    active = {a.get('source_id') for a in report['evidence'] if a.get('need') == 'body'}
+    require(set(ids) <= active, 'SUPERSEDED_CITATION_REGROUND')
     visible = {s['id']: ' '.join(public.extract_text(checked(task, s)).split()) for s in sources}
     _validate_references(article, body, sources)
     limitations = text(packet.get('limitations'), 'LIMITATIONS_REQUIRED', 6)
@@ -589,6 +799,7 @@ def evaluate(task, flow, article, packet):
         used_edges.add(edge)
     require(not flow['pending'] or digest(article.encode()) not in {r['article_sha256'] for r in flow['history']},
             'REVISED_MANUSCRIPT_REQUIRED')
+    mode_check = mode_receipt(task, flow, packet, records, sources, report, body, calc_result)
     actions = [{'id': b['id'], 'kind': 'search', 'status': 'completed', 'result_source_ids': b['source_ids']}
                for b in flow['batches'] if b['source_ids']]
     metrics = gain.compute_info_gain({'sources': list(flow['sources'].values()), 'claims': records, 'actions': actions})
@@ -596,13 +807,14 @@ def evaluate(task, flow, article, packet):
     doc.update(claims=records, sources=[{**s, 'local_path': str(task / 'receipts/workbench' / s['file'])} for s in sources],
                actions=actions, open_gaps=flow['pending'])
     ledger(task, flow, doc)
-    frozen = {'revision': flow['revision'], 'round': flow['round'], 'article_sha256': digest(article.encode()),
+    frozen = {'mode_check': mode_check, 'revision': flow['revision'], 'round': flow['round'], 'article_sha256': digest(article.encode()),
               'ledger_sha256': flow['ledger_sha256'], 'rules_sha256': flow['rules']['sha256'], 'matrix': matrix,
               'coverage': report, 'claims': records, 'sources': sources, 'resolutions': resolutions, 'gain': metrics, 'ach': result,
               'calculation': calc_result, 'limitations': limitations, 'generated_at': now()}
     flow['packet'] = archive(task, encode(frozen))
     flow['packet_sha256'] = flow['packet']['sha256']
-    flow['analysis'] = {'coverage_sha256': report['sha256'], 'top_hypotheses': result['top_hypotheses'], 'diagnostic_evidence': result['summary']['diagnostic_evidence_count'],
+    flow['analysis'] = {'mode_check_sha256': digest(encode(mode_check)), 'derived': mode_check['derived'],
+                        'coverage_sha256': report['sha256'], 'top_hypotheses': result['top_hypotheses'], 'diagnostic_evidence': result['summary']['diagnostic_evidence_count'],
                         'information_gain': metrics['totals'], 'cited_sources': len(ids), 'calculation': calc_result}
     save(flow)
     return frozen
@@ -647,6 +859,9 @@ def frozen_packet(task, flow):
     require(receipt.is_file() and digest(receipt.read_bytes()) == flow['grounding'], 'GROUNDING_CHANGED')
     for source in packet['sources']:
         checked(task, source)
+    check = packet.get('mode_check')
+    require(isinstance(check,dict) and check.get('policy') == POLICY and check.get('mode') == flow['mode']
+            and digest(encode(check)) == flow['analysis'].get('mode_check_sha256'), 'MODE_POLICY_CHANGED_REGROUND')
     return packet
 
 
@@ -654,6 +869,9 @@ def ensure_ticket(task, flow, ticket):
     require(flow['phase'] == 'review' and flow.get('ticket') == ticket['ticket_id'] and
             flow.get('ticket_hash') == digest(encode(ticket)) and flow['revision'] == ticket['revision']
             and ticket['packet_sha256'] == flow['packet_sha256'], 'TICKET_SUPERSEDED_OR_CHANGED')
+    prompt = task / 'receipts' / f"workbench-prompt-{ticket['round']}-{ticket['ticket_id']}.md"
+    require(prompt.is_file() and prompt.resolve() == prompt and digest(prompt.read_bytes()) == ticket['prompt_sha256']
+            == digest((ticket['prompt'] + chr(10)).encode()), 'REVIEW_PROMPT_CHANGED')
     return frozen_packet(task, flow)
 
 
@@ -662,11 +880,18 @@ def fresh_read(task, flow, ticket):
     sid = ticket['reviewer_session_id']
     require(flow.get('session') == sid, 'SESSION_ID_MISMATCH')
     if 'fresh' not in flow:
-        rows, failures = [], []
+        require(not set(stop_urls(flow)).intersection(s['url'] for s in packet['sources']), 'SOURCE_ACCESS_STOP')
+        rows, failures, details = [], [], []
         for meta, raw, visible in _parallel([{k: s[k] for k in ('id', 'url')} for s in packet['sources']]):
             if raw is None:
+                if meta.get('reason') in HARD_STOPS:
+                    flow.setdefault('refetch_stops', []).append(meta['url'])
+                details.append(meta)
                 failures.append('REFETCH_FAILED:' + meta['id'])
                 continue
+            if meta.get('transport', {}).get('final_url', meta['url']) != next(
+                    s.get('transport', {}).get('final_url', s['url']) for s in packet['sources'] if s['id'] == meta['id']):
+                failures.append('REFETCH_DESTINATION_CHANGED:' + meta['id'])
             if any(r.get('scope') == 'public-response-match' and r['url'] == meta['url']
                    and r['sha256'] != digest(raw) for r in packet['coverage']['evidence']):
                 failures.append('REFETCH_ARTIFACT_CHANGED:' + meta['id'])
@@ -678,7 +903,7 @@ def fresh_read(task, flow, ticket):
             failures.append('REFETCH_DUPLICATE_CONTENT')
         flow['refetch_errors'] = failures
         attempt = {'ticket_id': ticket['ticket_id'], 'session': sid, 'revision': flow['revision'],
-                   'sources': rows, 'errors': failures, 'completed_at': now()}
+                   'sources': rows, 'errors': failures, 'failed_attempts': details, 'completed_at': now()}
         flow.setdefault('refetch_attempts', []).append(archive(task, encode(attempt)))
         if not failures:
             flow['fresh'] = attempt
@@ -773,7 +998,7 @@ def after_review(task, flow, ticket, pending):
     save(flow)
     # A first actual investigation, not merely a reminder. Unchanged results are not a resolution.
     sources = [{k: v[k] for k in ('title', 'url', 'channel')} for v in packet['sources']]
-    if len(flow['sources']) + len(sources) > 500:
+    if len(flow['sources']) + len(sources) > 500 or len(flow['batches']) >= 250:
         for issue in pending:
             issue['investigation_status'] = 'case_source_limit'
     elif gateway._policy_allow('workbench_investigate')[0]:
@@ -781,6 +1006,9 @@ def after_review(task, flow, ticket, pending):
         outcome = collect(task, flow, {'sources': sources, 'objective': 'Recheck sources for ' + ', '.join(
             f['id'] for f in pending)[:1600]}, automatic=True)
         for issue in pending:
+            if not outcome.get('batch'):
+                issue['investigation_status'] = 'investigation_blocked'
+                continue
             issue.update(investigation_batch=outcome['batch']['id'],
                          inspected_source_ids=outcome['batch']['source_ids'],
                          investigation_status='needs_new_evidence' if outcome['ok'] else 'refetch_incomplete')
@@ -795,8 +1023,20 @@ def check_delivery(task, flow, seal):
     require(flow['ticket'] == seal['ticket_id'] and flow['audit_sha256'] == seal['audit_sha256']
             and flow['packet_sha256'] == seal.get('packet_sha256') and flow['session'] == seal['reviewer_session_id']
             and flow['grounding'] == seal.get('grounding_receipt_sha256'), 'SEAL_ROUND_MISMATCH')
-    frozen_packet(task, flow)
+    packet = frozen_packet(task, flow)
+    history = flow['history']
+    require(history and history[-1]['ticket_id'] == flow['ticket'] and history[-1]['verdict'] == 'pass'
+            and len({row['session'] for row in history}) == len(history), 'REVIEW_HISTORY_INVALID')
+    latest = history[-1]
+    audit = json.loads((task / 'receipts' / ('red-team-audit-r' + latest['audit_round'][1:] + '.json')).read_bytes())
+    prompt = task / 'receipts' / f"workbench-prompt-{latest['audit_round']}-{flow['ticket']}.md"
+    require(prompt.is_file() and prompt.resolve() == prompt and digest(prompt.read_bytes()) == audit['review_context']['prompt_sha256'],
+            'REVIEW_PROMPT_CHANGED')
+    require(audit['review_context']['subagent_session_id'] == flow['session'] and audit['verdict'] == 'pass'
+            and check_opinion(packet, audit) == seal.get('claim_checks_sha256')
+            and seal.get('mode_check_sha256') == digest(encode(packet['mode_check'])), 'REVIEW_EVIDENCE_MISMATCH')
     fresh = verify_fresh(task, flow)
     require(digest(encode(fresh)) == seal['fresh_sha256'], 'REFETCH_BINDING_INVALID')
     if flow['phase'] == 'delivered':
+        require(flow['bundle'].get('revision') == flow['revision'], 'BUNDLE_REVISION_CHANGED')
         require(validate_bundle(task, flow['ticket'], seal['article_sha256'], flow['bundle']), 'DELIVERY_BUNDLE_CHANGED')

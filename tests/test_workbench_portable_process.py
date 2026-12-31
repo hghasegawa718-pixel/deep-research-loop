@@ -57,7 +57,7 @@ def test_portable_round_trip(tmp_path, marker, profile, monkeypatch):
     assert req['transport'] == 'cli' and req['harness'] == profile
     assert 'cworkbench --call review_submit' in req['prompt'] and 'mcp__' not in req['prompt']
     ticket = req['ticket_id']
-    audit = dict(verdict='pass',summary='protocol test only',findings=[])
+    audit = dict(claim_checks=cases.checks(), verdict='pass',summary='protocol test only',findings=[])
     assert 'REVIEWER_NOT_BOUND' in call('review_submit', reviewer=True, ticket_id=ticket, audit=audit, success=False)['errors']
     call('review_submit', ticket_id=ticket, audit=audit, success=False)
     call('publish', reviewer=True, task_id=task, success=False)

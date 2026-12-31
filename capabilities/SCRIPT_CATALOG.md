@@ -3581,7 +3581,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：重新核对对象标签、需求、原件字节及观察值。；`not_tested`；SHA-256 `22de2c361e03ae50323c7fc470f79d78ad57d5377cfe8c83c4e26a58e9f1f1c6`。
+- **验收 / history**：重新核对对象标签、需求、原件字节及观察值。；`not_tested`；SHA-256 `c63e2b2c59ad4b5f4833b52cefbe60a6b6570018a028a2cd3aa826f024273851`。
 
 ### `agent_wholly_reach/auth.py`
 
@@ -4067,7 +4067,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `59fadb246d6221ea7a76dc0007269ed393249c8908cd3976900a8b0ff666865f`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `17575ac38c15215433e78070fd4db0c3a584ad0e511635b909cefd85a6dc86ef`。
 
 ### `scripts/hosts/review_control.py`
 
@@ -4133,7 +4133,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `4f779222824709f07e8aa65647e2e308779ea0ffac2e42c8c095dfb6f90119ac`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `a2d8f051ed4bf0dc4d811fbb854ebc992a96e243c1a126210f07a41e18590bb6`。
 
 ### `scripts/tools/research_cooperative.py`
 
@@ -4188,7 +4188,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `03ad42fd9bd768fe70fac9e81672a26860ca62b2474704fd22bcfd4cb1992dab`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `824be71b88a3580f63dd5ce36e70f98baa1ad85ad0190d16351ac4e9924f2259`。
 
 ### `scripts/tools/research_e2e_admission.py`
 
@@ -4287,7 +4287,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `3ca9d878c8cafc11254376c1bad341cda6d08b71fb2ff7990b8aac054b39037e`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `a762c8b63a0347442ea821026ef014fb026ac67a7cf76c6b9ba3379b77a4a546`。
 
 ### `scripts/tools/research_record.py`
 
@@ -4331,7 +4331,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `629b6aa88caee104b6d64a7c90931a47817b4f754f336b4fd06ca8b09978e472`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`not_tested`；SHA-256 `10dfeecd5b2c1bf62225523a334c776892dd1fd7ada20d62f964fa9dbf431ef4`。
 
 ### `scripts/tools/research_state.py`
 

@@ -27,7 +27,7 @@ def test_controller_publishes_only_current_review(tmp_path, monkeypatch, fault):
         assert manuscript in kwargs['input'] and kwargs['capture_output']
         assert 'fresh_sources' in kwargs['input'] and 'a handwritten letter' in kwargs['input']
         sid = argv[argv.index('--session-id')+1]
-        audit = {'verdict':'revise_required' if fault == 'revise' else 'pass', 'summary':'private reviewer notes', 'findings':[]}
+        audit = {'verdict':'revise_required' if fault == 'revise' else 'pass', 'claim_checks': cases.checks(), 'summary': 'private reviewer notes', 'findings':[]}
         envelope = {'type':'result','subtype':'success','is_error':False,'session_id':'different' if fault=='session' else sid,'result':'draft' if fault=='bad-result' else json.dumps(audit)}
         return SimpleNamespace(returncode=0,stdout=json.dumps(envelope))
     monkeypatch.setattr(adapter,'subprocess',SimpleNamespace(run=client))

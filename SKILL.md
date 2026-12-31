@@ -1,11 +1,21 @@
 ---
 name: deep-research-loop
-description: "⚠️强制启动门：调用本skill后、在任何检索/抓取/初始化/写报告之前，必须先向用户询问选择研究模式并等待回答；用户未选前不得开工，漏问模式是执行错误。可选 forensic 法证/事实核查、academic-tech 学术/技术深潜、due-diligence 商业/投研尽调、opinion-quant 舆情/社媒定量，公开信息调查/失传媒体溯源可加 detective 侦探线。选模式后，通用网页搜索与各目标平台的专用搜索（agent-wholly-reach/AWR 的 find/get/get-many/route/analyze/search/history/run 及平台适配器）必须同时并发、互补覆盖，不得只用通用搜索替代平台取数，也不得把二者串行替代；遇反爬（403/验证码/登录墙/JS壳）时先查并尝试该平台专用适配器或原生通道，仍解决不了才升级 Scrapling、CloakBrowser 等通用反爬/渲染工具，并记录回执与 fallback_reason。技能能力：极高强度证据驱动深度研究、4套专精模式、红队盲审与ACH竞争假说、逐句溯源审计、全量评论定量、可复现计算沙盒、学术引文滚雪球、全球一手广度深挖、30+社媒五层取证、跨任务信源知识库与交互式证据图谱。每轮开工（R0/R+N/红队返回后的R+1）必须先回读SKILL.md执行流程与工具优先级；红队每个finding必须开R+1实质调查，只改措辞视为未修复。"
+description: "深度研究、技术综述、事实核查、尽调、舆情和公开史料溯源。新研究先问模式并等待；续案先 status。建案后聊天结论、排名、表格和附件同属交付；未取得当前 publish 放行只报进度。先读首屏执行卡，按工作台 workflow 执行，不因上下文长跳过独立盲审。"
 ---
 
-# 证据驱动研究循环（3.1）
+# 证据驱动研究循环｜建案后执行卡
 
-每轮只推进能真正改变结论的缺口：用原始一手资料补上，用定量计算与红队盲审检验，把来源、回执、置信度与证伪条件绑定。先给结论，再给证据；材料不足时说明缺口，不把有界样本写成全量。
+`progress_only`＝只报进度，继续工作；`review_only`＝仅审稿；`release_verified_bundle`＝只交付本次核验包。无字段、报错或状态冲突一律不交付。
+
+**先看 `workflow`，再看长正文。建案后，直接在聊天中回答研究结论、排名、推荐、比较表、摘要或给文件，都是交付。** “只发聊天”“先交再补”“时间不够”“我已核对原文”“文末注明局限”均不是放行条件。下面是当前受控案卷的唯一流程；后文的 legacy 命令、写作建议、自动降级、反墙建议不得覆盖它。技能维护和故障排查本身不新建研究案卷。
+
+1. **入口**：新研究先问用户选择模式并等待；已明确则沿用。`task_open` 后立即记下 task_id、mode。续案、换进程、压缩上下文或不确定进度，先 `status`，不要重建案卷。每次读取首字段 `workflow` 的 `output`、`action`、`gaps` 和 `stop_count`。旧客户端没有该字段时视为未放行，重新加载工作台。
+2. **取件**：按模式并行互补检索 → `investigate` → `source_read` 取正文，按需 `artifact_submit`。不能把来源数当成完成度。`ok=true` 只说明这一步成功，检查全案 `coverage.complete`。失败先通知用户，再处理。`stop_urls` 非空立即停止相应访问，不换网址别名重试；不得用第三方数据顶替原计划缺口或删掉失败项。只要未解缺口还在，就不输出研究答案。
+3. **能写就继续，不等用户催**：证据足够且覆盖完整后，`article_write(task_id,base_revision,content)` → `ground(task_id,revision,packet)`。按 [证据包格式](docs/research-rounds.md) 提交逐句 claims、真实引文、3–5 个假说、反证、局限及 mode_evidence；只调用无包诊断不算通过。取到的原件可多于 12 份，当前稿引用上限 12；若不够支撑任务，报告范围冲突，不删必要证据、不编造依据。`review_ready` 未明确为 true 不派审。
+4. **送审二选一**：已就绪时使用 `controlled-review TASK_ID --adapter ADAPTER --bundle`；或者 `review_request → review_bind → 独立审稿进程 review_read → review_submit → 主角色 status → publish`。不要同时走两条路线。没有 `claim_read`；`claim_targets` 来自 `review_read`，逐条写入 `audit.claim_checks`。主角色不得代签，缺独立会话如实报待审。退修须补新证据、追加新版本、逐项 resolutions、重新 ground、换新审稿会话。`approved` 只是待发布。
+5. **发送前最后一步**：主角色必须拿到此案、当前版本的 `publish.workflow.output=release_verified_bundle`，或受控控制器本次成功返回的等价 `--bundle` 清单。核对 `completed=true`、`seal_accepted=true`、`delivery_blocked=false` 和 md/docx/verification 三项；只交付该包，不另写一篇未审答案。`status`、历史文件、`review_submit`、`sealed`、`accepted` 单独均不是放行。即使只要聊天，也只能据已审版回答，不添新主张。本地封签不代表宿主端到端见证。
+
+**无法继续时只交接状态，不交结论**：`案号｜模式/轮次/版本｜阶段｜有效原件数/缺口数/停止项数｜失败码｜下一动作或需要用户决定的事项`。不要贴正文、排行或未审文件链接。可恢复时继续执行；确需用户决策才暂停。长上下文先发此交接，再从同案 status 恢复。若用户要求改变研究范围，先取得明确决定，旧案保持未完成，不能把改范围说成补齐原案。
 
 下文 `scripts/`、`references/` 均相对本技能目录。Python 统一用 `python`（3.10+ 标准库优先）。统一命令入口为 **`python scripts/drl.py <命令>`**（`drl.py list` 查看全部核心命令），脚本见 [脚本导航](scripts/INDEX.md)、文档见 [文档导航](references/INDEX.md)。检索与抓取必须按下方「工具调度硬闸门」执行：通用搜索与平台专用搜索（配套 **`agent-wholly-reach`（AWR）**适配器/命令）并发互补；反爬按“平台专用适配器 → 通用反爬/渲染工具”逐级升级。
 
@@ -20,6 +30,21 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - 用户未明确选定前不按默认模式开工；若用户已在本条请求中明确写模式，可复述确认。
 - **换线必须再次向用户确认**：出现新证据、题型变化、工具链不匹配、需要组合模式或风险口径改变时，先暂停并报告“当前模式/已做工作、换线触发事实、建议切换或新增哪条模式及原因、将用哪些工具和门槛、哪些旧结论需重核、其他选项”；请用户决定下一步换哪条模式。未确认前保持当前模式并记录“模式变更待确认”，不得静默切换或按新模式结案。
 - 选定后才进入下方“每次调用的必做动作”；具体模式门槛见 [研究模式 3.0](references/research-modes-3.0.md)。
+
+## 工作台验收 v2（优先）
+
+按 `task_open.mode_contract` 和 [专项证据与审稿格式](docs/research-rounds.md) 构造 `ground.packet.mode_evidence`。缺证据、旧来源、非独立会话或未逐条核验均不得宣称通过。主审分离，传入可用的主会话 ID；审稿端 `review_read` 后按 `claim_targets` 提交逐条 `claim_checks`，并核实全部退修项。失败时先看 `stop_urls`；停止项不得自动重试。仅交付当前 `publish` 返回、`completed=true`、`delivery_blocked=false` 且 `seal_accepted=true` 的文件包。会话绑定不等于宿主证明。
+
+## 受控取件故障：立即报告，禁止自行降级（优先于旧的取件与交付说明）
+
+- 每批先核对 2–8 个不同的公开 HTTPS 原件，至少一个 `web`，再加真实 `primary` 或 `platform`，不得仅改标签。`stage=preflight` 时按 `issues[].source_number`（从 1 起）修正后再提交，未发生取件；HTTP 地址先核实站点确实支持 HTTPS。
+- 第一次 `FETCH_INCOMPLETE`、`notify_user_now=true` 或审稿复取失败时，**在下一次工具调用或写稿前**告诉用户：案号、失败数/总数、失败来源、`reason`、已归档数量、下一步。旧 `ValueError` 不足以判断 DNS 故障。部分成功也必须检查 `status.research.coverage.gaps`。
+- `DNS_FAKE_IP` 表示系统解析结果全部位于 198.18.0.0/15，常见于 VPN TUN。仅对已确认可向公共解析器查询的公开域名，按 [TUN 恢复流程](docs/research-rounds.md) 在独立 CLI 进程设置 `DRL_TUN_DNS=alidns` 或 `google` 后重试同批；审稿复取用同样配置。只向所选服务发送域名。不改系统网络，不关闭 TLS，不把合成地址列入白名单。私有域名不使用公共解析。
+- 规则更新遇 `RULES_CHANGED_RESTART_ROUND`：先报告并核对 status；无进行中审稿时 `restart_round`，保留原案、原 URL 及全部未解决需求，重新 investigate。阻断持续则只报进度和缺口，询问继续修复、暂停或明确调整范围。禁止用 `fetch`、本地文件、旧案卷、临时评审或 `advisory` 标签替代受控原件、票据、独立审稿和 `publish`。草稿永不计正式通过。
+- `academic-tech` 建案后列出核心论文的引文追踪、勘误核查及适用性；非论文主题写明不适用依据，不虚构论文。核对实际信息增益、修订差异、账本、逐句引文、反证及独立审稿状态。仅 `publish.completed=true` 且交付文件核验通过才交付正式稿。
+
+- 受控流程中，`status.ok` 只表示能读状态；`delivery_blocked`、`next`、覆盖缺口和审稿记录优先。不得在工作台之外手写或转换正式交付文件。未获明确草稿许可时只给故障通知，不能以文末免责声明代替用户选择。受控案卷的内部稿件只留在工作台，不以聊天或附件对外交稿。
+- 同一主机多篇百科条目不等于多个独立来源。按原件摘要去重；公告所说的预定日期与实际发售日期分别取证。`transport.final_url` 存在时按最终正文检查题名、对象和引文，原始计划 URL 仍是引用绑定键。
 
 ## 每轮执行流程与分支处置（Agent 主规则，2026-12-27）
 
@@ -624,3 +649,8 @@ AWR 侧同一脚本已同步到 `scripts/engine/`，用 `python awr.py run detec
 
 **改代码的规则**：`scripts/` 是唯一源，改完 `python scripts/sync_roots.py`；
 全量测试 `DRL_NO_EGRESS_RETRY=1 python -m pytest tests -q`。
+
+
+## 最后一屏：交付自检
+
+回到首屏执行卡。没收到本案当前 publish 放行或受控控制器等价清单，只报进度，不排榜、不发研究结论、不贴报告。已建案不重开新 task；忘了下一步就 `status`。`workflow.action` 是状态指引，不一定是工具名称。

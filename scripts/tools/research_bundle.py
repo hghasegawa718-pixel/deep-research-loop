@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 EXPORTER = Path(__file__).with_name('research_docx_export.py')
 NAMES = {'md': 'report.md', 'docx': 'report.docx', 'verification': 'report.export.json'}
@@ -21,10 +21,21 @@ def digest(path: Path) -> str:
 
 
 def validate_bundle(task: Path, ticket_id: str, article_sha256: str, bundle: dict) -> bool:
+    try:
+        return _verify_files(task, ticket_id, article_sha256, bundle)
+    except (OSError, TypeError, ValueError, AttributeError, KeyError, BadZipFile, RuntimeError):
+        return False
+
+
+def _verify_files(task, ticket_id, article_sha256, bundle):
     if not re.fullmatch(r'[0-9a-f]{24}', ticket_id):
         return False
     base = task / 'deliverables' / ticket_id
-    if not bundle.get('ok') or set(bundle.get('files', {})) != set(NAMES):
+    if (bundle.get('ok') is not True or bundle.get('ticket_id') != ticket_id
+            or not re.fullmatch(r'v[0-9]{4,}', bundle['revision']) or set(bundle['files']) != set(NAMES)):
+        return False
+    origin = task / 'manuscript/drafts' / bundle['revision'] / 'article.md'
+    if origin.resolve() != origin or digest(origin) != article_sha256:
         return False
     for key, name in NAMES.items():
         path = base / name
@@ -32,7 +43,19 @@ def validate_bundle(task: Path, ticket_id: str, article_sha256: str, bundle: dic
         if (entry['path'] != str(path) or path.resolve() != path or not path.is_file()
                 or path.stat().st_nlink != 1 or entry['sha256'] != digest(path)):
             return False
-    return bundle['files']['md']['sha256'] == article_sha256
+    info = json.loads((base / NAMES['verification']).read_bytes())
+    parity = info['parity']
+    if (info.get('ok') is not True or info['source']['sha256'] != article_sha256
+            or info['toc']['status'] != bundle['toc_status'] or bundle['pagination_verified'] is not False
+            or parity.get('within_1pct') is not True or any(parity[k] for k in
+                ('dangling_citations', 'unused_references', 'raw_markdown_residue', 'issues'))):
+        return False
+    for field, name in (('docx','docx'),('markdown_copy','md')):
+        if any(info[field][k] != bundle['files'][name][k] for k in ('path','sha256')):
+            return False
+    with ZipFile(base / NAMES['docx']) as archive:
+        return (bundle['files']['md']['sha256'] == article_sha256 and archive.testzip() is None
+                and bool(archive.read('word/document.xml')))
 
 
 def export_bundle(task: Path, revision: str, article_sha256: str, ticket_id: str) -> dict:

@@ -39,7 +39,7 @@ def test_native_codex_delivery(tmp_path):
             if n < 3:
                 args = {'ticket_id': Responses.ticket}
                 if n == 2:
-                    args['audit'] = {'verdict':'pass', 'summary':'fixture', 'findings':[]}
+                    args['audit'] = {'verdict':'pass', 'claim_checks': cases.checks(), 'summary': 'fixture', 'findings':[]}
                 item = {'type':'function_call','name':['review_read','review_submit'][n-1], 'call_id':f'call{n}', 'arguments':json.dumps(args)}
             else:
                 item = {'type':'message','id':'msg','role':'assistant','content':[{'type':'output_text','text':'private notes'}]}

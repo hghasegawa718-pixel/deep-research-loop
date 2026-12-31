@@ -146,7 +146,7 @@ def test_ticket_bound_review_grounding_and_signed_publish(tmp_path, monkeypatch)
     assert snap["ok"] and "Smoke test" in snap["snapshot"] and snap["article_sha256"] == wr["article_sha256"]
     denied = w.op_review_submit(ticket, {"verdict": "pass", "summary": "bad", "findings": [{"id": "F1", "severity": "BLOCKER", "claim": "bad"}]})
     assert denied["ok"] is False and denied["errors"] == ["PASS_WITH_BLOCKING_FINDINGS"]
-    sub = w.op_review_submit(ticket, {"verdict": "pass", "summary": "protocol smoke only", "findings": []})
+    sub = w.op_review_submit(ticket, {"verdict": "pass", "summary": "protocol smoke only", "claim_checks": cases.checks(), "findings": []})
     assert sub["ok"] and sub["sealed"] is True and sub["verdict"] == "pass"
     audit_path = tmp_path / "gateway" / "workbench-audits" / f"{tid}-R1-{ticket}.json"
     assert audit_path.is_file()
@@ -186,7 +186,7 @@ def test_bind_aliases_enforce_same_reviewer_contract(tmp_path, monkeypatch, host
     ticket = req["ticket_id"]
     child = 'review:worker-01' if flag == '--host-bind' else 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
     w.ROLE = 'reviewer'
-    audit_body = {'verdict': 'pass', 'summary': 'protocol fixture only', 'findings': []}
+    audit_body = {'claim_checks':cases.checks(), 'verdict': 'pass', 'summary': 'protocol fixture only', 'findings': []}
     assert w.op_review_read(ticket)['errors'] == ['REVIEWER_NOT_BOUND']
     assert w.op_review_submit(ticket, audit_body)['errors'] == ['REVIEWER_NOT_BOUND']
     assert w.op_host_bind(ticket, child)['errors'] == ['TOOL_NOT_ALLOWED_FOR_ROLE']

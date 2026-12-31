@@ -39,7 +39,7 @@ def test_rejected_second_review_preserves_publication(tmp_path, profile, reader)
             pass
         def do_POST(self):
             self.rfile.read(int(self.headers['Content-Length']))
-            audit = {'verdict': next(verdicts), 'summary': 'fixture', 'findings': []}
+            audit = {'verdict': next(verdicts), 'claim_checks': cases.checks(), 'summary': 'fixture', 'findings': []}
             body = {'choices': [{'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': json.dumps(audit)}}]}
             self.send_response(200)
             self.end_headers()
