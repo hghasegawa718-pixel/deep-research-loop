@@ -63,9 +63,10 @@ def digest(path: Path) -> str:
 
 
 def _all_scripts(root: Path):
-    """All shared script files (.py plus the .mjs/.cjs browser bridges)."""
+    """Include the portable runtime profiles, but not unrelated JSON assets."""
     import itertools
-    return itertools.chain(root.rglob("*.py"), root.rglob("*.mjs"), root.rglob("*.cjs"))
+    return itertools.chain(root.rglob("*.py"), root.rglob("*.mjs"), root.rglob("*.cjs"),
+                           (root / 'adapters/runtime').glob('*.json'))
 
 def divergent(drl: Path, awr: Path) -> list[str]:
     drl_files = {p.relative_to(drl).as_posix(): p for p in _all_scripts(drl)}

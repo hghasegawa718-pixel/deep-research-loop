@@ -77,6 +77,10 @@ COMMANDS: dict[str, tuple[str, tuple[str, ...], str]] = {
     # Workbench, graph & runtime
     "graph": ("research_evidence_graph.py", (), "Interactive HTML Evidence Graph generator"),
     "workbench": ("research_workbench.py", (), "Local read-only research workbench server"),
+    "controlled-review": ("controlled_review.py", (), "Run a private reviewer and emit the verified manuscript"),
+    "cworkbench": ("research_drl_workbench.py", (), "Controlled research workbench (MCP stdio or one CLI operation)"),
+    "harness": ("research_harness.py", (), "Inspect the runtime profile and channels"),
+    "hostjournal": ("research_host_journal.py", (), "Project host journal records into portable research events"),
     "runtime": ("research_runtime.py", (), "SQLite research runtime state machine"),
     "ledger": ("research_ledger.py", (), "Research state & manuscript mechanical checker"),
     "gate": ("research_gate.py", (), "Research reliability gates: reread receipt, redteam check, findings ledger, ledger/time/exemption checks"),
@@ -235,10 +239,12 @@ def main(argv: list[str] | None = None) -> int:
         pass
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help", "list"):
+        # The AWR acquisition subset shares this entrypoint, not every DRL engine.
+        installed = {p.name for p in SCRIPTS.rglob('*.py') if p.is_file()}
         payload = {
             "ok": True,
             "version": __version__,
-            "commands": {k: {"script": v[0], "preset": list(v[1]), "desc": v[2]} for k, v in COMMANDS.items()},
+            "commands": {k: {"script": v[0], "preset": list(v[1]), "desc": v[2]} for k, v in COMMANDS.items() if v[0] in installed},
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
@@ -251,12 +257,16 @@ def main(argv: list[str] | None = None) -> int:
     if cmd not in COMMANDS:
         print(json.dumps({"ok": False, "error": "UNKNOWN_COMMAND", "command": cmd, "available": sorted(COMMANDS)}, ensure_ascii=False))
         return 2
+    # Keep the historical RFC-0006 file immutable; its raw UUID validator is
+    # retained for archival replay. The public entrypoint uses the host adapter.
+    if cmd == 'closure6' and rest[:1] == ['redteam-prompt-validate']:
+        cmd = 'gate'
     script, preset, _ = COMMANDS[cmd]
     target = _find(script)
     if not target.is_file():
         print(json.dumps({"ok": False, "error": "SCRIPT_MISSING", "script": str(target)}, ensure_ascii=False))
         return 2
-    proc = subprocess.run([sys.executable, str(target), *preset, *rest])
+    proc = subprocess.run([sys.executable, '-X', 'utf8', str(target), *preset, *rest])
     return proc.returncode
 
 

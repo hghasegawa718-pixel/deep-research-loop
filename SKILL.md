@@ -25,32 +25,41 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 > 这是 Agent 的执行主规则；逐脚本细节在 `docs/adapter-audit/`。README 仅面向人类的使用说明，不作为执行依据。规模：DRL **348** / AWR **334** 脚本，runtime **41**，通用爬虫栈 **8/8 OK**，无付费/API-key 适配器。
 
-### RFC-0011 通用 Portable Gateway 与强制降级协议（harness 无关）
-- **唯一 portable 入口**：`python scripts/drl.py gateway ...`；支持 MCP stdio：`python scripts/drl.py gateway mcp`（initialize/tools/list/tools/call）。任何 harness 支持 MCP 时把 gateway 注册为 MCP server；只能跑 CLI 时用 `drl.py gateway status|prompt_issue|reviewer_event|reread|seal|present_verify|admit`。Gateway 的权威 state/receipts/signing key 必须放在 agent workspace 外的外部路径（用 `DRL_GATEWAY_HOME` 或宿主配置指定，不得放在 workspace）；agent 不得直接编辑这些文件，也不得绕过 gateway 自写 accepted/seal。
+### RFC-0016 受控工作台（所有运行环境通用，优先于旧案卷命令）
+
+- **先确认用户选择的研究模式**。用 `python scripts/drl.py harness` 查看调用模板，用 `harness --harness generic-cli --render` 预览 CLI 用法。`DRL_HARNESS` 只选择调用提示，不授予权限，也不决定存储位置。详见[运行时适配与双角色示例](docs/runtime-adapters.md)。
+- **入口与隔离**：`python scripts/drl.py cworkbench` 启动 MCP stdio；根 `mcp.json` 只注册 `drl` 主角色。无 MCP 时使用 `python scripts/drl.py cworkbench --call NAME --payload -`，从 stdin 传 JSON 对象。独立的 `DRL_WORKBENCH_ROLE=reviewer` 进程仅提供 `review_read` 和 `review_submit`。两角色须指向相同的状态目录，默认使用 `~/.drl/gateway` 与 `~/.drl/workbench/tasks`；可通过 `DRL_STATE_HOME` 统一指定，或分别设置 `DRL_GATEWAY_HOME`、`DRL_WORKBENCH_ROOT`。
+- **新案卷**：主角色依次执行 `task_open`、`article_write`、`ground`。确认当前版本 `hard_pass=true` 后，选择下列一种审稿方式。修稿后重新核验并发起新一轮盲审。
+  - **受控审稿**：运行 `python scripts/drl.py controlled-review TASK_ID --adapter ADAPTER --output final.md`，将 `ADAPTER` 换成可用的 `claude`、`codex` 或 `cli`。使用 `cli` 时另传 `--base-url` 和 `--model`。控制器自行签发票据、绑定独立审稿会话、核验本轮封签并交付，不要再手动申请票据。命令失败时不要把同名旧文件当成本轮结果。
+  - **分步审稿**：用 `review_request` 冻结稿件，原样派发审稿提示。由控制器调用 `cworkbench --bind TICKET SESSION_ID` 或主角色调用 `review_bind` 绑定真实、稳定的审稿会话 ID。绑定成功后审稿人用 `review_read` 读取快照，再用 `review_submit` 提交；主角色不得代写审稿意见。没有可靠会话 ID 时保持待审。
+- **发布与证明分开**：分步审稿时由主角色检查 `status` 并调用 `publish`。`acceptance_scope=workbench-seal` 时，`accepted` 和 `seal_accepted` 仅表示当前版本、正文摘要、审稿记录、grounding 和回执链通过封签校验。`status.ok`、审稿 `pass` 和本地封签都不是宿主端到端交付证明。CLI/MCP 无外部证明时保持 `e2e_accepted=false`、`delivery_status=unattested_draft`。旧案卷用 `gateway admit` 验证端到端交付；`hostjournal --schema auto` 只投影已有事件。
+
+### RFC-0011 通用 Portable Gateway 与强制降级协议（legacy 文件案卷）
+- **旧文件案卷的 portable 入口**：`python scripts/drl.py gateway ...`；支持 MCP stdio：`python scripts/drl.py gateway mcp`（initialize/tools/list/tools/call）。仅旧文件案卷需要单独注册 gateway MCP；只能跑 CLI 时用 `drl.py gateway status|prompt_issue|reviewer_event|reread|seal|present_verify|admit`。Gateway 的权威 state/receipts/signing key 必须放在 agent workspace 外的外部路径（用 `DRL_GATEWAY_HOME` 或宿主配置指定，不得放在 workspace）；agent 不得直接编辑这些文件，也不得绕过 gateway 自写 accepted/seal。
 - **能力探测**：`drl.py gateway capabilities --adapter <name> --hooks <csv> [--can-block-present]`，返回 `enforcement_level`。禁止用提示词宣称能力强于实际探测。
 - **三级 enforcement_level**：
   - `host-enforced`：仅当宿主 adapter 能物理阻止未验证 present/export，并自动采集真实 reviewer spawn/session/prompt/file/turn 事件。
   - `gateway-enforced`：宿主不能 block present，但 agent 的副作用/导出确实只能经 gateway/MCP/受控沙箱，gateway state/signing key/最终 export 在 workspace 外；报告必须写 `gateway-enforced`，不得写 host-enforced。
-  - `advisory`：只有 SKILL.md/CLI/MCP 可选工具，agent 仍能任意写文件/直接 present/读签名 key；只能输出 `delivery_status=unattested_draft`，不得声称 fail-closed/accepted/通过。
+  - `advisory`：仅凭 SKILL.md/CLI/MCP 可选工具，agent 仍能任意写文件/直接 present/读签名 key；只能输出 `delivery_status=unattested_draft`，不得声称 fail-closed/accepted/通过。
 - **降级规则（fail-closed）**：
   1. 无宿主 hook/guard：不能进入 host-enforced，只能按沙箱/导出能力降到 gateway-enforced 或 advisory。
-  2. 无真实 host journal（reviewer_spawned/prompt_published/prompt_consumed/file_written/turn_ended/present_requested）或无法拿到真实 session UUID：不得 host-enforced；不得 accepted；只能 advisory/unattested_draft，并列出缺事件。
+  2. 旧 E2E admission 缺真实 host journal（reviewer_spawned/prompt_published/prompt_consumed/file_written/turn_ended/present_requested）或真实会话 ID 时，列明缺项，不得声称宿主验证通过；不据此推断 RFC-0016 的 `publish` 结果。
   3. Gateway/MCP 不可用、policy deny、lease 失败/过期/重放、receipts verify 失败：拒绝 accepted，不得回退到 lead 自填 lifecycle-events 自签状态。
   4. 无 MCP 配置且无宿主 hook：视为 advisory；若宿主能保证受控导出/只读 workspace，才可降级 gateway-enforced。
   5. 任何降级都必须在最终报告顶部写：`enforcement_level`, `e2e_evidence`, `delivery_status`, `gateway_receipt/errors`；不得隐藏。
-- **提交前检查**：`drl.py gateway verify_receipts` ok；gateway seal manifest artifact SHA 与 final 文件一致；`gateway admit` 返回 accepted=true 才能称通过。不同 harness 的 adapter 只负责能力探测、事件采集和 present/export 拦截，不得复制策略或默认假定任何特定 harness。
+- **旧案卷提交前检查**：`drl.py gateway verify_receipts` ok；gateway seal manifest artifact SHA 与 final 文件一致；`gateway admit` 返回 accepted=true 才能称通过。不同 harness 的 adapter 只负责能力探测、事件采集和 present/export 拦截，不得复制策略或默认假定任何特定 harness。
 
-### RFC-0012 单轨 Gateway 执行（优先于下方所有旧 start/gate 说明）
-- **新 case 只能 `drl.py gateway task_open` 建案**，生成 `gateway_task_id` + managed `manuscript/drafts/v0001/article.md`/plan/state + gateway receipt。旧 `drl.py start` 创建无 `gateway_task_id` 的 task 属 legacy，`lifecycle.verify` 报 `CASE_NOT_GATEWAY_OPENED`；不得当正式 case。
+### RFC-0012 单轨 Gateway 执行（仅 legacy 文件案卷，优先于旧 start/gate）
+- **文件型 Gateway 只能用 `drl.py gateway task_open` 建案**，生成 `gateway_task_id` + managed `manuscript/drafts/v0001/article.md`/plan/state + gateway receipt。旧 `drl.py start` 创建无 `gateway_task_id` 的 task 属 legacy，`lifecycle.verify` 报 `CASE_NOT_GATEWAY_OPENED`；不得当正式 case。
 - **报告只能写 managed manuscript**：禁止把根目录 `*-report.md` 当作交付；无 managed draft 但工作区有根报告报 `REPORT_OUTSIDE_MANAGED_MANUSCRIPT`。最终 artifact 必须来自 `gateway seal` 的 `deliverables/lifecycle-manifest.json`；手工 `Copy-Item` 到 deliverables 不算 seal。
 - **Reviewer 必须 gateway-issued prompt**：`gateway prompt_issue` 产生 prompt/receipt；reviewer 必须写 canonical `red-team-audit-rN.json` 并经 `gateway reviewer_event`。聊天 verdict（`PASS_WITH_MINOR`/`REVISE`/“修正后可交付”）不是 audit，不得据此改稿或交付。prompt 含“修订稿/上一轮/仍存在/prior findings”等 prior 线索而 audit 标 `blind=true` → `PRIOR_FINDINGS_PROMPT_REQUIRES_BLIND_FALSE`。
 - **每轮 grounding/state 门**：每次 draft 修改后必须重跑 grounding；`hard_pass=false` 或 `uncited_high_risk_count>0` 阻断 closure；`research-state` 必须 settled（非 draft/researching），claims/actions/sources 与 final report 同步；`grounding ok=true` 不等于 grounding pass。
 - **双出口 guard**：`present` 只允许 sealed artifact；最终答复中的 `.md` 链接也须经 gateway `final_guard`，未封签报告链接报 `UNSEALED_DELIVERY_LINK`，只能标 `enforcement_level=advisory`、`delivery_status=unattested_draft`，不得称完整研究报告/最终稿。无 hook harness 不能提供完整草稿链接交付，只能 blocked/advisory 声明。
-- **单轨**：下文旧 `start`/`gate reread`/`closure`/`research_manuscript` 说明仅为 legacy 诊断/历史兼容；新 case 只执行 `gateway task_open → prompt_issue → reviewer audit → reviewer_event → reread → closure/seal → present_verify/admit`。不要再以 `start --fresh` + 手工报告完成研究。
+- **单轨**：下文旧 `start`/`gate reread`/`closure`/`research_manuscript` 说明仅为 legacy 诊断/历史兼容；文件型案卷只执行 `gateway task_open → prompt_issue → reviewer audit → reviewer_event → reread → closure/seal → present_verify/admit`。不要再以 `start --fresh` + 手工报告完成研究。
 
 ### RFC-0013 最终输出 Guard 优先级与备用/降级（跨 harness）
 - **硬优先级（从强到弱，先用最高可用层）**：
-  1. **P0 host pre-send output hook**：宿主在最终回复发出前可阻断/要求重试（例如 Stop/SubagentStop/output guardrail 类 hook）。必须调用 `gateway final_guard` 或 `gateway submit_final`；失败时返回 block/继续 reason；hook 超时/异常必须 fail-closed。P0 通过才可对 final channel 标 `host-enforced`。
+  1. **P0 host pre-send output hook**：只有能在任何未验证内容展示前阻止发送的接口才符合此级。只控制回合是否继续的回调不算发送前拦截。须调用 `gateway final_guard` 或 `gateway submit_final`；超时、异常或校验失败均阻止交付。只有经可信证明核实该出口实际受控时，才可对 final channel 标 `host-enforced`。
   2. **P1 forced gateway final-submit tool**：最终交付只能通过 `drl.py gateway submit_final --task-dir TASK --text "..."` 返回。`submit_final` 只有在文本通过 `final_guard` 且 task 存在有效 sealed `deliverables/lifecycle-manifest.json` 时才返回 `accepted=true, delivery_status=sealed`；否则 `accepted=false`（`UNSEALED_DELIVERY_LINK`/`LIFECYCLE_SEAL_MISSING`），标 `unattested_draft`。这是最推荐的跨 harness gateway-enforced 路径。
   3. **P2 external output proxy**：LLM API gateway / MCP response proxy / SSE interceptor 在 response 返回前调用 `gateway final_guard`/`submit_final`；可 buffer/hold/block/rewrite；必须覆盖所有输出路径，streaming 不得先发未验证 token。覆盖全部路径才可标 `gateway-enforced`。
   4. **P3 UI renderer / endpoint DLP 兜底**：UI/浏览器/终端 DLP 可调用 `gateway sanitize_final --task-dir TASK --text "..."`，把未封签 `.md` 链接替换为不可点击/已移除；不得自动 fetch 未验证图片/URL；只是 defense-in-depth，**不得**把结果标 accepted/host-enforced，最终仍 `enforcement_level=advisory, delivery_status=unattested_draft`。
@@ -60,11 +69,11 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - **与既有规则关系**：`present` guard / unmanaged root report write guard 只覆盖 method/artifact channels；RFC-0013 管 final answer channel。未取得 sealed manifest 前，`submit_final` 必须拒绝 accepted；有效 sealed 后仍发现未封签链接则拒绝并返回 errors，要求重写或 sanitize。watermark/provenance/proof-carrying 只能作 assurance 证据，不可替代 P0–P2 enforcement。
 
 ### RFC-0008 lifecycle（gateway 内部引擎/诊断入口，2026-12-29）
-- 新 case 的 portable 唯一入口是 RFC-0011 `python scripts/drl.py gateway ...`；gateway 内部调用 lifecycle 引擎。`python scripts/drl.py lifecycle ...` 只作 gateway 本地引擎/诊断入口，不是绕过 gateway 的第二入口；不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
-- 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <UUID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
+- 文件型案卷的 portable 入口是 RFC-0011 `python scripts/drl.py gateway ...`；gateway 内部调用 lifecycle 引擎。`python scripts/drl.py lifecycle ...` 只作 gateway 本地引擎/诊断入口，不是绕过 gateway 的第二入口；不再靠逐条记忆 closure3–7 或手写 must 清单；状态机 fail-closed：缺任一事件/产物即阻止后续 transition，无 legacy 跳过。
+- 顺序：`lifecycle prompt-issue --round R1 --article ... --reviewer-id ... --prompt-file ...` 发放 prompt（记录 article SHA/prompt SHA）→ reviewer 写 canonical audit JSON → `lifecycle reviewer-event --round R1 --audit ... --session-id <SESSION_ID>` 记 append-only `receipts/lifecycle-events.jsonl`（记录原始 delivery_sha）→ `lifecycle reread --round R2 --receipt receipts/reread-r2.json`。
 - 每轮重复；final pass 后必须 apply/close findings（open>0 报 `FINAL_PASS_WITH_OPEN_FINDINGS`）；缺 R+1 reread 报 `REREAD_AFTER_AUDIT_MISSING`。
 - `lifecycle verify --task-dir TASK` 必须 ok；任何 lead 修改 audit 后与 event delivery_sha 不符报 `AUDIT_MUTATED:Rn` 并冻结。
-- 最终交付只允许 `lifecycle seal --task-dir TASK --final-md ...` 生成 `deliverables/lifecycle-manifest.json`；present 前必须 `lifecycle verify-path --task-dir TASK --path FILE` 返回 ok。未封签/错 SHA 的 deliverable 只能是 draft/legacy_invalid，不得称完成/通过。
+- 文件型案卷的最终交付只允许 `lifecycle seal --task-dir TASK --final-md ...` 生成 `deliverables/lifecycle-manifest.json`；present 前必须 `lifecycle verify-path --task-dir TASK --path FILE` 返回 ok。未封签/错 SHA 的 deliverable 只能是 draft/legacy_invalid，不得称完成/通过。
 - 旧 `closure`/`closure3–7` 仅是诊断别名，不是新 case 的合法旁路；若 lifecycle verify 未 ok，不得 present、不得写“独立终审通过”。
 
 ### Word 最终交付（3.3.0；正式交付必须是 Markdown + 精排 DOCX）
@@ -85,7 +94,7 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 
 ### RFC-0001–0004 可靠性/closure 闸门（2026-12-29 更新）
 
-以下闸门以工具回执为准，不再接受回复中的口头声明（详见 `docs/adapter-audit/skill-reliability-v1.md`、`docs/adapter-audit/redteam-audit-v2.schema.json`；RFC-0002/3/4 规则）：
+下列文件操作命令适用于旧文件型案卷；受控工作台由 gateway 记录审稿与版本，按 RFC-0016 的角色和操作执行。以下闸门以工具回执为准，不再接受回复中的口头声明（详见 `docs/adapter-audit/skill-reliability-v1.md`、`docs/adapter-audit/redteam-audit-v2.schema.json`；RFC-0002/3/4 规则）：
 
 - **回读**：每轮首个检索/抓取/子 Agent 调用之前必须 `python scripts/drl.py gate reread --round R+N --out receipts/reread-rN.json`；只写 `SKILL_REREAD=true` 不算回读；`gate reread-check` 验 hash/章节/stale。
 - **红队**：用 `python scripts/drl.py gate redteam prompt ...` 生成最小盲审 prompt（禁止上一轮 finding、修复清单、诱导性“是否”、促结案语）；`python scripts/drl.py redteam check <audit.json> --task-dir <case>`；新研究必须 `redteam-audit-v2`，检查 canonical schema、hash、composite、open logical gaps 与 findings-ledger hash。
@@ -95,9 +104,9 @@ description: "⚠️强制启动门：调用本skill后、在任何检索/抓取
 - **closure 交付**：`gate closure-attest --task-dir TASK --audit FINAL --out closure-attestation.json`、`gate closure-check --task-dir TASK --attestation ...`、`gate status-gen --task-dir TASK --out status.json [--grounding ...] [--attestation ...]`、`gate status-check`、`gate closure-delivery --task-dir TASK --audit ... --attestation ... --grounding ... --result ... --grade bounded|full`；closure-attest/check/closure-delivery 任一失败不得报 pass。
 - **RFC-0003 closure validator**：`drl.py closure independence|reread-timing|grounding|state|evidence|manifest-build|manifest-check|report-check|closure-delivery ...`；final grounding 必须绑定 final manuscript SHA；state 必须 settled（delivery 非 draft/researching）、sources 有 local_path/sha256/access/content、claims 有 quote/evidence；`quote-check` 空集（quotes_checked=0）必须失败 `NO_QUOTES_CHECKED`。
 - **RFC-0004 closure validator**：`drl.py closure4 packet|resolves|closure-receipts|fresh-refetch|claim-quotes|plan|proofreading|pack-coverage|closure-delivery ...`；packet 必须有 revision/manuscript_sha256/research_state_sha256/generated_at；R1–R12 packet 不得覆盖旧版本；closure receipt 必须是 final audit 或 canonical confirmation_audit；plan-history 必须含最终 revision；proofreading notes 与 known_limitations 不得矛盾；full closure pack 必须含 R1–Rn audits、closure-attestation、proofreading、plan、grounding、result、findings-ledger、final article。
-- **RFC-0005 审稿不可篡改/final independence**：`red-team-audit-rN.json` 一旦 reviewer 子 Agent 交付即不可变；主代理禁止 write/edit/pwsh 改其 `composite_sha256`、`roles_sha256`、`fresh_refetch`、verdict/findings 或 closure hash 后重签。schema 不合规必须退回 reviewer 重出 audit（保留旧版）或新开轮次；不得由主代理补字段。只有 fresh `independent=true, blind=true, prior_audit_access=false, reviewer_continuation_of=null` 的 pass 可称“独立红队终审”；同一 reviewer 的 send_message continuation 必须标 continuation/self_recheck。`review_context.subagent_session_id` 必须是真实 UUID，不得写 `redteam-rN`；spawn 前校验 `roles_sha256 == docs/adapter-audit/ROLES.md`。用 `drl.py closure5 strict-audit|handoff|verify-handoff|check-all|final-independence|grounding-binding|references|pack-closure ...`；`handoff` 记录 reviewer 原始 delivery_sha，后续任何改动报 `AUDIT_MUTATED_AFTER_DELIVERY`。最终报告必须披露 `reviewer_instances` vs `audit_rounds`、continuation 轮次、final_pass_independent、lead_modified_audit、live_recheck_limited、grounding 绑定、quality_status、稿内 references 实际条数与 orphan sources。
+- **RFC-0005 审稿不可篡改/final independence**：`red-team-audit-rN.json` 一旦 reviewer 子 Agent 交付即不可变；主代理禁止 write/edit/pwsh 改其 `composite_sha256`、`roles_sha256`、`fresh_refetch`、verdict/findings 或 closure hash 后重签。schema 不合规必须退回 reviewer 重出 audit（保留旧版）或新开轮次；不得由主代理补字段。只有 fresh `independent=true, blind=true, prior_audit_access=false, reviewer_continuation_of=null` 的 pass 可称“独立红队终审”；同一 reviewer 的 send_message continuation 必须标 continuation/self_recheck。`review_context.subagent_session_id` 必须使用独立审稿会话的真实稳定 ID，不得编造 `redteam-rN`；spawn 前校验 `roles_sha256 == docs/adapter-audit/ROLES.md`。用 `drl.py closure5 strict-audit|handoff|verify-handoff|check-all|final-independence|grounding-binding|references|pack-closure ...`；`handoff` 记录 reviewer 原始 delivery_sha，后续任何改动报 `AUDIT_MUTATED_AFTER_DELIVERY`。最终报告必须披露 `reviewer_instances` vs `audit_rounds`、continuation 轮次、final_pass_independent、lead_modified_audit、live_recheck_limited、grounding 绑定、quality_status、稿内 references 实际条数与 orphan sources。
 - **RFC-0006 canonical red-team prompt/audit**：红队必须由 `gate redteam prompt ... --schema docs/adapter-audit/redteam-audit-v2.schema.json --output red-team-audit-rN.json` 生成 prompt；禁止手写“只返回审查意见/不要修改文件/逐条简短回复”式自由文本 prompt。reviewer 只能读主稿/receipts，但**必须写** `red-team-audit-rN.json` canonical JSON；聊天文本意见不能替代 audit。每次红队返回后必须 `gate reread --round R{N+1}` 写 `receipts/reread-r{N+1}.json`，缺 R+1 reread 禁止改稿/再派/交付。红队 pass 后主稿 SHA 有任何变化，旧 pass 立即失效，必须 fresh reviewer 复审最终 SHA；主代理不得在续审回复后自行 edit 并 present。交付前必须过 `drl.py closure6 delivery-preflight`（managed manuscript/result/plan/grounding/findings-ledger/closure-attestation/status/evidence-pack 齐全；无 red-team-audit JSON 不得交付）。最终报告披露 audit_rounds、reviewer_instances、continuation_rounds、post_review_edits、managed_manuscript_ready、grounding_bound、closure_ok；没有 audit JSON 时只能写 `audit_status=not_run/legacy_invalid`，不得称“独立红队多轮复核”。
-- **角色/fresh/quota**：主 Agent 持有 DRL + 红队派单；研究 worker 不可派红队；新案卷用 `drl.py start --fresh --as-of YYYY-MM-DD`；子 Agent 状态用 `gate agent start/finish/status`，failed/quota 先核对 running 状态，禁止重复派单。
+- **角色/fresh/quota**：主 Agent 持有 DRL + 红队派单；研究 worker 不可派红队；旧流程诊断可用 `drl.py start --fresh --as-of YYYY-MM-DD`，新案卷用受控工作台 `task_open`；子 Agent 状态用 `gate agent start/finish/status`，failed/quota 先核对 running 状态，禁止重复派单。
 - **ledger/时间**：`gate ledger-check --task-dir <case>` 检查 as_of/retrieved_at/mtime、索引 tier 和 generic claim 警告；最终 state 必须有 actions/open_gaps/questions（或有理由的空值声明）、sources local binding、claims quote，且 history 含最终快照。
 - **grounding/交付**：`gate grounding-delivery --grade full|bounded|partial`、`gate manuscript-delivery --result ... --grade ...`、`gate exemptions-check --task-dir ...`；strict_pass=false、snippet>0 或 target_met=false 不得写 full；`--apply-exemptions` 必须带 `--exemptions-manifest`；最终报告必须披露 `red_team_independence`、`live_recheck_limited`、`fresh_refetch.scope`、`grounding_hard_pass`、`grounding_strict_pass`、`quality_status`、`delivery_grade` 与 open editorial。
 - **版本/plan/proofreading**：`research_manuscript.py --dir manuscript revise <section> --file ... --assemble` 追加 `vNNNN`；禁止 `rmtree(manuscript)`/重新 init 覆盖历史；`result.plan_sha256` 必须等于当前 plan.json SHA，plan-history 必含最终 revision，assemble receipt 必须绑定 proofreading/ledger/audit；禁止直接重写 plan.json 绕过 manuscript commit。
@@ -306,10 +315,10 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 每次调用的必做动作
 
-1. **仅在用户已按上方“开工前第一动作”确认研究模式（或明确授权选择）后**，一键初始化任务目录（推荐 `python scripts/drl.py start --dir <任务目录> --question "<问题>"` 自动初始化 `runtime.sqlite`、`research-state.json`、`manuscript/` 与工作台），并按**用户确认的模式**配置工具链（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合；公开信息调查/失传媒体另走 detective）。
+1. **仅在用户已按上方“开工前第一动作”确认研究模式（或明确授权选择）后**，通过受控工作台 `task_open` 建案并保存 `task_id`（`drl.py start` 仅作旧目录诊断），并按**用户确认的模式**配置工具链（见 [研究模式 3.0](references/research-modes-3.0.md)：`forensic` 法证核查 / `academic-tech` 学术技术深潜 / `due-diligence` 商业尽调 / `opinion-quant` 舆情定量，可组合；公开信息调查/失传媒体另走 detective）。
 2. 先查询跨任务知识库 `python scripts/engine/research_source_memory.py brief --domain <领域>`，复用已验证的权威一手源与多语种术语。
-3. 运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
-4. **正式结案走红队闭环**：先过“红队闭环闸门”的证据充分性检查，再派独立 `red-team-auditor`；审计后必须进入新一轮调查并再次派红队，直到最终 canonical `pass`、blocking findings 关闭、closure-attest/closure-check/status-gen/status-check/closure-delivery 全部 ok，且 open EDITORIAL/known_limitations 已披露，才可正式交付/标完成。
+3. 受控工作台用 `status` 查看进度。仅在使用旧 SQLite 只读面板时运行 `python scripts/tools/research_workbench.py ensure --db <任务目录>/runtime.sqlite --manuscript-dir <任务目录>/manuscript`，取 `live_url` 与 `static_path`；每轮答复附 `[工作台入口](live_url)` 并保留静态入口。
+4. **正式结案走红队闭环**：受控工作台按 RFC-0016 以 `publish` 验证；旧文件型案卷按下述 closure 路线：先过“红队闭环闸门”的证据充分性检查，再派独立 `red-team-auditor`；审计后必须进入新一轮调查并再次派红队，直到最终 canonical `pass`、blocking findings 关闭、closure-attest/closure-check/status-gen/status-check/closure-delivery 全部 ok，且 open EDITORIAL/known_limitations 已披露，才可正式交付/标完成。
 
 ## 3.1 高强度研究引擎（广度 × 深度 × 对抗验证 × 定量计算）
 
@@ -406,7 +415,7 @@ curl.exe -sS -m 20 -A "Mozilla/5.0" -H "Referer: https://m.douban.com/" -w "`nHT
 
 ## 版本
 
-- **3.4.0 受控审稿原子绑定版**：DSH host guard 在真实 `subagent/catalog` 事件出现时，把 `drl_review_start` 的 reviewer name + prompt 内 ticket 关联到 childId，调用 gateway 认可的 `--host-bind` 自动绑定；主代理不再 grep 宿主日志、不再调用 `review_bind`，也不会发生 submit-before-bind。
+- **3.4.0 受控审稿原子绑定版**：控制器把本轮票据与独立审稿会话一一绑定。重复绑定同一会话不改变记录；冲突绑定和未绑定提交均拒绝。不得从日志猜测会话身份。
 - **3.3.0 Word 精排交付版**：新增 `drl.py export-docx` / `research_docx_export.py` / `assets/docx-theme.json`，正式最终交付成对 Markdown + 编辑级 DOCX（封面/一页读懂/两遍真实页码目录/章节风格/证据胶囊/上标引用/三线固定表/重点框/页眉页脚/参考文献超链接），自动 OOXML 顺序与内容 parity 检查；操作规范见 `references/word-delivery.md`。
 - **3.2.0 反墙版**（依据一次真实研究事故的 14 条缺陷复盘）：
   - 搜索不再单点依赖托管端点：新增 `drl.py websearch`（18 provider、402/验证码/改写结果分类、`last_good` 提权、`probe` 可用性矩阵）。

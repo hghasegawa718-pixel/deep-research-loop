@@ -44,5 +44,5 @@ def test_output_guard_plan_priority_ladder(tmp_path,monkeypatch):
     r=g.output_guard_plan(can_proxy_output=True); assert r["selected_layer"]=="P2_external_output_proxy" and r["final_channel_enforcement"]=="gateway-enforced"
     r=g.output_guard_plan(can_force_final_tool=True); assert r["selected_layer"]=="P1_gateway_submit_final" and r["final_channel_enforcement"]=="gateway-enforced"
     r=g.output_guard_plan(can_block_final=True); assert r["selected_layer"]=="P0_host_presend_hook" and r["final_channel_enforcement"]=="host-enforced"
-    r=g.output_guard_plan(adapter="dsh",hooks=["session_event","present"],can_block_present=True,can_post_scan=True)
+    r=g.output_guard_plan(adapter="unlisted-host",hooks=["session_event","present"],can_block_present=True,can_post_scan=True)
     assert r["selected_layer"]=="P4_post_emission_scanner" and r["final_channel_enforcement"]=="advisory" and r["method_channel_enforcement"]=="host-enforced"

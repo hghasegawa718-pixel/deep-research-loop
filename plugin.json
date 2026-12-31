@@ -1,12 +1,19 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "deep-research-loop",
-  "displayName": "Deep Research Loop",
   "version": "3.4.0",
   "description": "【先问研究模式；选定后：通用网页搜索与各平台专用搜索（agent-wholly-reach/AWR适配器）必须并发互补；遇反爬先按平台找专用适配器，仍解决不了再升级 Scrapling、CloakBrowser 等通用反爬/渲染工具】极高强度证据驱动深度研究引擎：多角色红队盲审、ACH 竞争假说、逐句溯源与口径审计、全量评论定量分析、可复现计算沙盒、学术引文滚雪球、SEC/GitHub/WorldBank/GDELT/arXiv/PubMed 广度深挖、跨任务信源知识库、30+ 社媒四层取证、交互式证据图谱与最终 Markdown + 编辑级 DOCX 双交付。",
-  "author": { "name": "deep-research-loop contributors" },
-  "suggestedPrompts": [
-    "用学术/技术深潜模式研究这个课题：引文滚雪球 + 源码考古 + 红队盲审，输出带证据图谱的深度报告",
-    "用商业尽调模式分析这家公司：拉取 SEC 一手财报 + 跑敏感性计算沙盒 + 交叉验证用户口碑",
-    "用舆情定量模式分析这条帖子的评论分歧：生成时间爆发图、主题聚类与去偏分层样本"
-  ]
+  "author": {
+    "name": "deep-research-loop contributors"
+  },
+  "extensions": {
+    "org.deep-research-loop.ui": {
+      "displayName": "Deep Research Loop",
+      "suggestedPrompts": [
+        "用学术/技术深潜模式研究这个课题：引文滚雪球 + 源码考古 + 红队盲审，输出带证据图谱的深度报告",
+        "用商业尽调模式分析这家公司：拉取 SEC 一手财报 + 跑敏感性计算沙盒 + 交叉验证用户口碑",
+        "用舆情定量模式分析这条帖子的评论分歧：生成时间爆发图、主题聚类与去偏分层样本"
+      ]
+    }
+  }
 }
