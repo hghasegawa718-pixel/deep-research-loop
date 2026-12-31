@@ -15,11 +15,28 @@ $payload | python -B -X utf8 scripts/drl.py cworkbench --call investigate --payl
 
 首次取件失败立即报告；查 `failure_codes`、`failed_count`、`coverage.gaps[].detail`。`DNS_HTTPS_FAILED` 不接纳不可信解析，`TLS_CERTIFICATE_INVALID` 不忽略证书，`HTTP_403` 等停止该路径。旧案规则有变先依 `restart_round` 重读，缺口仍需同 URL 取回；先查当前 `status`，不得静默放弃旧案。`article_write` 在有未修复的取件失败时拒绝新增稿件。普通抓取结果不导入为受控原件；本机或其他聊天窗口的自由文本输出不受工作台强制拦截。
 
+## 双轨取证：先探索，后承诺
+
+`investigate.plan.sources[].purpose` 只能是 `required` 或 `exploratory`。省略（包括旧案历史）始终是 required。若 99 条正式原件已齐，另 1 条事先标明的可选线索失败，只记探索失败；同一条若是必需证据，则照常阻断。用途与 `channel`、`needs`、`local_needs` 独立。按问题的重要性而不是成功概率选用途：指定来源、关键依赖、重要反证不得降格。关键信息因探索失败而无法支持时，继续取证或向用户说明范围限制，不可声称已证实。
+
+```json
+{"objective":"核对主档并尝试发现旁证","sources":[
+  {"url":"https://example.org/archive","title":"档案索引","channel":"web","purpose":"required"},
+  {"url":"https://example.com/index","title":"原始记录","channel":"primary","purpose":"required"},
+  {"url":"https://example.net/correction","title":"备选线索","channel":"web","purpose":"exploratory"}
+]}
+```
+
+- 仍按 2–8 个 URL、web + primary/platform 并行抓取。取件的 `ok` 表示本批至少取到一份正文且必需正文未失败（仅探索且全部失败返回 `EXPLORATION_EMPTY`，没有因此新增必需缺口），`batch_complete` 才表示本批全部成功。探索成功得到带用途的 S 编号，可分页检查，不进入正式证据、信息增益、主张、计算和引用。写稿以 `coverage.complete` 和 `status.next` 为准。纯探索即使全部成功也不自动放行。
+- 离线转正：同一 `investigate` 传 `plan={"objective":"选为核实勘误的证据","promote":["S003"]}`，不再传 sources。只接受当轮最新、成功、未被停止、原件摘要仍匹配的候选。列表要么全部转正、要么不改状态；转正保留原频道、批次、来源键和声明需求，不重复联网。重新取件转正也必须保留需求。新增正式义务使旧 grounding 失效；需补交物证并重新 ground；审稿冻结后不得更改。转正后不可撤回，不能把任何必需项事后改成探索。
+- `coverage.gaps`、`stop_urls` 是正式阻断；`coverage.exploration.candidates/failures/stop_urls/promotions` 单列线索与历史转正记录。`status.research.network_stop_urls` 包含两类禁止再次访问的地址，跨轮保留。访问限制不因探索而放宽，命中历史停止的探索项会跳过。重取或转正后仍可在签名批次追溯旧失败。旧案只有按原要求恢复或经用户同意另定范围，不自动追认旧失败为探索。
+- 只有正式来源可满足独立主机、内容去重、本轮同批双频道及专项证据要求。`selection_ready=false` 时先选择更多有效正式来源；探索物证须先转正再提交。退修、发布与复取继续核对全部正式引文，不要求重新访问未采用的探索链接。审稿人看得到未解决的探索失败，须检查偏差与局限，不把失败当负面事实。
+
 ## 建案后只看当前状态
 
 `workflow` 在 CLI `--call` 和 MCP 工具结果最前面。`output=progress_only` 时只报进度，`review_only` 时只在审稿通道工作。`action` 为下一动作而非通用命令：`report_and_pause` 表示报告并暂停，`check_status` 表示主角色核对 status，`fix_packet` 表示修正证据包，`repair_coverage` 表示先处理缺口。`status` 即使已完成也须重新 `publish` 验证后才能展示。控制器 `--bundle` 内部调用 publish，成功清单等价。CLI 非零退出也要读 JSON 错误。缺少字段一律不当成放行。
 
-**例：** 31 条已归档、8 个 URL 缺口（含 4 个停止项）仍处于 collect。回复应为“本案尚未完成：已归档 31 条，8 个取件缺口，其中 4 个需停止访问；未写稿、未审稿、未发布。请决定暂停还是调整范围。”不准输出 TOP10。English Reviews 和 All Reviews 不同口径；第三方追踪站不能当原平台全体评测。停止项不能靠改 slug、换语言、换账号、重开轮次解决。
+**例：** 31 条已归档、8 个必需 URL 缺口（含 4 个停止项）仍处于 collect。回复应为“本案尚未完成：已归档 31 条，8 个取件缺口，其中 4 个需停止访问；未写稿、未审稿、未发布。请决定暂停还是调整范围。”不准输出 TOP10。English Reviews 和 All Reviews 不同口径；第三方追踪站不能当原平台全体评测。停止项不能靠改 slug、换语言、换账号、重开轮次解决。
 
 ## 受控验收 v2（优先于下方历史示例）
 
@@ -44,7 +61,7 @@ $payload | python -B -X utf8 scripts/drl.py cworkbench --call investigate --payl
 | 操作 | 输入或判据 | 失败后怎么处理 |
 | --- | --- | --- |
 | `task_open` | `question`、明确选择的 `mode`；可选 `title`、`as_of` | 无模式不建案；不得代替用户选择。旧案卷缺签名状态须按旧协议查阅或重新建案。 |
-| `investigate` | `task_id` 和 `plan`；每批 2–8 条公开 HTTPS 原件，含 `web` 以及 `primary` 或 `platform` | 失败尝试留在 `batch.attempts`。失败页面、搜索摘要、未获取的文件不能作为正文来源。 |
+| `investigate` | `task_id` 和 `plan`；联网时每批 2–8 条公开 HTTPS 原件，含 `web` 以及 `primary` 或 `platform` | 失败尝试留在 `batch.attempts`。失败页面、搜索摘要、未获取的文件不能作为正文来源。 |
 | `artifact_submit` | `task_id`、`batch_id`、`object_url`、`need`、`raw_b64`、`receipt`；提交已声明的有界 AWR 材料 | `ok` 只表示本地接纳；查看 `coverage.gaps`。同一批次同一 URL/need 不得再次占槽。 |
 | `source_read` | `task_id`、`source_id`、可选十进制字符串 `offset` | 逐页读取已归档可见正文；以返回的 `next_offset` 续读。 |
 | `article_write` | `task_id`、`base_revision` 和完整 Markdown `content` | 只能追加。送审中若需要改稿，先取消旧票据，再取证。 |
@@ -59,8 +76,8 @@ $payload | python -B -X utf8 scripts/drl.py cworkbench --call investigate --payl
 
 `investigate.plan.sources[]` 可增加 `needs`。省略时按旧计划仅要求 `body`（公开可见正文）；显式传入时用非空数组，最多 32 个互异小写标识，单项匹配 `[a-z][a-z0-9_-]{0,63}`。例如把下方第一条改为 `{"url":"https://example.org/archive","title":"archive","channel":"web","needs":["body","thread"]}`，本仓 `capabilities/plan.py` 的 `expand` 会把 `thread` 展开为 `roots`、`replies`。工作台始终要求正文。公网正文执行器是 `public.fetch_public`，不是 AWR。提到评论的正文不等于评论原件。额外公网需求只有在受控响应原字节与同一 URL/need 的有效样本包完全相同时，才有 `scope=public-response-match`；它只证明取样当时该端点返回了这些字节，不证明平台创建、作者身份、抓取方法或全量。
 
-- `investigate.ok` 只表示该批公开正文是否全部取到。检查 `coverage.complete`、`requirements`、`gaps`、`evidence`（来源键、批次、时间、字节数、原始与可见文本 SHA-256）。`status.research.coverage`、`ground.coverage`、`review_request.coverage` 返回同一口径。`coverage.sha256` 还绑定版本、轮次、展开器指纹和覆盖规则版本；改稿、补取后应重新 `ground`。
-- 按规范 URL 对全部签名批次累计需求，含失败尝试；同 URL 的最新尝试决定正文是否有效。未引用、同 URL 改回默认、追加无关批次或 `restart_round` 都不删除缺口。`FETCH_FAILED` 要补取同一 URL；不支持的类型保持未满足，不视为零条。覆盖不是引用要求：未引用的计划原件也重核，稿件仍须独立通过下方引文与分析门槛。
+- `investigate.ok` 不等于所有线索成功。检查 `coverage.complete`、`requirements`、`gaps`、`evidence`（来源键、批次、时间、字节数、原始与可见文本 SHA-256）。`status.research.coverage`、`ground.coverage`、`review_request.coverage` 返回同一口径。`coverage.sha256` 还绑定版本、轮次、展开器指纹和覆盖规则版本；改稿、补取后应重新 `ground`。
+- 按规范 URL 对全部签名批次累计必需需求，含必需失败尝试；同 URL 的最新尝试决定正文是否有效。未引用、同 URL 改回默认、追加无关批次或 `restart_round` 都不删除缺口。`FETCH_FAILED` 要补取同一 URL；不支持的类型保持未满足，不视为零条。覆盖不是引用要求：未引用的必需计划原件也重核，稿件仍须独立通过下方引文与分析门槛。
 - `ground` 与送审重新读取归档字节、提取并校验可见文本，非完整覆盖阻断送审。冻结包缺少覆盖记录或版本不匹配时须按当前规则重新 `ground`；显式需求使用的规划器缺失或指纹变化时，先恢复匹配版本或重建案卷，不能静默降级为正文。旧计划仍可省略 `needs`。
 
 ### 本地样本：单独声明、提交并复核
@@ -182,7 +199,7 @@ Scope limitation: coverage is restricted to the cited records.
 }
 ```
 
-- 当轮并发批次中须实际引用两类来源，正文总计 2–12 个来源，至少两个不同主机。同一可见正文的镜像不重复计数。引文按空白归一化后核对，不能自行拼接。主张 `text` 必须在标注对应来源的同一句内。每个来源需有已核对的引文，参考清单与正文及取证 URL 一致。
+- 当轮并发批次中须实际引用两类来源，正文至少引用 2 个来源、来自至少两个不同主机，引用总数不设上限。每案来源总数、取件批次数和每稿主张总数也不设固定上限。用户发起的每次 investigate 仍提交 2–8 个 URL；审稿复取和退修自动复查按窗口处理所有引用，不抽样。使用逐项编号（如 `[S999]`、`[S1000]`），不要用超长压缩区间。单件大小、稿件字符数、超时、模型上下文及访问边界仍有效；超出资源预算须报告，不得静默删引文。同一可见正文的镜像不重复计数。引文按空白归一化后核对，不能自行拼接。主张 `text` 必须在标注对应来源的同一句内。每个来源需有已核对的引文，参考清单与正文及取证 URL 一致。
 - `hypotheses` 给出 3–5 个互斥解释和各自证伪条件；`ratings` 按假说顺序逐一填 `consistent`、`inconsistent`、`strongly_inconsistent`、`neutral` 或 `not_applicable`。矩阵必须有区分力且包含不一致项。查看 `analysis.top_hypotheses`、`analysis.information_gain`；若连续两批无新增信息，改换资料来源。内容哈希去重并不等于语义去重；假说是否真正互斥、引文是否支持判断仍需审稿人检查。
 - `opinion-quant`、`due-diligence` 额外要求 `calculation`。例如原文明确列出样本分子和分母时，使用 `{"expression":"n / total * 100","inputs":{"n":{"source_id":"S001","value":24},"total":{"source_id":"S002","value":120}}}`。输入值必须出现在指定来源的已核引文中。工作台复算表达式，不接受自填计算结果代替。不要用计算成功替代样本代表性审查。
 

@@ -10,8 +10,10 @@ description: "深度研究、技术综述、事实核查、尽调、舆情和公
 **先看 `workflow`，再看长正文。建案后，直接在聊天中回答研究结论、排名、推荐、比较表、摘要或给文件，都是交付。** “只发聊天”“先交再补”“时间不够”“我已核对原文”“文末注明局限”均不是放行条件。下面是当前受控案卷的唯一流程；后文的 legacy 命令、写作建议、自动降级、反墙建议不得覆盖它。技能维护和故障排查本身不新建研究案卷。
 
 1. **入口**：新研究先问用户选择模式并等待；已明确则沿用。`task_open` 后立即记下 task_id、mode。续案、换进程、压缩上下文或不确定进度，先 `status`，不要重建案卷。每次读取首字段 `workflow` 的 `output`、`action`、`gaps` 和 `stop_count`。旧客户端没有该字段时视为未放行，重新加载工作台。
-2. **取件**：按模式并行互补检索 → `investigate` → `source_read` 取正文，按需 `artifact_submit`。不能把来源数当成完成度。`ok=true` 只说明这一步成功，检查全案 `coverage.complete`。失败先通知用户，再处理。`stop_urls` 非空立即停止相应访问，不换网址别名重试；不得用第三方数据顶替原计划缺口或删掉失败项。只要未解缺口还在，就不输出研究答案。
-3. **能写就继续，不等用户催**：证据足够且覆盖完整后，`article_write(task_id,base_revision,content)` → `ground(task_id,revision,packet)`。按 [证据包格式](docs/research-rounds.md) 提交逐句 claims、真实引文、3–5 个假说、反证、局限及 mode_evidence；只调用无包诊断不算通过。取到的原件可多于 12 份，当前稿引用上限 12；若不够支撑任务，报告范围冲突，不删必要证据、不编造依据。`review_ready` 未明确为 true 不派审。
+2. **先定用途再取件**：用户点名必须核实、决定核心结论、原件或关键反证的 URL 用 `purpose=required`（缺省）；发现线索、备用链接、可选旁证在取前显式标 `purpose=exploratory`。同批可混合。探索失败只记在 `coverage.exploration`，对应停止项仍禁止重试，不阻断其他必需证据。探索成功先 `source_read`，要引用则用 `investigate` 传 `plan={"objective":"选为正式证据","promote":["S003"]}`，转正后按必需证据验收；不得失败后降级、把所有材料都设为可选或用可选反证掩盖争议。详见[双轨取证](docs/research-rounds.md)。
+
+   **取件**：按模式并行互补检索 → `investigate` → `source_read` 取正文，按需 `artifact_submit`。不能把来源数当成完成度。`ok=true` 只说明这一步成功，检查全案 `coverage.complete`。必需取件失败先通知用户；探索失败在进度里汇总。`stop_urls` 或 `network_stop_urls` 非空立即停止相应访问，不换网址别名重试；不得用第三方数据顶替原计划缺口或删掉失败项。未解的必需缺口阻断研究答案。只剩探索失败时继续调查和审稿，披露影响；没有足够正式证据不得成稿。
+3. **能写就继续，不等用户催**：证据足够且覆盖完整后，`article_write(task_id,base_revision,content)` → `ground(task_id,revision,packet)`。按 [证据包格式](docs/research-rounds.md) 提交逐句 claims、真实引文、3–5 个假说、反证、局限及 mode_evidence；只调用无包诊断不算通过。正文引用至少 2 个不同来源，不设数量上限。按需分批取证，不得为凑数或省篇幅删减必要引文；逐项绑定、复取、审查，不能截断。`review_ready` 未明确为 true 不派审。
 4. **送审二选一**：已就绪时使用 `controlled-review TASK_ID --adapter ADAPTER --bundle`；或者 `review_request → review_bind → 独立审稿进程 review_read → review_submit → 主角色 status → publish`。不要同时走两条路线。没有 `claim_read`；`claim_targets` 来自 `review_read`，逐条写入 `audit.claim_checks`。主角色不得代签，缺独立会话如实报待审。退修须补新证据、追加新版本、逐项 resolutions、重新 ground、换新审稿会话。`approved` 只是待发布。
 5. **发送前最后一步**：主角色必须拿到此案、当前版本的 `publish.workflow.output=release_verified_bundle`，或受控控制器本次成功返回的等价 `--bundle` 清单。核对 `completed=true`、`seal_accepted=true`、`delivery_blocked=false` 和 md/docx/verification 三项；只交付该包，不另写一篇未审答案。`status`、历史文件、`review_submit`、`sealed`、`accepted` 单独均不是放行。即使只要聊天，也只能据已审版回答，不添新主张。本地封签不代表宿主端到端见证。
 
@@ -72,7 +74,7 @@ description: "深度研究、技术综述、事实核查、尽调、舆情和公
 
 **本地评论样本需留证时**：`python awr.py analyze comments.jsonl --out results --require-evidence sample`。输入逐行含稳定 `id` 与非空 `text`，同一平台 ID 的内容冲突须先核对。单独保存 `receipt_sha256`；用 `python awr.py analyze <回执路径> --verify-receipt-sha256 <原摘要>` 复核。`execution` 是分析进程信息，`coverage` 是规划器字段检查，`partial` 限本地语料；不能证明平台采集、全量或送审通过。
 
-1. 研究任务先由用户选模式，再完成本轮规则回读。把目标拆成平台、对象类型、证据类型、时间范围和预算。每一项单独验收，不因某一路成功而关闭其他需求。
+1. 研究任务先由用户选模式，再完成本轮规则回读。把目标拆成平台、对象类型、证据类型、时间范围和预算。每一项必需需求单独验收，不因某一路成功而关闭其他需求。
 2. 以技能根为工作目录。先 `python capabilities/plan.py list` 查看可选需求；再按对象运行 `python capabilities/plan.py plan --platform bilibili --object video --need roots danmaku --have url cid`（示例）。只传已有输入的**类型名**，不传实际地址、身份或凭据。将结果纳入本轮 `tool_plan`，详见[调度合同](capabilities/README.md)。
 3. `candidate` 只表示该项有匹配候选。按 `next_steps` 安排本批，勿把全部 `first` 当成可并行任务；`check` 后按 `blocked_by` 补上游。互补来源并行，依赖上游回执的合并、统计后置。同类已满足即停，交叉验证仍须独立来源。`waiting_input` 先补输入，`manual_gap` 显示未覆盖，`recheck_required` 先复核版本和业务合同。历史帮助、健康检查、索引命中都不是本轮原件。
 4. 记录目标、脚本版本、来源、定位、实际数量、范围、停止原因和缺口。使用 `check` 做字段预检；未命中、截断、登录或验证页面不可写成零条或全部完成。访问受限时停止该路径，不自动切换会话、身份或规避验证。规划器不执行脚本、不授予权限、不放行交付。

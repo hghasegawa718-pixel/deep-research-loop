@@ -354,6 +354,14 @@ class EditorialExporter:
 
     def add_inline(self, p, text: str, size: float | None = None, color: str | None = None, font: str | None = None, bold_default: bool = False):
         text = strip_emoji(text)
+        # Workbench S-key references are paragraphs or list items, not numeric
+        # footnote definitions. Keep the canonical URL intact, including parentheses.
+        reference = re.fullmatch(r'(\s*\[S\d+\]\s+(?:(?!https://).)*?)(https://[^\s<>]+)(\s*)', text)
+        if reference:
+            label, url, _ = reference.groups()
+            self.add_inline(p, label, size=size, color=color, font=font, bold_default=bold_default)
+            add_hyperlink(p, url, url, self.c['muted'], size or self.s['url'], font or self.f['sans'], True)
+            return
         # Dual footnote/source markers are one citation in prose. A standalone
         # [Sxxx] is kept as a labelled superscript when the manuscript supplies
         # its own [Sxxx] reference list (no source marker may vanish).
