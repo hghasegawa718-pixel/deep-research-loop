@@ -21,7 +21,11 @@ def test_inventory_and_instructions():
     assert report['registered']==report['current']
     assert report['adapters']>0
     assert 'capabilities/plan.py' in (ROOT/'SKILL.md').read_text(encoding='utf-8')
+    assert 'capabilities/SCRIPT_CATALOG.md' in (ROOT/'SKILL.md').read_text(encoding='utf-8')
     assert (ROOT/'capabilities/README.md').is_file()
+    for card in DATA['cards']:
+        assert card['category'] and card['input_modes'] and card['outputs'] and card['failure_branches']
+        assert set(card['failure_branches']) == set(p.FAILURE_KINDS) | {'not_applicable'}
 
 
 @pytest.mark.parametrize('card', DATA['cards'], ids=lambda c:c['path'])
