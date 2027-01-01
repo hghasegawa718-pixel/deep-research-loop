@@ -20,6 +20,7 @@ python -B capabilities/plan.py explain --platform generic --need render --have p
 - `outputs` 声明可消费的产物类别、schema 和归档定位。它不代表产物已生成。
 - `dependencies.local_scripts` 是仓内直接 Python import/call 的登记依赖；`optional` 是额外输入契约。父工作流仍负责生命周期和实际回执。
 - `exclusive_group` 表示同一适用条件下同批只选一个实现；不同平台、窗口或独立来源不被该组去重。没有互斥关系时为 `null`。
+- `runtime_facts` 只反映当前技能自带的本地运行时；本仓跟踪的 `assets/runtime-tools/yt-dlp.exe` 存在时自动满足 `yt-dlp` 输入，不借用另一仓库或系统 PATH。缺失时仍须提供可用运行环境才能规划 YouTube 搜索。
 - `exclude_facts` 是明确不应运行此卡的已知条件。访问边界事实只阻止联网卡，`local_only=true` 的本地解析、统计、比较或验收可继续处理已保存原件。
 - `failure_branches` 必须覆盖 input、boundary、runtime、empty、partial；非业务角色还声明 `not_applicable`。分支定义错误时如何记账，不能把失败当作空结果或成功。
 

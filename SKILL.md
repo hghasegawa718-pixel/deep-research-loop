@@ -58,6 +58,19 @@ python -B capabilities/plan.py plan --platform xiaohongshu --object note --need 
 - `ground.packet` 按[研究回合合同](docs/research-rounds.md)提交逐句主张、真实引用、至少两个不同来源、3–5 个竞争假说、反证、信息增益与 `mode_evidence`。数值须可复算；同名实体逐跳核实；视频原件、画面和音轨按所需证据分别验证。只有摘要就明确限度。
 - 不能继续时只交接案号、轮次、版本、阶段、有效原件、缺口、失败码及下一步。附工作台实际提供的入口，不猜地址。区分工作台封签与宿主端到端保证。
 
+## 内置 yt-dlp 运行时
+
+本技能独立携带官方 `yt-dlp.exe`（Windows x64，版本 `2026.10.26`），放在本仓 `assets/runtime-tools/`，同目录保留 `SHA2-256SUMS` 与 Unlicense。它不是系统 PATH 的别名，也不依赖另一技能或 Python 包；运行时优先使用本仓副本，缺失时才回退到已配置的兼容环境。可通过 `python -B capabilities/plan.py list` 的 `runtime_facts` 和媒体脚本结果核对；通用环境诊断也可查看随包 doctor 的 `yt-dlp.source`。
+
+```powershell
+python -B scripts/adapters/youtube/research_youtube_video.py --action search --query NASA --limit 3 --output-dir out/yt-search
+python -B scripts/runtime/research_video_ytdlp.py --url "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --mode metadata --output-dir out/yt-meta
+```
+
+- 规划器自动把本仓存在的 `yt-dlp` 计为已具备的运行时事实：`route --text "在 YouTube 搜索 NASA 视频" --have query` 可直接选到 `research_youtube_video.py`；无需再把 `yt-dlp` 当作缺失输入。`list` 的 `runtime_facts` 显示当前自动识别结果。
+- `research_youtube_video.py` 管公开搜索、观看页元数据与单轨字幕；`research_video_ytdlp.py` 管有界原始视频/音频、字幕落盘、元数据与评论样本。后者默认从本仓取可执行文件，模式与边界见[视频回退说明](references/video-download-fallback.md)与[运行时合同](scripts/runtime/research_runtime.py)。搜索仅支持 YouTube 与 B站；下载需可用 FFmpeg/ffprobe 时才合并或转码，缺工具不自动安装。
+- 二进制用于本地启动 `yt-dlp`，不代表平台一定可读。保留默认匿名、无 Cookie、无播放列表、大小/时长/超时上限；命中登录、限流、地区或验证边界就停止该对象，不借系统安装、其他技能或代理绕过。下载/元数据/字幕不等于已经理解视频，视频内容证据仍须按实际材料核验。
+
 ## 结构与维护
 
 `drl.ps1` → `scripts/drl.py` → 工作台与 `scripts/tools/`；`scripts/engine/` 负责专项分析，`scripts/adapters/` 负责来源，`scripts/runtime/` 提供共用实现。`vendor/`、`assets/`、`tests/` 分属依赖、材料、测试，不从中挑业务入口。

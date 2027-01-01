@@ -73,7 +73,7 @@ bash ./bootstrap.sh
 
 ### 3. 拉取离线二进制运行时包（GitHub Releases，按需）
 
-为规避 GitHub 单文件 100 MB 限制并保持 Git 仓库轻量（~13 MB），大体积预编译运行时资产（CloakBrowser 指纹浏览器、FFmpeg、Node.js、Whisper 离线语音模型、Tesseract OCR、`yt-dlp`、`x-cli`/`fb-cli`/`tt-cli`、离线 wheels、`scrapling-runtime` 与 `kuaishou-amagi-runtime/node_modules`）打包在 **GitHub Releases (`v3.1.0`)** 的 `deep-research-loop-runtime-win-x64-v3.1.0.zip` 中：
+为规避 GitHub 单文件 100 MB 限制并保持 Git 仓库轻量（~13 MB），大体积预编译运行时资产（CloakBrowser 指纹浏览器、FFmpeg、Node.js、Whisper 离线语音模型、Tesseract OCR、`x-cli`/`fb-cli`/`tt-cli`、离线 wheels、`scrapling-runtime` 与 `kuaishou-amagi-runtime/node_modules`）打包在 **GitHub Releases (`v3.1.0`)** 的 `deep-research-loop-runtime-win-x64-v3.1.0.zip` 中。`assets/runtime-tools/yt-dlp.exe` 及其许可证和校验清单已直接随仓保存，无需等待运行时包；各技能各自携带一份，不互借：
 
 ```bash
 # 检查本地运行时文件就绪状态
