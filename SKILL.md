@@ -9,6 +9,8 @@ description: "深度研究、技术综述、事实核查、尽调、舆情和公
 
 ## 每轮执行流程与分支处置
 
+> **强制第 0 步（工作流闸门）**：每个新会话、每个新任务以及宿主/依赖发生任何变化后，执行业务命令前**必须先运行 `python -B awr.py doctor`**（DRL 也可运行 `python -B scripts/drl.py preflight`）。`doctor` 只读诊断，检查输出中的 `ok`、`source`、`detail` 与 `fetch_latest`。只要任一 `required_for` 项为 `ok=false` 或版本/模块健康检查失败，就必须停止业务动作：向用户说明失败项，由 agent 按当前 OS+CPU 从 `fetch_latest` 上游拉取最新原生版，核对来源/摘要后安装到本机，再次运行 `doctor` 直至全部通过。`doctor`/`version`/`locate` 等只读诊断可先行，其余 CLI 业务命令会被入口 preflight 以 `PREFLIGHT_REQUIRED` 阻止；不得绕过闸门、不得把缺失依赖当空结果、不得重复用旧运行结果。通用运行时由 agent 在本机获取，不打包进 skill；Whisper、固定摘要 yt-dlp 等专用资产可由包内提供。
+
 1. **开工。** 新研究未指定模式时，询问并等待用户选择 `forensic` 法证核查、`academic-tech` 学术技术、`due-diligence` 尽调、`opinion-quant` 舆情定量，可组合；公开史料追踪可加 `detective`。已明确则沿用，换模式需确认。`task_open` 后保存任务 ID、模式和范围。续案、恢复或压缩上下文后先 `status`，不重建案卷。
 2. **看工作台指令。** 每步读 `workflow.output`、`action`、`gaps`、`stop_count`。`progress_only` 只报进度，`review_only` 只审稿。缺字段、报错或版本冲突不发布。只按当前任务的 `release_verified_bundle` 交付；聊天结论、表格、排名和附件均受同一约束。
 3. **取证。** 用 `search` 找线索；`investigate` 之前区分 `required` 与 `exploratory`，默认必需。用 `source_read` 核正文、日期、对象与上下文。必要时 `artifact_submit` 提交明确绑定对象的本地原件。公开索引可兜底找链接，不替代原件，也不证明匿名站内检索成功。

@@ -3735,7 +3735,7 @@
 - **Dependencies**：`agent_wholly_reach/portable_runtime.py`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `e59922cabd8391177d524c08ed147c1d79eb930d381c6e94074f2fdc7af177c9`。
+- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `3c8bd9b08c8f0469385a8280790f2a03094533b26ba94b6c52ec4d3e4f5f91a8`。
 
 ### `agent_wholly_reach/doctor.py`
 
@@ -3746,7 +3746,7 @@
 - **Dependencies**：`agent_wholly_reach/portable_runtime.py；agent_wholly_reach/adapter_status.py`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `07e8f8e36c916004fa3d3dbf6890d19e36729ab37c6853d2c50ce4369f4ae579`。
+- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `00d415c58935a7926f5dbd9a5d98040039a63959ef79878659c126a1bd000103`。
 
 ### `agent_wholly_reach/egress.py`
 
@@ -4188,7 +4188,7 @@
 - **Dependencies**：`agent_wholly_reach/portable_runtime.py`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`version_changed`；SHA-256 `70226f8317def210c146f69c5dba76e29c9ddf66122ef31fbd3bb85392e511ba`。
+- **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`version_changed`；SHA-256 `14e6ecf4a9f6c076838343eb6fb7f9228b3db08fe5036fac05f029ca10d97d93`。
 
 ### `scripts/engine/research_community.py`
 
