@@ -3735,7 +3735,7 @@
 - **Dependencies**：`agent_wholly_reach/portable_runtime.py`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `3c8bd9b08c8f0469385a8280790f2a03094533b26ba94b6c52ec4d3e4f5f91a8`。
+- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `fc0bcdae6b41babaf9b3f4bb8673a58991f60d0eecc7e127d019408f9aa79ce7`。
 
 ### `agent_wholly_reach/doctor.py`
 
@@ -3812,7 +3812,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `d2a5c78d30f5eba3caf97fb3fd9f49a24070d744dbca3e5b4985cd54b2ac4b26`。
+- **验收 / history**：由父入口的合同测试核对；不提供独立业务证据。；`not_tested`；SHA-256 `a0e90b2c538e86210d59d95b53146404fb25696f26c005b61f4ef84e3168ace0`。
 
 ### `agent_wholly_reach/local_evidence.py`
 
@@ -3889,7 +3889,7 @@
 - **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Parent reports the missing dependency.；boundary: Propagate the parent boundary without independent retry.；runtime: Propagate a typed error to the parent; emit no source receipt.；empty: Return the parent-defined empty value with no evidence claim.；partial: Mark the parent result incomplete; do not upgrade its status.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
-- **验收 / history**：Check portable runtime tests and host diagnostics. Discovery alone is not execution.；`not_tested`；SHA-256 `abb15316bd54081152aabea401e8f4362cef21903bba4e2e81b3aeda93d24ec8`。
+- **验收 / history**：Check portable runtime tests and host diagnostics. Discovery alone is not execution.；`not_tested`；SHA-256 `a6b5fa0945633615e20e61cc08a2b3952c70e817af541812c170a67dad207fad`。
 
 ### `agent_wholly_reach/proxy.py`
 

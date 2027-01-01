@@ -1,4 +1,4 @@
-<h1 align="center">🔬 Deep Research Loop (v3.3.0)</h1>
+<h1 align="center">🔬 Deep Research Loop (v3.4.0)</h1>
 
 <p align="center">
   <strong>极高强度证据驱动深度研究 Agent Skill：4 大专精模式 · 红队盲审 · ACH 竞争假说 · 逐句溯源 · 全量评论定量 · 计算沙盒 · 全球一手信源与 30+ 社媒取证</strong>
@@ -9,14 +9,14 @@
   <a href="https://github.com/hghasegawa718-pixel/deep-research-loop/releases"><img src="https://img.shields.io/github/v/release/hghasegawa718-pixel/deep-research-loop?style=flat-square" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="MIT License"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?style=flat-square" alt="Python 3.10+"></a>
-  <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent_Skill-v3.3.0-10B981.svg?style=flat-square" alt="Agent Skill 3.3.0"></a>
+  <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent_Skill-v3.4.0-10B981.svg?style=flat-square" alt="Agent Skill 3.4.0"></a>
 </p>
 
 `deep-research-loop` 是面向复杂综述、商业尽调、学术技术深潜、事实核查与舆情定量分析的**证据驱动研究循环技能（Agent Skill）**。每轮研究只推进能真正改变结论的证据缺口：用原始一手资料补齐、用可复现计算沙盒测算、用 ACH 竞争假说与独立红队盲审反证，最终输出绑定回执与证伪触发器的深度报告及零依赖交互式证据图谱 HTML。
 
 > **给使用者**：本 README 只负责项目介绍、安装、快速上手、目录与测试。**Agent 执行规则已迁移到 [`SKILL.md`](SKILL.md)**（开工闸门、每轮执行流程与分支处置、豆瓣 IP 风控、视频取证、红队闭环、工具调度）；逐平台审计与实测回执在 [`docs/adapter-audit/`](docs/adapter-audit/README.md)。
 
-## 核心能力矩阵（3.3.0）
+## 核心能力矩阵（3.4.0）
 
 1. **四大专精研究模式**（详见 [`references/research-modes-3.0.md`](references/research-modes-3.0.md)，支持组合）：
    - `forensic`（法证事实核查）· `academic-tech`（学术/技术深潜）· `due-diligence`（商业/财务尽调）· `opinion-quant`（全量舆情定量）
