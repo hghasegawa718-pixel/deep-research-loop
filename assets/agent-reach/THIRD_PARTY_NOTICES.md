@@ -1,7 +1,7 @@
 # Bundled social-reader components
 
 The Deep Research Loop Work plugin redistributes the following release
-artifacts for deterministic installation. Agent Reach 1.6.1 carries a local
+artifacts for deterministic installation. The active Agent Reach 1.6.3 wheel is the unmodified upstream release. The historical 1.6.1 wheel carries a local
 transport patch: the Web channel prefers the officially documented Jina
 Reader China mirror and fails back to the global endpoint only on transport
 errors. Their licenses remain in
@@ -9,7 +9,7 @@ their respective wheels, archives, or package directories.
 
 | Component | Version | Upstream | License |
 | --- | --- | --- | --- |
-| Agent Reach | 1.6.1 (local Jina endpoint patch) | https://github.com/Panniantong/Agent-Reach | MIT |
+| Agent Reach | 1.6.3 (active); 1.6.1 (historical local Jina endpoint patch) | https://github.com/Panniantong/Agent-Reach | MIT |
 | CloakBrowser Python package | 0.6.3 | https://pypi.org/project/cloakbrowser/0.6.3/ | MIT |
 | Playwright Python | 1.53.0 | https://pypi.org/project/playwright/1.53.0/ | Apache-2.0 |
 | Playwright JavaScript packages | Codex 26.1111 runtime | https://github.com/microsoft/playwright | Apache-2.0 |

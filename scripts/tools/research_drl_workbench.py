@@ -1078,7 +1078,8 @@ MAIN_TOOLS: list[dict[str, Any]] = [
 MAIN_TOOLS.append({
     'name': 'search', 'description': 'Discover candidate URLs before investigate. plan={query,language?,providers?,limit?} '
         'executes one deterministic provider chain; default Google + SearXNG; Bing is a sequential substitute only. No concurrent providers. Allowed: ' + ', '.join(discovery.PROVIDERS) +
-        '. Or {query,language?,external:{tool,results:[{url,title}]}} records unverified external leads only; '
+        '. Or {query,awr:{schema,items:[{url,title}]}} imports up to 40 AWR leads, never page text or evidence. '
+        'Or {query,language?,external:{tool,results:[{url,title}]}} records unverified external leads only; '
         '{exclude:{"Q001.1":"reason"}} logs exclusions. Use candidate_id with its exact URL in investigate. '
         'Only retrieved originals are evidence. Respect search_summary.stopped_providers.',
     'inputSchema': {'type':'object', 'properties':{'task_id':{'type':'string'}, 'plan':{'type':'object'}},

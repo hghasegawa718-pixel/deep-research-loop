@@ -39,6 +39,7 @@ class AgentReachJina1669(unittest.TestCase):
                           "research_agent_reach_setup.py")).read_text(encoding="utf-8")
         self.assertIn("def installed_agent_reach_patch", source)
         self.assertIn("jina_patch_reinstall_failed", source)
+        self.assertIn('AGENT_REACH_VERSION = "1.6.3"', source)
 
 
 if __name__ == "__main__":

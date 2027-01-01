@@ -56,6 +56,36 @@ def test_fetch_is_not_search_and_candidate_binding(main):
     out=call(tid,'investigate',plan={'objective':'verify','sources':[{'candidate_id':cid,'url':'https://example.org/archive','title':'Archive','channel':'web'},{'url':'https://example.com/index','title':'Index','channel':'primary'}]})
     assert out['ok']; state=wb.monitor_state(tid); assert state['searches'][0]['candidates'][0]['source_ids']==['S001']; assert any(e['kind']=='fetch' for e in state['events'])
 
+def test_awr_import_projects_only_leads_then_fetches_originals(main):
+    tid, patch = main
+    patch.setattr(wb.discovery, '_attempt', lambda *a: pytest.fail('must not search'))
+    row = {'url': 'https://example.org/archive', 'title': 'Archive', 'text': 'self-reported', 'evidence': True}
+    plan = {'query': 'archive', 'awr': {'schema': 'awr-find-v1', 'items': [row, row]}}
+    result = call(tid, 'search', plan=plan)
+    assert result['ok'] and result['evidence'] is False
+    record = result['discovery']
+    assert record['origin'] == 'external_unverified' and len(record['candidates']) == 1
+    assert 'self-reported' not in json.dumps(record) and not wb.monitor_state(tid)['sources']
+    assert not call(tid, 'search', plan={**plan, 'providers':['google']})['ok']
+    patch.setattr(wb.rounds, '_parallel', lambda rows: [({**r, 'retrieved_at':'now', 'text_sha256':wb.rounds.digest(b'abc'),
+        'sha256':wb.rounds.digest(b'abc'), 'bytes':3}, b'abc', 'abc') for r in rows])
+    sources = [{'candidate_id':record['candidates'][0]['id'], 'url':row['url'], 'title':'Archive', 'channel':'web'},
+               {'url':'https://example.com/index', 'title':'Index', 'channel':'primary'}]
+    assert call(tid, 'investigate', plan={'objective':'verify', 'sources':sources})['ok']
+    assert wb.monitor_state(tid)['searches'][0]['candidates'][0]['source_ids'] == ['S001']
+
+
+@pytest.mark.parametrize('bad', [dict(action='read'), dict(status='blocked'), dict(stop_reason='LOGIN_REQUIRED'),
+    dict(boundary=True), dict(platform='github'), dict(items=[{'url':'https://localhost/a','title':'t'}]),
+    dict(items=[{'url':'https://example.org/t','title':'t'}]*41)])
+def test_reject_wrong_or_stopped_list(main, bad):
+    tid,_ = main
+    receipt = dict(schema='research-v2ex-v1',platform='v2ex',action='hot',access_mode='anonymous',status='ok',
+                   items=[dict(url='https://www.v2ex.com/t/1234',title='T')])
+    assert not call(tid,'search', plan={'query':'Q','awr':{**receipt,**bad}})['ok']
+    assert not wb.monitor_state(tid)['searches']
+
+
 def test_dashboard_can_be_disabled_and_state_is_projected(main):
     tid,_=main
     assert wb.monitor_state(tid)['task_id']==tid

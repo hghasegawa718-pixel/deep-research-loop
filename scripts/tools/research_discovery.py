@@ -110,6 +110,48 @@ def _attempt(name, query, language, limit, emit):
     return row
 
 
+def _awr_leads(receipt, stops):
+    """Project a supplied find/list receipt to leads. Never import text, evidence or paths."""
+    require(isinstance(receipt, dict) and isinstance(receipt.get('schema'), str), 'AWR_RECEIPT_INVALID')
+    schema = receipt['schema']
+    allowed = {'research-v2ex-v1': ('hot','node','member-topics'), 'research-github-v1': ('search',),
+               'research-bilibili-video-v1': ('hot','search'),
+               'research-x-union-v1': ('search',), 'research-instagram-union-v1': ('search',),
+               'research-xiaohongshu-union-v1': ('search',), 'research-youtube-video-v1': ('search',),
+               'research-reddit-public-v1': ('subreddit','search'), 'research-web-public-v1': ('search',),
+               'research-xueqiu-v1': ('search',)}
+    if schema != 'awr-find-v1':
+        scope = schema.removeprefix('research-').split('-')[0]
+        if schema in ('research-linkedin-public-v1','research-boss-public-v1','research-facebook-public-v1'):
+            require(receipt.get('content_scope') in ('index_only','site_listing','mixed_listing') and receipt.get('action') == 'search', 'AWR_RECEIPT_INVALID')
+        else:
+            require(schema in allowed and receipt.get('action', receipt.get('mode')) in allowed[schema], 'AWR_RECEIPT_INVALID')
+        require(receipt.get('platform', 'web') == scope and receipt.get('access_mode') == 'anonymous'
+                and receipt.get('status') == 'ok', 'AWR_RECEIPT_INVALID')
+    require(not receipt.get('boundary') and receipt.get('stop_reason') in (None,'OK')
+                and receipt.get('http_status') not in (401,403,429), 'SOURCE_ACCESS_STOP')
+    items = receipt.get('items')
+    require(isinstance(items, list) and 1 <= len(items) <= 40 and receipt.get('status') in (None, 'ok')
+            and receipt.get('ok') is not False, 'AWR_RESULTS_INVALID')
+    leads = {}
+    blocked = set()
+    if schema == 'awr-find-v1':
+        summaries = receipt.get('platforms_summary', [])
+        require(isinstance(summaries, list), 'AWR_RESULTS_INVALID')
+        for summary in summaries:
+            require(isinstance(summary, dict), 'AWR_RESULTS_INVALID')
+            if summary.get('boundary') or summary.get('status') in ('partial','blocked','error'):
+                blocked.add(str(summary.get('platform')))
+    for row in items:
+        require(isinstance(row, dict) and isinstance(row.get('url'), str), 'AWR_RESULT_INVALID')
+        require(not row.get('boundary') and str(row.get('source')) not in blocked, 'SOURCE_ACCESS_STOP')
+        url = public.validate_url(row.get('url'))
+        require(url not in stops, 'SOURCE_ACCESS_STOP')
+        title = rounds.text(row.get('title'), 'TITLE_INVALID', maximum=250)
+        leads.setdefault(url, {'url': url, 'title': title})
+    return {'tool': 'awr:' + receipt['schema'], 'results': list(leads.values())}
+
+
 def _external(data):
     require(isinstance(data, dict) and set(data) == {'tool', 'results'}, 'EXTERNAL_SEARCH_INVALID')
     name = rounds.text(data['tool'], 'TOOL_INVALID', maximum=80)
@@ -153,6 +195,10 @@ def execute(task, flow, plan, emit):
         rounds.save(flow)
         emit('search.exclude', '、'.join(reasons))
         return {'ok': True, 'excluded': reasons, 'search_summary': summary(flow)}
+    if 'awr' in plan:
+        require(set(plan) <= {'query', 'language', 'awr'}, 'SEARCH_FIELDS_INVALID')
+        plan = dict(plan)
+        plan['external'] = _awr_leads(plan.pop('awr'), set(rounds.stop_urls(flow)))
     external = 'external' in plan
     allowed = {'query', 'language'} | ({'external'} if external else {'providers','limit'})
     require(set(plan) <= allowed, 'SEARCH_FIELDS_INVALID')

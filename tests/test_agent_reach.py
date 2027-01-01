@@ -200,7 +200,7 @@ class AgentReachTests(unittest.TestCase):
         report = setup.verify_assets()
         self.assertEqual(report["status"], "ok", report["errors"])
         names = {path.name for path in setup.WHEEL_ROOT.glob("*.whl")}
-        self.assertTrue(any(name.startswith("agent_reach-1.6.1-") for name in names))
+        self.assertTrue(any(name.startswith(f"agent_reach-{setup.AGENT_REACH_VERSION}-") for name in names))
         self.assertTrue(any(name.startswith("aiotieba-4.8.4-") for name in names))
         self.assertTrue(setup.BROWSER_BUNDLE.is_file())
         self.assertTrue(setup.NODE_ARCHIVE.is_file())
