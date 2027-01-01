@@ -59,7 +59,7 @@ git clone https://github.com/hghasegawa718-pixel/deep-research-loop.git ~/.gemin
 
 ### 2. Python 环境初始化（可选，核心枢纽支持标准库直跑）
 
-核心编排枢纽 `python scripts/drl.py ...` 仅依赖 Python 3.10+ 标准库即可直接运行。如需一键创建包含全部社媒/解析可选包的虚拟环境：
+核心编排枢纽 `python scripts/drl.py ...` 仅依赖 Python 3.10+ 标准库即可直接运行。下面的启动脚本默认仅离线审计，不创建虚拟环境。需要安装可选依赖时，PowerShell 加 `-CoreOnly` 或 `-Full`，Bash 加 `--core-only` 或 `--full`。
 
 ```powershell
 # Windows PowerShell
@@ -71,20 +71,11 @@ powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1
 bash ./bootstrap.sh
 ```
 
-### 3. 拉取离线二进制运行时包（GitHub Releases，按需）
+### 3. 按需选择运行时
 
-为规避 GitHub 单文件 100 MB 限制并保持 Git 仓库轻量（~13 MB），大体积预编译运行时资产（CloakBrowser 指纹浏览器、FFmpeg、Node.js、Whisper 离线语音模型、Tesseract OCR、`x-cli`/`fb-cli`/`tt-cli`、离线 wheels、`scrapling-runtime` 与 `kuaishou-amagi-runtime/node_modules`）打包在 **GitHub Releases (`v3.1.0`)** 的 `deep-research-loop-runtime-win-x64-v3.1.0.zip` 中。`assets/runtime-tools/yt-dlp.exe` 及其许可证和校验清单已直接随仓保存，无需等待运行时包；各技能各自携带一份，不互借：
+先用 `python -B setup_runtime.py --check` 做本地诊断，或运行 `python -B awr.py doctor` 检查可选工具版本。Python 3.10+ 的核心入口不需要 Windows 离线整包。Windows x64 保留经校验的 yt-dlp；macOS、Linux、Termux 可使用本机命令、Python 模块或已校验的通用 Python zipapp。只有缺少视频工具且要使用时，才运行 `python -B setup_runtime.py --install-yt-dlp`。其他平台不会解压 Windows 整包。
 
-```bash
-# 检查本地运行时文件就绪状态
-python setup_runtime.py --check
-
-# 从 GitHub Releases 自动下载、SHA-256 校验并解压到仓库对应路径
-python setup_runtime.py   # 默认直连 hghasegawa718-pixel/deep-research-loop Releases（也可传 --repo 覆盖）
-
-# 或从已下载的本地 zip 离线校验解压
-python setup_runtime.py --from-file ./deep-research-loop-runtime-win-x64-v3.1.0.zip
-```
+iOS/iPadOS 和非 Termux 的 Android 不支持本地执行这套 CLI。请在受信任主机上运行，再手动移交非敏感结果。详见[支持范围、资产体积与离线安装](docs/runtime-platforms.md)。
 
 ---
 
