@@ -46,7 +46,7 @@
       "sha256": "949e390cb0fe1e950882010887ebcb42ad4a135757b3f90c7007e6b566990b25"
     }
   ],
-  "file_count": 4595,
+  "file_count": 4568,
   "uncompressed_bytes": 1594417096,
   "files": [
     {
@@ -713,11 +713,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/@ikenxuan/amagi/package.json",
       "bytes": 3208,
       "sha256": "d640ed8ddda7b93452dd9d0971d0c684ed0041e6f1337177260debc2bac4f433"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/accepts/HISTORY.md",
-      "bytes": 5218,
-      "sha256": "ff3a692579dd5a32be32aea9d86d4f027ed57e0f5bae39674b9cb01cbbd3dd7f"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/accepts/LICENSE",
@@ -1415,11 +1410,6 @@
       "sha256": "9410a56eb52cfe53ec48f013c872d4d336bb1cad66ea166bf3d97d2807bf542a"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/bytes/History.md",
-      "bytes": 1775,
-      "sha256": "b335e48648e33bd56c3bcadbdad4c5a8b419099e7369d3dc845c106ddb49fc1c"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/bytes/LICENSE",
       "bytes": 1153,
       "sha256": "e3b44af066615de2ea48d18d852d0762f18c0b2efcea714fa48a6f729d405b85"
@@ -1635,11 +1625,6 @@
       "sha256": "20ca1508f7b48509f2e5079ef94a84d56bc5d147d31f0310bf515a8c52ecf5f7"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/content-type/HISTORY.md",
-      "bytes": 523,
-      "sha256": "a8b6514926048a9bfad6c058a3f374797d1a752b47d00b03b34ff61d093a3b5d"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/content-type/LICENSE",
       "bytes": 1089,
       "sha256": "257aed98914108e91a337912727b6a802eef218248507f74b76faffaff517a38"
@@ -1658,11 +1643,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/content-type/package.json",
       "bytes": 1075,
       "sha256": "bd78a5427ffca1966621301edc6cac2146c8c1e137f122161ba90dca7ec89f77"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/cookie-signature/History.md",
-      "bytes": 1481,
-      "sha256": "dd43855550e6d855334a3c33be197b904973071f847eb3b2db26905bbedb7e7f"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/cookie-signature/LICENSE",
@@ -1773,11 +1753,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/delayed-stream/package.json",
       "bytes": 684,
       "sha256": "4f5bd886efbd8feda6ac04db6ac1aa8b2e8dfc159503b0652667e1bc88efd4cb"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/depd/History.md",
-      "bytes": 2256,
-      "sha256": "b6e94899b155a3f707694b8ced212e1b01f43d0953d89e1c5b718b3e5fb896fa"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/depd/LICENSE",
@@ -2215,11 +2190,6 @@
       "sha256": "bd320a3e9d23249f5f7d3ce72f2fa426e28a6b2704bd2b281d0c92806a1f5223"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/etag/HISTORY.md",
-      "bytes": 1732,
-      "sha256": "a6311c59a3ea30af617c8526eb2aa086b835260bf05490c81fa8e696e24ce7cd"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/etag/LICENSE",
       "bytes": 1094,
       "sha256": "a7996721249a136fbcfc1c201bcb5f414f38a701d4a24f28abe65e16cfcce813"
@@ -2288,11 +2258,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/express/package.json",
       "bytes": 2731,
       "sha256": "2980b885bad92f757a2d44674e905cf875867d5685111d8ab8f285635b11367d"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/finalhandler/HISTORY.md",
-      "bytes": 5469,
-      "sha256": "b507c0dc37b8075f28a9dfc94c5a132054203a29137ecb6d3c289ed7c8fb06cd"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/finalhandler/LICENSE",
@@ -2385,11 +2350,6 @@
       "sha256": "3c566ebe2e52a364120a665a6e7c7130a7c47503d61b36c74798b54d9414467f"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/form-data/node_modules/mime-db/HISTORY.md",
-      "bytes": 12581,
-      "sha256": "1e820a4ab3b25cc858eed9d2629ddb39bfd48bab307bedec769308c258199aa6"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/form-data/node_modules/mime-db/LICENSE",
       "bytes": 1172,
       "sha256": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b"
@@ -2413,11 +2373,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/form-data/node_modules/mime-db/package.json",
       "bytes": 1624,
       "sha256": "d03e37b915a050af548d543f4e45ff5de06ec767c19e745f18c431d9dc26b5bf"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/form-data/node_modules/mime-types/HISTORY.md",
-      "bytes": 8812,
-      "sha256": "277b1cfc3e8fdb57e8b3fc9ebdef37d108ac13572b60091cccaf0e863167adc0"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/form-data/node_modules/mime-types/LICENSE",
@@ -2445,11 +2400,6 @@
       "sha256": "d5222c863d975ddefb3ec2c012d3c3ab92f51ef8f3f5c3080dee02c79d217665"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/forwarded/HISTORY.md",
-      "bytes": 400,
-      "sha256": "16a998adf118889eee706826b2d3bc50b0d6ef228d81eb94a64b47b72d95a398"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/forwarded/LICENSE",
       "bytes": 1094,
       "sha256": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400"
@@ -2468,11 +2418,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/forwarded/package.json",
       "bytes": 1150,
       "sha256": "550a78f64b6a76bc353d6a10152af5750613d0d910f8478943176c1a6196158a"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/fresh/HISTORY.md",
-      "bytes": 1844,
-      "sha256": "60286ff6a18d9c2d702e0cc57b3665658111b96c900a59c0bc366f7c5b951386"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/fresh/LICENSE",
@@ -2903,11 +2848,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/hasown/tsconfig.json",
       "bytes": 73,
       "sha256": "29ef530207266f2859676c048073e7f746db37a0a20e2a75bc2ef2b3893fbf40"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/http-errors/HISTORY.md",
-      "bytes": 4094,
-      "sha256": "a3a79172043c3fde7641489904b5ad87dad8e11ce389791edbf1e888e6dc2698"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/http-errors/LICENSE",
@@ -3440,11 +3380,6 @@
       "sha256": "0e570d88a16e1e96c7b5ff8f4b44e50a6e7f49e5fc5e1affab9a3a8946964f80"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/media-typer/HISTORY.md",
-      "bytes": 1155,
-      "sha256": "a20e32d1d7230c33a508b60ea57278b271c045d6c34c7a9dc34c02b75901cb6d"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/media-typer/LICENSE",
       "bytes": 1094,
       "sha256": "bd47ce7b88c7759630d1e2b9fcfa170a0f1fde522be09e13fb1581a79d090400"
@@ -3490,11 +3425,6 @@
       "sha256": "d9c4917499701480df5eaac3e8565a42b794be919009723133a2f0300cfede73"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/mime-db/HISTORY.md",
-      "bytes": 13886,
-      "sha256": "b4d657cb041ea848d7535d9c32c19d93d9067f6485681f0f66fc591c0dce00b6"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/mime-db/LICENSE",
       "bytes": 1172,
       "sha256": "cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b"
@@ -3518,11 +3448,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/mime-db/package.json",
       "bytes": 1530,
       "sha256": "33bdbb99915697ac01df12490b9d479a55529123842e67975e6d76d0010aa142"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/mime-types/HISTORY.md",
-      "bytes": 9923,
-      "sha256": "96da27b754c970d7190b250c4fadaf2e976bd236efeaa01b282fa90cd2513dc1"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/mime-types/LICENSE",
@@ -3728,11 +3653,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/once/package.json",
       "bytes": 574,
       "sha256": "33840d74c14c94bfb75c76374765b635531b1eacb88d7f1f2f380c94d0ea1328"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/parseurl/HISTORY.md",
-      "bytes": 1043,
-      "sha256": "aa6e5cd75ddde03b54623af11e6aeb6f92ccf6a1c69805b20890228182030189"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/parseurl/LICENSE",
@@ -4325,11 +4245,6 @@
       "sha256": "fcf8534027d5c11a3be5448f45727323d132f002c565d769989e47df775b7c18"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/proxy-addr/HISTORY.md",
-      "bytes": 2480,
-      "sha256": "334e0c327b7eb9ead1e05ab99770e1466ab3b21945537af36be7b2aa90fd8c4e"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/proxy-addr/LICENSE",
       "bytes": 1094,
       "sha256": "a7996721249a136fbcfc1c201bcb5f414f38a701d4a24f28abe65e16cfcce813"
@@ -4460,11 +4375,6 @@
       "sha256": "245aec86fbd5f014d0c6b8b3a27a3994ac600ea73bfd2265db9ed00df56211f9"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/range-parser/HISTORY.md",
-      "bytes": 917,
-      "sha256": "aa0d8d70a8c3cdd30685235914ca2422a4e9fd2fa901b166811fa130d05d3f06"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/range-parser/LICENSE",
       "bytes": 1178,
       "sha256": "f655e6291356ec0de7a8f0e69f294961a2cea86678ec94588be1e6a492e278ab"
@@ -4508,11 +4418,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/raw-body/package.json",
       "bytes": 1275,
       "sha256": "3072f77ab429d8b89e78c85e0cdefb6e3ef554a9fb19443d006a892a74361e78"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/router/HISTORY.md",
-      "bytes": 6671,
-      "sha256": "85af5ae2984bbcf58a87b3400bb077d383f1e10f479dcbfe49f554c410bb95f7"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/router/LICENSE",
@@ -4900,11 +4805,6 @@
       "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/statuses/HISTORY.md",
-      "bytes": 1628,
-      "sha256": "17ed5dffdb701302299988d379d0583b2948e2bd61f8a34e676671d03551b41e"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/statuses/LICENSE",
       "bytes": 1172,
       "sha256": "512cfa4d5e7a7569c7ae4dd95241cb6ae2aaf648ef9ebd080c01bd24868d26e9"
@@ -4930,11 +4830,6 @@
       "sha256": "dc2508da5568ba768d94b73126cd20a5df934bc0c651ad681022236484ca156c"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/toidentifier/HISTORY.md",
-      "bytes": 128,
-      "sha256": "4839c59f4e7364d7db5746d3f63fb54c0e81aa8b2c7dbd20009438d1d0864cf0"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/toidentifier/LICENSE",
       "bytes": 1108,
       "sha256": "a832d679750e49ab433626ab196350b89964b60eb0d3edd3341887c7d5f4c128"
@@ -4953,11 +4848,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/toidentifier/package.json",
       "bytes": 1142,
       "sha256": "f34c59f784d43da6e633390d85d14ca60539b4676159444f313c62fcfc3b68dc"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/type-is/HISTORY.md",
-      "bytes": 6864,
-      "sha256": "636d5f773c09bc1998c70c9ec4d3da164ad0900e838d890bec8c456cce3418ce"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/type-is/LICENSE",
@@ -5010,11 +4900,6 @@
       "sha256": "87b5f716ec743cdf6d610487698c8558a608b6e0adac522e1a4315b94b081694"
     },
     {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/unpipe/HISTORY.md",
-      "bytes": 59,
-      "sha256": "6f6dc64d92c2450fd3a2fe41ca1dd3ebeb9c2321ac3c308728f5de69fe6c6fec"
-    },
-    {
       "path": "assets/kuaishou-amagi-runtime/node_modules/unpipe/LICENSE",
       "bytes": 1114,
       "sha256": "1a526fbe8d8577f5a4b1c2821842b55b7c0e18862531c62ae4ce69c9b19b74b6"
@@ -5033,11 +4918,6 @@
       "path": "assets/kuaishou-amagi-runtime/node_modules/unpipe/package.json",
       "bytes": 770,
       "sha256": "28b717f978d2a4fc72cd08236931443b63fe6586102df3d1967e2b21ea8c5e11"
-    },
-    {
-      "path": "assets/kuaishou-amagi-runtime/node_modules/vary/HISTORY.md",
-      "bytes": 792,
-      "sha256": "273b0ea4abb4c7357db4eed63e84f7a283847ed0165d041b25be37071284d7e5"
     },
     {
       "path": "assets/kuaishou-amagi-runtime/node_modules/vary/LICENSE",
@@ -9280,11 +9160,6 @@
       "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
     },
     {
-      "path": "assets/public-archives/ctrip-comments-126481-source.json",
-      "bytes": 16448261,
-      "sha256": "c2706af171f767f1ed56d11618bd84e8e4ce8a817618dae6398894091b31d982"
-    },
-    {
       "path": "assets/runtime-tools/asr/ggml-base.bin",
       "bytes": 147951465,
       "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
@@ -9508,11 +9383,6 @@
       "path": "assets/runtime-tools/ocr/tesseract/libLerc.dll",
       "bytes": 804265,
       "sha256": "6887fb5aeabf382a835a4cb693025e8d48d9c90e82ca4eae5d2d8ffb70c6ca9a"
-    },
-    {
-      "path": "assets/runtime-tools/ocr/tesseract/libarchive-13.dll",
-      "bytes": 972210,
-      "sha256": "ddabddfdc98e1e1342ce4a7069fb4004de6c870d7bc9f4e95ef243dd18468e97"
     },
     {
       "path": "assets/runtime-tools/ocr/tesseract/libb2-1.dll",
@@ -15168,11 +15038,6 @@
       "path": "vendor/scrapling-runtime/mcp/client/_memory.py",
       "bytes": 4938,
       "sha256": "9d89e04f2f9a0e1f7b02f4e484c0c9a21015564f1276f6a4238272f90865bd43"
-    },
-    {
-      "path": "vendor/scrapling-runtime/mcp/client/_probe.py",
-      "bytes": 5392,
-      "sha256": "dc5f25886fcff0ab3e59a4302d58378974ae629f0beed77a3bdad25351622192"
     },
     {
       "path": "vendor/scrapling-runtime/mcp/client/_transport.py",

@@ -43,7 +43,7 @@ python3 setup_runtime.py --check
 | Scrapling 运行时 | 272.3 | 否 | 历史整包清单中的可选网页解析环境，不是所有检索任务的前提。 |
 | 携程公开评论归档 | 15.7 | 是 | [携程适配器](../scripts/adapters/ctrip/research_ctrip_comments.py)默认尝试合并匹配的历史记录，不是通用缓存。 |
 
-**重复不等于已删除。** 两技能各自保留本仓媒体运行时，不依赖对方。当前精读不默认使用 tiny（74.1 MiB）；原始 Whisper ZIP（8.7 MiB）与解压目录并存。两者仍列在整包清单中，离线测试还检查 tiny。旧目录 `tiktok-cli-0.2.1` 中另有与主路径同内容的 `tt.exe`（15.2 MiB），仍是候选路径。`assets/live-receipts-*` 是历史回执，不在 Git 或整包中，普通使用无需下载；复核前先确认归档需求。
+**重复不等于已删除。** 两技能各自保留本仓媒体运行时，不依赖对方。当前精读不默认使用 tiny（74.1 MiB）；原始 Whisper ZIP（8.7 MiB）与解压目录并存。两者仍列在整包清单中，离线测试还检查 tiny。旧目录 `tiktok-cli-0.2.1` 中另有与主路径同内容的 `tt.exe`（15.2 MiB），仍是候选路径。历史 live-receipts、probe、boundary 回执归档、相关旧测试与历史归档文档已删除，不随包分发。
 
 ## 仅限 Windows x64：历史 v3.1.0 整包
 

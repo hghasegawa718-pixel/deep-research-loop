@@ -6,9 +6,9 @@
 |---|---|:---:|:---:|
 | `SKILL.md` / `plugin.json` / `references/` / `scripts/` / `tests/` / `agents/` | 运行时与文档 | ✅ | ✅ |
 | `vendor/`（scrapling-runtime / curl_cffi 等，精简档剔除 jedi/IPython/demo 等残留，许可证随附） | 运行时 | ✅ | ✅ |
-| `assets/runtime-tools/`、`assets/public-archives/`、`assets/browser-bridge/`、`assets/tiktok-cli/` 等 | 运行时资产 | ✅ | ✅ |
+| `assets/runtime-tools/`、`assets/browser-bridge/`、`assets/tiktok-cli/` 等 | 运行时资产 | ✅ | ✅ |
 | `assets/agent-reach/browser/cloakbrowser-*.zip`（约 536 MB） | 可重装运行时 | ✅ | ✅ |
-| `assets/live-receipts-*`（约 1478 MB）及已验证零代码引用的历史 boundary/probe 归档、重复的 `assets/tiktok-cli-0.2.1/` | 历史证据/冗余 | ✅ | ❌ |
+| 历史 live-receipts、probe、boundary 回执及旧归档文档 | 已删除 | ❌ | ❌ |
 | `assets/cache/` / `.git*` / `.pytest_cache/` / `__pycache__/` / `*.pyc` / `*.bak*` | 本地缓存与开发残留 | ❌ | ❌ |
 
 DRL 精简档不含 `.venv`（DRL 本身没有随包 venv；它复用 AWR 的环境或系统 Python）。
