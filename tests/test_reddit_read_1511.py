@@ -42,7 +42,7 @@ class RedditReadFallbackTests(unittest.TestCase):
                 dest.write_text(json.dumps(data))
             with mock.patch.object(rr, 'invoke', return_value={'returncode':2}) as invoke:
                 code = rr.run(mock.Mock(url='https://www.reddit.com/r/x/comments/1khbx7l/',output_dir=td,timeout=90))
-            self.assertEqual(invoke.call_count, 1)
+            self.assertEqual(invoke.call_count, 3)
             self.assertEqual(code, 2)
             self.assertIsNone(json.loads((base/'reddit-read-result.json').read_bytes())['selected'])
 
