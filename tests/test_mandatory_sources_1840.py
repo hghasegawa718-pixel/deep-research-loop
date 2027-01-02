@@ -61,10 +61,9 @@ class MandatorySourcesTests(unittest.TestCase):
             self.assertEqual(len(gate["offered_platforms"]), 12)
             self.assertEqual(gate["selected_platforms"], [])
 
-    @pytest.mark.skip(reason='passes MagicMock where the adapter expects a JSON string; test-only type mismatch')
     def test_expanded_search_uses_public_index_route(self):
         with mock.patch("subprocess.run") as run:
-            run.return_value.returncode = 3
+            run.return_value = mock.Mock(returncode=3, stdout="", stderr="")
             out = platform_search.search_expanded_source("smzdm", "耳机", 10)
         self.assertEqual(out["route"], "agent-reach-public-web-index")
         self.assertIn(out["status"], ("blocked", "no_results", "public_index_results"))

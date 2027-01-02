@@ -3,6 +3,7 @@ import pytest
 import json
 import sys
 import tempfile
+import argparse
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,23 +14,21 @@ import research_weibo_comments as wc  # noqa: E402
 
 
 class WeiboAjaxTests(unittest.TestCase):
-    @pytest.mark.skip(reason='Mock opener lacks iterable handlers; legacy Mock-driven test')
     def test_visitor_bootstrap_parses_jsonp_and_detects_refusal(self):
         good = [b"gen_callback({\"retcode\":20000000,\"data\":{\"tid\":\"abc\"}})",
                 b"cross_domain({\"retcode\":20000000})"]
         with mock.patch.object(wc, "ajax_fetch", side_effect=[
                 {"http_status": 200, "raw": good[0], "error": None},
                 {"http_status": 200, "raw": good[1], "error": None}]):
-            ok, error = wc.ajax_visitor_bootstrap(mock.Mock(), 20)
+            ok, error = wc.ajax_visitor_bootstrap(wc.build_opener(), 20)
         self.assertTrue(ok)
         self.assertIsNone(error)
         with mock.patch.object(wc, "ajax_fetch", return_value={
                 "http_status": 200, "raw": b"gen_callback({\"retcode\":1})", "error": None}):
-            ok, error = wc.ajax_visitor_bootstrap(mock.Mock(), 20)
+            ok, error = wc.ajax_visitor_bootstrap(wc.build_opener(), 20)
         self.assertFalse(ok)
         self.assertEqual(error, "genvisitor_refused")
 
-    @pytest.mark.skip(reason='Mock args carry MagicMock numeric attributes; legacy Mock-driven test')
     def test_ajax_pages_are_merged_and_deduplicated(self):
         root = {"id": 1, "text_raw": "root", "user": {"screen_name": "u"},
                 "created_at": "Sat Oct 10 11:34:15 +0800 2026",
@@ -46,7 +45,7 @@ class WeiboAjaxTests(unittest.TestCase):
                                      "data": [extra], "max_id": 0}).encode(),
                   "error": None}
         with tempfile.TemporaryDirectory() as td:
-            args = mock.Mock(post=wc.parse_post("5352434046339577"), output_dir=td,
+            args = argparse.Namespace(post=wc.parse_post("5352434046339577"), output_dir=td,
                              pages=1, limit=20, legacy_pages=0, ajax_pages=2, flow="0",
                              include_replies=False, reply_limit=5, max_child_roots=5,
                              timeout=20, visitor="off", reuse_existing=False)
@@ -64,7 +63,6 @@ class WeiboAjaxTests(unittest.TestCase):
             self.assertFalse(result["cookie_values_persisted"])
 
 
-    @pytest.mark.skip(reason='Mock args carry MagicMock numeric attributes; legacy Mock-driven test')
     def test_ajax_max_id_type_one_is_sent_and_recorded(self):
         row = {"id": 3, "text_raw": "type1", "user": {"screen_name": "w"},
                "created_at": "Sat Oct 10 11:36:15 +0800 2026",
@@ -78,7 +76,7 @@ class WeiboAjaxTests(unittest.TestCase):
                                      "max_id": 0, "max_id_type": 1}).encode(),
                   "error": None}
         with tempfile.TemporaryDirectory() as td:
-            args = mock.Mock(post=wc.parse_post("5352434046339577"), output_dir=td,
+            args = argparse.Namespace(post=wc.parse_post("5352434046339577"), output_dir=td,
                              pages=1, limit=20, legacy_pages=0, ajax_pages=2, flow="0",
                              ajax_max_id_type=1, include_replies=False, reply_limit=5,
                              max_child_roots=5, timeout=20, visitor="off",

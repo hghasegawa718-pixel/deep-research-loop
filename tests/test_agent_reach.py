@@ -201,17 +201,16 @@ class AgentReachTests(unittest.TestCase):
         self.assertTrue(community.valid_agent_reach(web))
 
     def test_bundled_assets_include_agent_reach_and_facebook(self):
-        if not setup.BROWSER_BUNDLE.is_file():
-            self.skipTest("bundled agent-reach runtime archives are not shipped in this checkout")
         report = setup.verify_assets()
         self.assertEqual(report["status"], "ok", report["errors"])
         names = {path.name for path in setup.WHEEL_ROOT.glob("*.whl")}
         self.assertTrue(any(name.startswith(f"agent_reach-{setup.AGENT_REACH_VERSION}-") for name in names))
         self.assertTrue(any(name.startswith("aiotieba-4.8.4-") for name in names))
-        self.assertTrue(setup.BROWSER_BUNDLE.is_file())
-        self.assertTrue(setup.NODE_ARCHIVE.is_file())
-        self.assertTrue(setup.PLAYWRIGHT_ARCHIVE.is_file())
-        self.assertTrue(setup.FFMPEG_ARCHIVE.is_file())
+        if setup.host_supports_bundled_tools():
+            self.assertTrue(setup.BROWSER_BUNDLE.is_file())
+            self.assertTrue(setup.NODE_ARCHIVE.is_file())
+            self.assertTrue(setup.PLAYWRIGHT_ARCHIVE.is_file())
+            self.assertTrue(setup.FFMPEG_ARCHIVE.is_file())
         catalog = json.loads(
             (setup.SKILL_ROOT / "assets/social-routes.json").read_text(encoding="utf-8")
         )

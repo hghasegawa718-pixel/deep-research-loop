@@ -65,10 +65,9 @@ class PlatformSearchTests(unittest.TestCase):
         self.assertTrue(out["desktop_search_requires_login"])
         self.assertEqual(out["items"][0]["author"], "u")
 
-    @pytest.mark.skip(reason='passes MagicMock where the adapter expects a JSON string; test-only type mismatch')
     def test_base_platforms_use_public_index_instead_of_empty_delegate(self):
         captured = {}
-        def fake(platform, query, timeout):
+        def fake(platform, query, timeout, proxy=None):
             captured["args"] = (platform, query, timeout)
             return {"status": "public_index_results", "items": [], "route": "agent-reach-public-web-index"}
         with mock.patch.object(ps, "search_expanded_source", side_effect=fake):
