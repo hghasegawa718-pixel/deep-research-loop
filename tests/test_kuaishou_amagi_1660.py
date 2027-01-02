@@ -57,7 +57,14 @@ def test_url_and_bounded_union(tmp_path, monkeypatch):
         ])
         return Proc()
 
-    monkeypatch.setattr(module.shutil, "which", lambda name: "node")
+    node = tmp_path / "node"
+    header = bytearray(256)
+    header[:6] = b"\x7fELF\x02\x01"
+    header[16:20] = b"\x03\x00\xb7\x00"
+    node.write_bytes(bytes(header) + b"/lib/ld-linux-aarch64.so.1\0")
+    node.chmod(0o755)
+    monkeypatch.setattr(module.shutil, "which",
+                        lambda name: str(node) if name == "node" else None)
     monkeypatch.setattr(module.subprocess, "run", fake_run)
     out = tmp_path / "out"
     rc = module.run(type("Args", (), {

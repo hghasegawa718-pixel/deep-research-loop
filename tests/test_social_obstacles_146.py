@@ -1,5 +1,6 @@
 """Offline checks for 1.4.6 REA proxy helper and Instagram comment mode."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -22,6 +23,9 @@ class ReaProxyTests(unittest.TestCase):
                 reaproxy.validate_proxy(bad)
 
     def test_rea_call_contract(self):
+        if not (os.getenv("AWR_EDGE") or os.getenv("AWR_CHROME") or any(
+                __import__("shutil").which(x) for x in ("microsoft-edge", "msedge", "edge"))):
+            self.skipTest("Edge executable not available; REA proxy capture contract needs a desktop browser")
         # The printed connect contract must use connect mode, service_workers allow,
         # and carry no cookies or tokens.
         with tempfile.TemporaryDirectory() as td:

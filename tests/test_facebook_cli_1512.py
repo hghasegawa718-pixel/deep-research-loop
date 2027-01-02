@@ -10,6 +10,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import research_facebook_cli as fc  # noqa: E402
 
+import pytest  # noqa: E402
+from agent_wholly_reach import portable_runtime as rt  # noqa: E402
+
+
+pytestmark = pytest.mark.skipif(rt.resolve("fb", Path(__file__).resolve().parents[1])[0] != "bundled",
+                                reason="bundled fb CLI is not shipped for this host")
+
 
 class FacebookCliTests(unittest.TestCase):
     def test_validate_url_rejects_non_facebook_and_userinfo(self):

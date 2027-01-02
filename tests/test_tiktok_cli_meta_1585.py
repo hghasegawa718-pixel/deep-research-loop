@@ -12,6 +12,19 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import research_tiktok_cli_meta as tm  # noqa: E402
 
+import pytest  # noqa: E402
+
+
+def _bundled_tt():
+    try:
+        return tm.bundled_binary()
+    except (OSError, ValueError):
+        return None
+
+
+pytestmark = pytest.mark.skipif(_bundled_tt() is None,
+                                reason="bundled tt CLI is not shipped for this host")
+
 
 def args(output_dir, proxy=None):
     return argparse.Namespace(

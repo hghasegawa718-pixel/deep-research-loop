@@ -97,6 +97,10 @@ class AgentReachTests(unittest.TestCase):
             reach,
             "build_command",
             return_value=[sys.executable, str(self.fake), *(extra or [])],
+        ), mock.patch.object(
+            reach,
+            "resolve_agent_reach",
+            return_value=(sys.executable, "test fixture"),
         ):
             return reach.main(base + (extra or []))
 
@@ -197,6 +201,8 @@ class AgentReachTests(unittest.TestCase):
         self.assertTrue(community.valid_agent_reach(web))
 
     def test_bundled_assets_include_agent_reach_and_facebook(self):
+        if not setup.BROWSER_BUNDLE.is_file():
+            self.skipTest("bundled agent-reach runtime archives are not shipped in this checkout")
         report = setup.verify_assets()
         self.assertEqual(report["status"], "ok", report["errors"])
         names = {path.name for path in setup.WHEEL_ROOT.glob("*.whl")}

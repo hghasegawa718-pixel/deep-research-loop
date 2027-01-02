@@ -53,7 +53,8 @@ def isolated_skill(tmp_path):
         dest = directory / f
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / f, dest)
-    for rel in ('scripts/tools', 'scripts/engine', 'scripts/hosts', 'scripts/adapters/runtime'):
+    for rel in ('scripts/tools', 'scripts/engine', 'scripts/hosts', 'scripts/adapters/runtime',
+                'agent_wholly_reach'):
         shutil.copytree(ROOT / rel, directory / rel, ignore=shutil.ignore_patterns('__pycache__', '*.bak', '*.pyc'))
     public = directory / 'scripts/tools/research_public_sources.py'
     with public.open('a', encoding='utf-8') as f:
