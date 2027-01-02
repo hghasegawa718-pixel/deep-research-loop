@@ -987,6 +987,63 @@ def _try_platform_adapters(url: str, out_dir: str, timeout: int) -> dict:
             "answered": answered}
 
 
+def _run_fallback_chain(platform: str, url: str, out_dir: str, timeout: int) -> dict:
+    """Execute the platform fallback chain's adapter rungs, not just list them."""
+    from . import bypass_kernel as _bk
+    tried: list[dict] = []
+    items: list[dict] = []
+    documents: list[dict] = []
+    scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
+    deadline = time.monotonic() + max(20, timeout)
+    for row in _bk.platform_fallbacks(platform, "text"):
+        if row.get("kind") != "adapter" or row.get("available") is False:
+            continue
+        if "text" not in (row.get("needs") or []):
+            continue
+        name = row.get("target") or ""
+        script = _find_script(scripts_dir, name)
+        if not script or not script.is_file():
+            tried.append({"adapter": name, "ok": False, "error": "script_missing"})
+            continue
+        remaining = deadline - time.monotonic()
+        if remaining <= 5:
+            tried.append({"adapter": name, "ok": False, "stop_reason": "budget_exhausted"})
+            continue
+        adapter_out = Path(out_dir or tempfile.mkdtemp(prefix="awr-fallback-")) / name
+        adapter_out.mkdir(parents=True, exist_ok=True)
+        cmd = [sys.executable, str(script), "--url", url, "--output-dir", str(adapter_out),
+               "--timeout", str(max(10, min(60, int(remaining))))]
+        started = time.monotonic()
+        try:
+            proc = subprocess.run(cmd, cwd=str(scripts_dir.parent), capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace",
+                                  timeout=max(10, min(60, int(remaining))))
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            tried.append({"adapter": name, "ok": False, "error": type(exc).__name__,
+                          "elapsed_ms": int((time.monotonic() - started) * 1000)})
+            continue
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        try:
+            payload = json.loads((proc.stdout or "").strip())
+        except json.JSONDecodeError:
+            tried.append({"adapter": name, "ok": False, "error": "not_json", "elapsed_ms": elapsed_ms})
+            continue
+        rows, docs = [], []
+        for key in ("items", "rows", "comments", "answers", "notes", "statuses"):
+            if isinstance(payload.get(key), list) and payload[key]:
+                rows = payload[key]; break
+        for key in ("documents", "articles", "posts", "threads"):
+            if isinstance(payload.get(key), list) and payload[key]:
+                docs = payload[key]; break
+        items.extend(rows); documents.extend(docs)
+        tried.append({"adapter": name, "ok": bool(rows or docs), "rows": len(rows),
+                      "documents": len(docs), "stop_reason": payload.get("stop_reason"),
+                      "elapsed_ms": elapsed_ms})
+        if rows or docs:
+            break
+    return {"tried": tried, "items": items, "documents": documents}
+
+
 
 def _public_receipt(channel, extra, base, timeout):
     # Each native adapter owns its protocol and validation. Never reuse stale receipts.
@@ -1400,6 +1457,7 @@ def _do_get(url: str, max_items: int, proxy_url: str, out_dir: str, timeout: int
         bypass_block["note"] = ("--no-bypass: only the adapter chain ran; a 安全检测/JS page "
                                "can still look like ok=true here")
     fallback_chain: list = []
+    fallback_chain_tried: list = []
     need_bypass = use_bypass and (
         hollow_rows or (not rows and not documents)
         or (effective_boundary or "") in _BYPASS_TRIGGERS
@@ -1465,6 +1523,20 @@ def _do_get(url: str, max_items: int, proxy_url: str, out_dir: str, timeout: int
 
     if (not rows and not documents) or (effective_boundary or "") in _BYPASS_TRIGGERS:
         fallback_chain = bypass_kernel.platform_fallbacks(platform, "text")
+        if fallback_chain:
+            try:
+                _fb_run = _run_fallback_chain(platform, url, out_dir, timeout)
+            except Exception as exc:  # noqa: BLE001
+                _fb_run = {"tried": [], "items": [], "documents": [],
+                           "error": f"{type(exc).__name__}: {exc}"}
+            fallback_chain_tried = _fb_run.get("tried") or []
+            for _row in _fb_run.get("items") or []:
+                _rid = _row_id(_row) or f"fallback:{len(merged)}"
+                if _rid not in merged:
+                    merged[_rid] = _row
+                    rows.append(_row)
+            for _doc in _fb_run.get("documents") or []:
+                documents.append(_doc)
 
     subtitle_block: dict | None = None
     if subtitle:
@@ -1738,6 +1810,7 @@ def _do_get(url: str, max_items: int, proxy_url: str, out_dir: str, timeout: int
         **({"plain_api": plain_block} if plain_block else {}),
         **({"platform_reader": reader_block} if reader_block else {}),
         "fallback_chain": fallback_chain or None,
+        "fallback_chain_tried": fallback_chain_tried or None,
         **({"discarded_hollow": hollow_rows} if hollow_rows else {}),
         **({"subtitle": subtitle_block,
             "subtitle_status": subtitle_block.get("status")} if subtitle_block else {}),
