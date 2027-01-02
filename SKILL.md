@@ -91,3 +91,21 @@ python -B scripts/sync_roots.py --check
 ```
 
 [来源和失败分支](docs/adapter-audit/current/workflow.md) · [逐脚本索引](capabilities/SCRIPT_CATALOG.md) · [脚本规划合同](capabilities/README.md) · [历史长文回退说明](references/self-written-longform-fallback-1.6.375.md)。历史资料只供参考，不更改当前工作台流程。共享适配器以 DRL 为源，定向同步；不覆盖 AWR 本地例外。
+
+## 反爬绕过与多源调度（强制）
+
+- 任何平台返回 `PLATFORM_BLOCKED`、`LOGIN_REQUIRED`、验证码、限流、空壳/风控页时，**不得直接放弃该对象**；记录边界后继续尝试：匿名访客 Cookie、完整浏览器头、移动端/嵌入页、多客户端协议、公开索引、归档镜像、渲染代理、浏览器渲染、内置爬虫脚本及二手数据源。只有所有路线均失败才输出最终 `stop_reason`，保留已有结果为 partial。
+- 已接线的自动回退：
+  - Bilibili 搜索：WBI + 匿名 `buvid3/buvid4` + 搜索页 Referer，`/wbi/search/type` 返回 `-412` 时降级 `/wbi/search/all/v2`。
+  - YouTube 视频：桌面 Chrome UA 读取 watch 页；登录/机器人墙时回退 `yt-dlp` 多客户端 `web_embedded,tv_embedded,android_vr` 取完整元数据。
+  - 雪球行情：Tencent 被验证码/登录/安全验证拦截时自动切换 Sina `hq.sinajs.cn` 行情源。
+  - 搜狗微信：验证码/反爬时切百度微信搜索与 `wechat_search_multi` 公共索引。
+  - 百度贴吧：aiotieba 风控/登录时回退 `research_visible_tieba.py` HTML 路线。
+  - 百度地图：reCAPTCHA/风控时切换 Amap 浏览搜索交叉取证。
+  - 微博 PC 搜索：visitor bootstrap 失败时重试，并继续走移动端/轻量/Jina/会话深翻路线。
+  - 大众点评搜索：360 被挡时自动切 Yahoo 第二索引。
+  - Instagram 搜索：Yahoo 被挡时自动切 360 第二索引。
+  - union/scoped runner：单个 provider 的 Stop 只记录该 provider，不再 `break` 后续索引/镜像；Reddit 主源被墙仍走 Arctic Shift 与 `web_public`。
+- 调度器 `target` 读取模式同样会运行 router 推荐的平台适配器；边界只记录到路由状态，不作为跳过剩余路线的理由。
+- 不因“未登录/未授权”而伪造成功：使用匿名或绕过路线得到的结果按实际来源标注；只有确认无更多可用回退时才标最终边界。
+
