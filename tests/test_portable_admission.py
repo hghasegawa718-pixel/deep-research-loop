@@ -85,7 +85,7 @@ def case(tmp_path):
     assert handoff.append_handoff(task, audit, 'reviewer', CHILD)['ok']
     assert gateway.reviewer_event(task, 'R1', audit, CHILD)['ok']
     for n in (0, 2):
-        receipt = put(task / f'receipts/reread-r{n}.json', {'round': f'R{n}'})
+        receipt = put(task / f'receipts/reread-r{n}.json', gate.make_reread_receipt(gate.DEFAULT_SKILL, None, f'R{n}'))
     assert gateway.reread(task, 'R2', receipt)['ok']
     closure = task / 'closure-attestation.json'
     gate.attest_closure(task, audit, closure)

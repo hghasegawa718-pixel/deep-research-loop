@@ -1,7 +1,13 @@
 import json, hashlib
 from pathlib import Path
 from scripts.tools import research_lifecycle as lc
+from scripts.tools import research_gate as rg
 SID="406e6cec-5f69-46a8-a7a5-3f69fe55183d"
+
+def _valid_reread(path, round_id):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(json.dumps(rg.make_reread_receipt(rg.DEFAULT_SKILL,None,round_id)),encoding="utf-8")
+    return path
 
 def mk(task,round_id="R1",verdict="pass",independent=True,blind=True,prior=False,cont=None,ledger=None,with_reread=False,article="v1"):
     (task/"receipts").mkdir(parents=True,exist_ok=True); art=task/"article.md"; art.write_text(article,encoding="utf-8")
@@ -12,7 +18,7 @@ def mk(task,round_id="R1",verdict="pass",independent=True,blind=True,prior=False
     lc.issue_prompt(task,"R"+round_id,art,"redteam-r1",prompt)
     r=lc.record_reviewer(task,"R"+round_id,audit,SID); assert r["ok"],r
     if with_reread:
-        rr=task/f"reread-r{int(round_id)+1}.json"; rr.write_text("{}",encoding="utf-8"); lc.record_reread(task,"R"+str(int(round_id)+1),rr)
+        nxt="R"+str(int(round_id)+1); rr=_valid_reread(task/f"reread-r{int(round_id)+1}.json",nxt); res=lc.record_reread(task,nxt,rr); assert res["ok"],res
     if ledger is not None: (task/"findings-ledger.json").write_text(json.dumps(ledger),encoding="utf-8")
     return audit
 
@@ -32,7 +38,8 @@ def test_verify_path_requires_seal(tmp_path):
 
 def test_events_append_only(tmp_path):
     t=tmp_path/"t"; (t/"receipts").mkdir(parents=True); lc.record_reread(t,"R1",t/"receipts") if False else None
-    r=tmp_path/"rr.json"; r.write_text("{}",encoding="utf-8"); lc.record_reread(t,"R1",r); lc.record_reread(t,"R2",r); lines=(t/"receipts/lifecycle-events.jsonl").read_text().splitlines(); assert len(lines)==2
+    r1=_valid_reread(tmp_path/"rr1.json","R1"); r2=_valid_reread(tmp_path/"rr2.json","R2")
+    assert lc.record_reread(t,"R1",r1)["ok"]; assert lc.record_reread(t,"R2",r2)["ok"]; lines=(t/"receipts/lifecycle-events.jsonl").read_text().splitlines(); assert len(lines)==2
 
 
 def test_incident_replay_02_to_05(tmp_path):

@@ -58,6 +58,6 @@ python -B capabilities/plan.py explain --platform generic --need render --have p
 ## 审计、生成与测试
 
 - `audit` 对脚本主树 `scripts/`、`agent_wholly_reach/`、入口和 `capabilities/` 检查路径集合、重复/新增/删除、SHA、角色合同、input modes、outputs、dependencies、exclusive groups、failure branches、隔离本地依赖及旧 audit 行。`tests/`、`assets/`、`vendor/` 是受测/静态/第三方材料，不是业务脚本执行卡；新增运行代码应进入管理主树并登记。
-- 人类索引用 `python -B capabilities/plan.py catalog --out capabilities/SCRIPT_CATALOG.md` 从登记确定性生成。CI/本地通过 `catalog --check` 核对，防止 markdown 漂移。
+- 人类索引用 `python -B capabilities/plan.py catalog --out capabilities/SCRIPT_CATALOG.md` 从登记确定性生成。CI/本地通过 `catalog --catalog-check` 核对，防止 markdown 漂移。
 - 单仓测试：`python -B -m pytest --disable-plugin-autoload -p no:cacheprovider -q tests/test_capability_plan.py tests/test_crawler_recommendations.py`。
 - AWR 测完再跑 `python -B scripts/sync_roots.py --check`；两仓共享 scripts 不得无意分叉。登记在 `registry.json`；改代码后才按 `audit` 算新 SHA，不能用更新指纹遮盖真实功能失败。

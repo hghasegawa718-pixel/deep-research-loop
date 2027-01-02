@@ -16,7 +16,7 @@ description: "深度研究、技术综述、事实核查、尽调、舆情和公
 - 独立盲审：`controlled-review`，或 `review_request` → `review_bind` → 独立会话 `review_read` → `review_submit` → `status` → `publish`；不重复票据、不自签、不猜会话；退修订正后升版重跑 `ground` 再审。
 - 发布：核 `publish`/受控 `--bundle`：`completed=true`、`seal_accepted=true`、`delivery_blocked=false`，且 md/docx/verification 齐全；只发该包；无独立审稿条件保持待审。
 - 选脚本先跑 `python -B capabilities/plan.py route --text "任务短句"` 或结构化 `plan`（不联网）；只执行 `next_steps`，`show --path` 核依赖、验收、失败分支；`--have` 只填已观察类型；互斥组只取一个；结果够用即停；审计失败停。详见 [ROUTING.md](capabilities/ROUTING.md)。
-- 豆瓣：`need_permission`/登录/验证/限流/付费停该对象联网，保留失败回执；`stop_urls`/`network_stop_urls` 不改别名重试、不换身份/出口；已存原件可离线核验。
+- 豆瓣等平台遇 `need_permission`/登录/验证/限流/付费：记录边界后按下方「反爬与多源调度」继续匿名访客 Cookie、移动端/嵌入页、公开索引/镜像、渲染等回退，保留 attempts 与失败回执；全部失败才记 `stop_reason` 并保留 partial；已存原件可离线核验。
 - 信号：`clarify` 补上下文；`waiting_input` 看 `missing_options`；`manual_gap`/`recheck_required` 记缺口；普通失败用 `--failed NEED=PATH`；`blocked_by_facts` 停该对象。
 
 ## 回合约束
