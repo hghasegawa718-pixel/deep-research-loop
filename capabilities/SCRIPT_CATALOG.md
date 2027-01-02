@@ -1,6 +1,6 @@
 # 全量脚本分类与工作合同
 
-登记版本：DRL；共 420 个逐路径合同。由 `capabilities/registry.json` 确定性生成。
+登记版本：DRL；共 421 个逐路径合同。由 `capabilities/registry.json` 确定性生成。
 
 ## 选型规则
 
@@ -4575,7 +4575,7 @@
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
 - **验收 / history**：核对版本、输入输出绑定及阶段回执；不单独判定研究通过。；`historical_only`；SHA-256 `d042a9cbbb1a4da48ba649fde1cb5d0c3708aa71a162c34a14940eba34964086`。
 
-## maintenance（6）
+## maintenance（7）
 
 ### `capabilities/plan.py`
 
@@ -4620,6 +4620,17 @@
 - **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
 - **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
 - **验收 / history**：Check selected architecture, SHA-256 and optional components independently.；`not_tested`；SHA-256 `86db49efdfbac6a9533740ecdac7c8a20fc57aac7ea15455753057e9ea74523d`。
+
+### `scripts/setup_antibot_runtimes.py`
+
+- **Category / scope / role**：`maintenance-scripts-setup-antibot-runtimes-py` / `root` / `maintenance`；target：`通用/未限定`。
+- **职责与触发**：Inspect/install the optional anti-bot runtime (Xvfb, Patchright Chromium, nodriver, scrapper-tool).；仅在安装、同步、维护或离线自检时使用
+- **Needs / input modes**：`无独立业务 need`；explicit-maintenance[maintenance-request]
+- **Outputs**：maintenance-report maintenance.v1 @ stdout or output directory
+- **Dependencies**：`无本地脚本依赖`；exclusive group：`无`
+- **Exclude facts**：`无专属排除；通用边界仍作用于联网卡`；local_only：`true
+- **Failure branches**：input: Controller blocks this stage and reports missing prerequisites.；boundary: Preserve the failed stage and stop dependent controller stages.；runtime: Fail the owning stage with exit code and typed error; no success receipt.；empty: Report no stage output; do not advance the lifecycle.；partial: Preserve partial artifacts and leave the stage uncommitted.；not_applicable: This role is not an independent business candidate; keep it in its parent, diagnostic, review or maintenance flow.
+- **验收 / history**：--check validates pinned package versions, browser revision and Xvfb presence; --install fetches only missing items.；`not_tested`；SHA-256 `8aff351218dd3dbeb48f716681203ab777436ef8d6fde583c60e60c5ad4399ea`。
 
 ### `scripts/setup_crawler_runtimes.py`
 
