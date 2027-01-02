@@ -103,7 +103,9 @@ def test_weibo_pc_search_classifies_minus100_as_login_required():
         with mock.patch.object(wbsearch, "ajax_visitor_bootstrap", return_value=("sub", None)), \
              mock.patch.object(wbsearch, "ajax_fetch", return_value={
                  "http_status": 200, "raw": json.dumps({"ok": -100, "msg": "login"}).encode(), "error": None,
-             }):
+             }), \
+             mock.patch("requests.Session", side_effect=RuntimeError("offline")), \
+             mock.patch("requests.get", side_effect=RuntimeError("offline")):
             rc = wbsearch.main(["--query", "广工快递", "--output-dir", tmp, "--pages", "1", "--sorts", "default"])
         assert rc == 2
         out = json.loads((Path(tmp) / "weibo-pc-search-result.json").read_text(encoding="utf-8"))
@@ -115,7 +117,8 @@ def test_sogou_wechat_classifies_zero_byte_as_platform_blocked():
     with tempfile.TemporaryDirectory() as tmp:
         with mock.patch.object(sogou, "fetch_search", return_value={
             "http_status": 200, "raw": b"", "location": None, "error": None, "final_url": "",
-        }):
+        }), mock.patch.object(sogou.subprocess, "run", return_value=mock.Mock(
+            returncode=2, stdout="", stderr="")):
             rc = sogou.main(["--query", "广工", "--output-dir", tmp, "--pages", "1"])
         assert rc == 2
         out = json.loads((Path(tmp) / "sogou-wechat-result.json").read_text(encoding="utf-8"))
@@ -137,7 +140,9 @@ def test_baidu_map_city_code_mapping_and_recaptcha_classification():
         return {"http_status": 200, "raw": raw, "error": None}
 
     with tempfile.TemporaryDirectory() as tmp:
-        with mock.patch.object(bmap, "fetch", side_effect=fake_fetch):
+        with mock.patch.object(bmap, "fetch", side_effect=fake_fetch), \
+             mock.patch.object(bmap.subprocess, "run", return_value=mock.Mock(
+                 returncode=2, stdout="", stderr="")):
             rc = bmap.main(["--query", "菜鸟驿站", "--city", "广州", "--output-dir", tmp, "--pages", "1"])
         assert rc == 2
         assert "c=257" in captured_urls[0]

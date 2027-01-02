@@ -124,7 +124,8 @@ def test_missing_or_mismatched_quote(tmp_path, transport, reply, reason):
     calls, replies = transport
     replies.append(reply)
     result = invoke(tmp_path, "--symbol", "600519", exit_code=2)
-    assert len(calls) == 1 and result["stop_reason"] == reason and not result["items"]
+    # Tencent failure falls through to the Sina mirror; both exits are recorded.
+    assert len(calls) == 2 and result["stop_reason"] == reason and not result["items"]
 
 
 @pytest.mark.parametrize("mode,payload,kind", [
